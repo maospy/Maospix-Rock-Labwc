@@ -33,6 +33,7 @@ con_iconos() {
             "Monitor del sistema") i="📊" ;;     "No molestar") i="🔕" ;;
             "No suspender (cafeína)") i="☕" ;;  "Configuración") i="⚙️" ;;
             "Apariencia (GTK, iconos, cursor)") i="🎨" ;;
+            "Dock: añadir una app") i="➕" ;;   "Dock: quitar una app") i="➖" ;;
             "Editar labwc") i="📝" ;;            "Editar la barra") i="📝" ;;
             "Atajos de teclado") i="⌨️" ;;       "Recargar el escritorio") i="♻️" ;;
             "Bienvenida al iniciar"*) i="👋" ;;  "Acceso remoto (SSH)"*) i="🔌" ;;
@@ -176,12 +177,14 @@ menu_configuracion() {
     local r f editor
     editor=micro; hay micro || editor=nano
     while :; do
-        r=$(printf '%s\n' "Apariencia (GTK, iconos, cursor)" "Editar labwc" "Editar la barra" \
+        r=$(printf '%s\n' "Apariencia (GTK, iconos, cursor)" "Dock: añadir una app" "Dock: quitar una app" "Editar labwc" "Editar la barra" \
             "Atajos de teclado" "Recargar el escritorio" "Bienvenida al iniciar: activar / desactivar" \
             "Acceso remoto (SSH): activar / desactivar" | elegir "Configuración")
         case "$r" in
             "") return $VOLVER ;;
             "Apariencia (GTK, iconos, cursor)") abrir nwg-look ;;
+            "Dock: añadir una app") maospix-dock añadir ;;
+            "Dock: quitar una app") maospix-dock quitar ;;
             "Editar labwc")    abrir $TERMINAL --title "labwc" -e $editor "$HOME/.config/labwc/rc.xml" ;;
             "Editar la barra") abrir $TERMINAL --title "Waybar" -e $editor "$HOME/.config/waybar/config.jsonc" ;;
             "Atajos de teclado") menu_atajos ;;

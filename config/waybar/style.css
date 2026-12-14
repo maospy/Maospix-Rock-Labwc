@@ -38,6 +38,7 @@ tooltip label { color: @texto; }
 #wireplumber,
 #battery,
 #tray,
+#custom-cafeina,
 #custom-apagar {
     background: @isla;
     color: @texto;
@@ -73,6 +74,10 @@ tooltip label { color: @texto; }
     padding: 0 10px;
     box-shadow: 3px 3px 0 @contorno;
 }
+
+/* cafeína: el botón se pone amarillo mientras está activa */
+#custom-cafeina { font-family: "JetBrainsMono Nerd Font"; font-size: 14px; }
+#custom-cafeina.activa { background: @amarillo; color: @sobre_amarillo; }
 
 #battery.baja { background: @amarillo; color: @sobre_amarillo; }
 #battery.critica { background: @rojo; color: @sobre_rojo; }
@@ -117,11 +122,21 @@ window#waybar.dock .modules-center {
     margin: 0 6px 6px 0;
 }
 
-#custom-kitty,
-#custom-brave,
-#custom-archivos,
-#custom-bazaar,
-#custom-ajustes {
+/* botones del dock: ROCK primero (amarillo, con el logo) y hasta 12 apps fijas de maospix-dock,
+   con colores que se repiten por posición: rojo, granate, cian, claro */
+#custom-rock,
+#custom-dock-1,
+#custom-dock-2,
+#custom-dock-3,
+#custom-dock-4,
+#custom-dock-5,
+#custom-dock-6,
+#custom-dock-7,
+#custom-dock-8,
+#custom-dock-9,
+#custom-dock-10,
+#custom-dock-11,
+#custom-dock-12 {
     font-family: "JetBrainsMono Nerd Font";
     font-size: 18px;
     border: 2px solid @contorno;
@@ -131,19 +146,41 @@ window#waybar.dock .modules-center {
     padding: 0 4px;
     margin-bottom: 3px;
 }
-#custom-kitty    { background: @amarillo; color: @sobre_amarillo; }
-#custom-brave    { background: @rojo;     color: @sobre_rojo; }
-#custom-archivos { background: @granate;  color: @sobre_granate; }
-#custom-bazaar   { background: @acento;   color: @sobre_acento; }
-#custom-ajustes  { background: @claro;    color: @sobre_claro; }
+#custom-rock:hover,
+#custom-dock-1:hover,
+#custom-dock-2:hover,
+#custom-dock-3:hover,
+#custom-dock-4:hover,
+#custom-dock-5:hover,
+#custom-dock-6:hover,
+#custom-dock-7:hover,
+#custom-dock-8:hover,
+#custom-dock-9:hover,
+#custom-dock-10:hover,
+#custom-dock-11:hover,
+#custom-dock-12:hover { box-shadow: 1px 1px 0 @contorno; }
 
-#custom-kitty:hover,
-#custom-brave:hover,
-#custom-archivos:hover,
-#custom-bazaar:hover,
-#custom-ajustes:hover {
-    box-shadow: 1px 1px 0 @contorno;
+#custom-rock {
+    background: @amarillo url("/usr/share/maospix/logo/maospix-128.png") no-repeat 6px center;
+    background-size: 22px 22px;
+    color: @sobre_amarillo;
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 13px;
+    font-style: italic;
+    padding: 0 10px 0 32px;
 }
+#custom-dock-1 { background: @rojo; color: @sobre_rojo; }
+#custom-dock-2 { background: @granate; color: @sobre_granate; }
+#custom-dock-3 { background: @acento; color: @sobre_acento; }
+#custom-dock-4 { background: @claro; color: @sobre_claro; }
+#custom-dock-5 { background: @rojo; color: @sobre_rojo; }
+#custom-dock-6 { background: @granate; color: @sobre_granate; }
+#custom-dock-7 { background: @acento; color: @sobre_acento; }
+#custom-dock-8 { background: @claro; color: @sobre_claro; }
+#custom-dock-9 { background: @rojo; color: @sobre_rojo; }
+#custom-dock-10 { background: @granate; color: @sobre_granate; }
+#custom-dock-11 { background: @acento; color: @sobre_acento; }
+#custom-dock-12 { background: @claro; color: @sobre_claro; }
 
 /* ventanas abiertas (a la derecha de los fijos) */
 #taskbar { margin-left: 8px; }

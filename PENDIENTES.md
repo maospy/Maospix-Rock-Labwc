@@ -26,7 +26,8 @@ pisar las de HyprNoct.
       `waybar/tema-modulos.jsonc`, `fuzzel/tema.ini`, `mako/tema`, `kitty/tema-actual.conf` y
       `labwc/themerc-override`, y recarga todo. Funciona con Paraguay, Itauguá y temas de Omarchy.
 - [x] Comando de fondos con swaybg (`maospix-fondo`); Centro ROCK → Temas y Fondos.
-- [x] Tema de serie `temas/rock-brutal` con fondos de bloques (`assets/fondos-rock/generar-bloques.py`).
+- [x] Tema de serie `temas/rock-brutal` (los fondos de bloques se quitaron: no gustaron).
+- [ ] Fondos nuevos de ROCK Brutal hechos con Gemini o Codex (el usuario los prepara).
 - [ ] swaylock con los colores del tema (no admite archivos incluidos: habría que reescribir su config).
 - [ ] Vista previa (preview.png) de ROCK Brutal.
 - [ ] Nota: en modo desarrollo (~/.config enlazado al repo) cambiar de tema modifica los archivos

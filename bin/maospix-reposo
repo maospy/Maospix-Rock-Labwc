@@ -4,6 +4,7 @@
 #
 # Uso:  maospix-reposo            arranca swayidle (lo llama el autostart de labwc)
 #       maospix-reposo cafeina    alterna "no suspender": para o vuelve a arrancar swayidle
+#       maospix-reposo estado     estado en JSON para el botón ☕ de la barra (Waybar)
 set -u
 
 arrancar() {
@@ -24,6 +25,13 @@ case "${1:-}" in
         else
             arrancar
             notify-send -a "MAOSPIX-ROCK" "Cafeína desactivada" "Vuelve el bloqueo a los 10 minutos."
+        fi
+        pkill -RTMIN+8 waybar ;;   # actualizar el botón ☕ de la barra
+    estado)
+        if pgrep -x swayidle >/dev/null; then
+            echo '{"text": "󰛊", "class": "apagada", "tooltip": "Cafeína apagada: bloqueo a los 10 min\nClic: no bloquear ni apagar la pantalla"}'
+        else
+            echo '{"text": "󰅶", "class": "activa", "tooltip": "Cafeína activada: la pantalla no se bloquea\nClic: volver al bloqueo normal"}'
         fi ;;
-    *) echo "Uso: maospix-reposo [cafeina]" >&2; exit 1 ;;
+    *) echo "Uso: maospix-reposo [cafeina|estado]" >&2; exit 1 ;;
 esac

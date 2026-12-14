@@ -1,0 +1,40 @@
+// Dock generado por maospix-dock desde ~/.config/maospix/dock.conf (no editar a mano).
+{
+  "modules-center": [
+    "custom/rock",
+    "custom/dock-1",
+    "custom/dock-2",
+    "custom/dock-3",
+    "custom/dock-4",
+    "wlr/taskbar"
+  ],
+  "custom/rock": {
+    "format": "ROCK",
+    "tooltip-format": "Centro ROCK (SUPER + ALT + Espacio)",
+    "on-click": "maospix-menu"
+  },
+  "custom/dock-1": {
+    "format": "󰖟",
+    "tooltip-format": "Brave Origin\nClic derecho: quitar del dock",
+    "on-click": "setsid -f brave-origin",
+    "on-click-right": "maospix-dock quitar 1"
+  },
+  "custom/dock-2": {
+    "format": "󰉋",
+    "tooltip-format": "Archivos (Dolphin)\nClic derecho: quitar del dock",
+    "on-click": "setsid -f dolphin",
+    "on-click-right": "maospix-dock quitar 2"
+  },
+  "custom/dock-3": {
+    "format": "󰄛",
+    "tooltip-format": "Terminal (kitty)\nClic derecho: quitar del dock",
+    "on-click": "setsid -f kitty",
+    "on-click-right": "maospix-dock quitar 3"
+  },
+  "custom/dock-4": {
+    "format": "󰏗",
+    "tooltip-format": "Bazaar (tienda de apps)\nClic derecho: quitar del dock",
+    "on-click": "setsid -f bazaar",
+    "on-click-right": "maospix-dock quitar 4"
+  }
+}

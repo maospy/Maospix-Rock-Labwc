@@ -20,6 +20,7 @@
       "clock"
     ],
     "modules-right": [
+      "custom/cafeina",
       "cpu",
       "memory",
       "wireplumber",
@@ -38,6 +39,13 @@
       "sort-by-id": true,
       "ignore-hidden": true
     },
+    "custom/cafeina": {
+      "exec": "maospix-reposo estado",
+      "return-type": "json",
+      "interval": 30,
+      "signal": 8,
+      "on-click": "maospix-reposo cafeina"
+    },
     "tray": {
       "icon-size": 15,
       "spacing": 8
@@ -55,39 +63,8 @@
     "height": 46,
     "margin-bottom": 8,
     "spacing": 8,
-    "modules-center": [
-      "custom/kitty",
-      "custom/brave",
-      "custom/archivos",
-      "custom/bazaar",
-      "custom/ajustes",
-      "wlr/taskbar"
-    ],
-    "custom/kitty": {
-      "format": "󰄛",
-      "tooltip-format": "Terminal (kitty)",
-      "on-click": "kitty"
-    },
-    "custom/brave": {
-      "format": "󰖟",
-      "tooltip-format": "Brave Origin",
-      "on-click": "brave-origin"
-    },
-    "custom/archivos": {
-      "format": "󰉋",
-      "tooltip-format": "Archivos (Dolphin)",
-      "on-click": "dolphin"
-    },
-    "custom/bazaar": {
-      "format": "󰏗",
-      "tooltip-format": "Bazaar (tienda de apps)",
-      "on-click": "bazaar"
-    },
-    "custom/ajustes": {
-      "format": "󰒓",
-      "tooltip-format": "Centro ROCK (ajustes)",
-      "on-click": "maospix-menu"
-    },
+    // Botón ROCK y apps fijas: los escribe maospix-dock desde ~/.config/maospix/dock.conf
+    "include": ["~/.config/waybar/dock.jsonc"],
     "wlr/taskbar": {
       "format": "{icon}",
       "icon-size": 22,

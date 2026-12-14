@@ -1,0 +1,175 @@
+#!/usr/bin/python3 -I
+"""maospix-dock: las apps fijas del dock de MAOSPIX-ROCK-LABWC.
+
+  maospix-dock                 rehace el dock desde la lista y recarga la barra
+  maospix-dock lista           muestra la lista
+  maospix-dock añadir          elige una app instalada (fuzzel) y la añade al final
+  maospix-dock quitar [n]      quita una app (elegida con fuzzel, o la número n)
+
+El primer botón del dock es siempre ROCK (abre el Centro ROCK) y no se puede quitar.
+La lista está en ~/.config/maospix/dock.conf, una app por línea:
+    nombre | icono | comando
+(el icono es un glifo de Nerd Font; se puede editar a mano y luego ejecutar maospix-dock).
+Clic derecho en un icono del dock: quitarlo.
+"""
+import configparser
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
+LISTA = CONFIG / "maospix/dock.conf"
+SALIDA = CONFIG / "waybar/dock.jsonc"
+
+POR_DEFECTO = [
+    ("Brave Origin", "󰖟", "brave-origin"),
+    ("Archivos (Dolphin)", "󰉋", "dolphin"),
+    ("Terminal (kitty)", "󰄛", "kitty"),
+    ("Bazaar (tienda de apps)", "󰏗", "bazaar"),
+]
+
+# Glifo para apps conocidas (por palabra en su archivo .desktop); las demás llevan uno genérico
+ICONOS = [
+    ("kitty", "󰄛"), ("terminal", "󰆍"), ("console", "󰆍"), ("brave", "󰖟"), ("firefox", "󰈹"),
+    ("chromium", "󰊯"), ("chrome", "󰊯"), ("dolphin", "󰉋"), ("thunar", "󰉋"), ("nautilus", "󰉋"),
+    ("code", "󰨞"), ("zed", "󰨞"), ("micro", "󰷈"), ("text-editor", "󰷈"), ("gedit", "󰷈"),
+    ("calculator", "󰃬"), ("gimp", "󰏘"), ("inkscape", "󰏘"), ("krita", "󰏘"), ("blender", "󰂫"),
+    ("libreoffice", "󰈙"), ("onlyoffice", "󰈙"), ("telegram", "󰔁"), ("discord", "󰙯"),
+    ("spotify", "󰓇"), ("vlc", "󰕼"), ("mpv", "󰕼"), ("obs", "󰑋"), ("steam", "󰓓"),
+    ("thunderbird", "󰇮"), ("btop", "󰍛"), ("bazaar", "󰏗"), ("flatpak", "󰏗"),
+    ("pavucontrol", "󰕾"), ("nwg-look", "󰏘"), ("nwg-displays", "󰍹"), ("blueman", "󰂯"),
+]
+GENERICO = "󰀻"
+
+
+def leer():
+    if not LISTA.exists():
+        guardar(POR_DEFECTO)
+    apps = []
+    for linea in LISTA.read_text().splitlines():
+        linea = linea.split("#", 1)[0].strip() if not linea.lstrip().startswith("#") else ""
+        partes = [p.strip() for p in linea.split("|")]
+        if len(partes) == 3 and partes[2]:
+            apps.append(tuple(partes))
+    return apps
+
+
+def guardar(apps):
+    LISTA.parent.mkdir(parents=True, exist_ok=True)
+    LISTA.write_text("# Apps del dock de MAOSPIX-ROCK (después de ROCK). Una por línea: nombre | icono | comando\n"
+                     "# Tras editar a mano: maospix-dock   ·   O desde Centro ROCK → Configuración → Dock\n"
+                     + "".join(f"{n} | {i} | {c}\n" for n, i, c in apps))
+
+
+def generar(apps):
+    modulos = ["custom/rock"] + [f"custom/dock-{k}" for k in range(1, len(apps) + 1)] + ["wlr/taskbar"]
+    dock = {
+        "modules-center": modulos,
+        "custom/rock": {"format": "ROCK", "tooltip-format": "Centro ROCK (SUPER + ALT + Espacio)",
+                        "on-click": "maospix-menu"},
+    }
+    for k, (nombre, icono, comando) in enumerate(apps, 1):
+        dock[f"custom/dock-{k}"] = {
+            "format": icono,
+            "tooltip-format": f"{nombre}\nClic derecho: quitar del dock",
+            "on-click": f"setsid -f {comando}",
+            "on-click-right": f"maospix-dock quitar {k}",
+        }
+    SALIDA.parent.mkdir(parents=True, exist_ok=True)
+    SALIDA.write_text("// Dock generado por maospix-dock desde ~/.config/maospix/dock.conf (no editar a mano).\n"
+                      + json.dumps(dock, ensure_ascii=False, indent=2) + "\n")
+    subprocess.run(["killall", "-SIGUSR2", "waybar"], capture_output=True)
+
+
+def fuzzel(opciones, titulo, ancho=40):
+    r = subprocess.run(["fuzzel", "--dmenu", "--prompt", "❯ ", "--placeholder", titulo,
+                        "--width", str(ancho), "--lines", "13"],
+                       input="\n".join(opciones) + "\n", capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def aviso(texto):
+    subprocess.run(["notify-send", "-a", "MAOSPIX-ROCK", "Dock", texto], capture_output=True)
+
+
+def apps_instaladas():
+    """Apps con archivo .desktop visible: {nombre: identificador}."""
+    dirs = [Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "applications"]
+    dirs += [Path(d) / "applications" for d in
+             os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":")]
+    dirs.append(Path("/var/lib/flatpak/exports/share/applications"))
+    vistas, apps = set(), {}
+    for d in dirs:
+        if not d.is_dir():
+            continue
+        for f in sorted(d.glob("*.desktop")):
+            if f.name in vistas:
+                continue
+            vistas.add(f.name)
+            cp = configparser.ConfigParser(interpolation=None, strict=False)
+            try:
+                cp.read(f, encoding="utf-8")
+                e = cp["Desktop Entry"]
+            except Exception:
+                continue
+            if e.get("NoDisplay", "").lower() == "true" or e.get("Type") != "Application":
+                continue
+            nombre = e.get("Name[es]") or e.get("Name")
+            if nombre:
+                apps.setdefault(nombre, f.name)
+    return apps
+
+
+def icono_para(ident):
+    i = ident.lower()
+    return next((g for clave, g in ICONOS if clave in i), GENERICO)
+
+
+def main(argv):
+    cmd = argv[0] if argv else ""
+    apps = leer()
+    if cmd == "":
+        generar(apps)
+    elif cmd == "lista":
+        print("1. ROCK (fijo)")
+        for k, (n, i, c) in enumerate(apps, 2):
+            print(f"{k}. {i}  {n}  ({c})")
+    elif cmd in ("añadir", "anadir"):
+        instaladas = apps_instaladas()
+        elegido = fuzzel(sorted(instaladas, key=str.lower), "App para el dock")
+        if elegido in instaladas:
+            ident = instaladas[elegido]
+            apps.append((elegido, icono_para(ident), f"gtk-launch {ident}"))
+            guardar(apps)
+            generar(apps)
+            aviso(f"{elegido} añadida al dock")
+    elif cmd == "quitar":
+        if len(argv) > 1 and argv[1].isdigit():
+            k = int(argv[1]) - 1
+            if not 0 <= k < len(apps):
+                return 1
+            nombre = apps[k][0]
+            if fuzzel(["No", f"Sí, quitar {nombre}"], f"¿Quitar {nombre} del dock?", 34) != f"Sí, quitar {nombre}":
+                return 0
+        else:
+            filas = [f"{i}  {n}" for n, i, _ in apps]
+            elegido = fuzzel(filas, "Quitar del dock")
+            if elegido not in filas:
+                return 0
+            k = filas.index(elegido)
+            nombre = apps[k][0]
+        del apps[k]
+        guardar(apps)
+        generar(apps)
+        aviso(f"{nombre} quitada del dock")
+    else:
+        print(__doc__.strip())
+        return 0 if cmd in ("-h", "--help", "ayuda") else 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
