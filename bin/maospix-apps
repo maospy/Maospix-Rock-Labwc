@@ -3,16 +3,16 @@
 # La lista está en /usr/share/maospix/apps.conf. Todo se instala con yay (Arch oficial o AUR),
 # así que "actualizar" (yay -Syu) las mantiene al día.
 #
-# Uso:  maospix-apps                     panel (Walker): sección → app
+# Uso:  maospix-apps                     panel (fuzzel): sección → app
 #       maospix-apps lista               todas las apps y si están instaladas
 #       maospix-apps instalar <id>       instala (en la terminal actual)
 #       maospix-apps desinstalar <id>
 set -u
 
 CATALOGO="${MAOSPIX_APPS:-/usr/share/maospix/apps.conf}"
-TERMINAL="uwsm app -- kitty"
+TERMINAL="kitty"
 
-elegir() { walker --dmenu --placeholder "$1"; }
+elegir() { fuzzel --dmenu --prompt "❯ " --placeholder "$1" --width 44 --lines 13 || true; }
 
 # Líneas del catálogo como "sección|id|nombre|paquetes|descripción", sin espacios sobrantes
 catalogo() {
@@ -34,7 +34,7 @@ en_terminal() {
     $TERMINAL --title "MaosPix: apps" -e bash -c "$1; echo; read -rp 'Pulsa Enter para cerrar.'" &
 }
 
-aviso() { noctalia msg notification-show "MaosPix" "$1" >/dev/null 2>&1 || true; }
+aviso() { notify-send -a "MAOSPIX-ROCK" "MAOSPIX-ROCK" "$1" >/dev/null 2>&1 || true; }
 
 # ---------- pasos extra después de instalar ----------
 

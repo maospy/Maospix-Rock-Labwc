@@ -8,7 +8,7 @@ margin=14
 padding=14,16
 outer-margin=6
 border-size=3
-border-radius=0
+border-radius=10
 border-color=#eef2fb
 background-color=#0e1120
 text-color=#eef2fb
@@ -32,4 +32,8 @@ text-color=#ffffff
 default-timeout=0
 
 [mode=no-molestar]
+invisible=1
+
+# Centro ROCK → Utilidades → No molestar (makoctl mode -t do-not-disturb)
+[mode=do-not-disturb]
 invisible=1

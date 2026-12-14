@@ -24,12 +24,16 @@ pisar las de HyprNoct.
 ## Paso 3: temas y fondos
 - [ ] `bin/maospix-theme`: hoy escribe la paleta de Noctalia; pasarlo a enlaces
       (`~/.config/maospix/tema-actual`) y recargar waybar, mako, labwc y kitty.
-- [ ] Comando de fondos con swaybg.
+- [x] Comando de fondos con swaybg (`maospix-fondo`).
 - [ ] `temas/`: crear el tema "ROCK Brutal" (oscuro, rojo #ff2d55, granate #9e1b32, cian, amarillo).
 
-## Paso 4: Centro ROCK
-- [ ] `bin/maospix-menu`: hoy usa walker/elephant; rehacerlo con fuzzel.
-- [ ] `bin/maospix-apps`, `maospix-categorias`, `maospix-bienvenida`, `maospix-captura`: quitar llamadas a Hyprland.
+## Paso 4: Centro ROCK (hecho el 2026-12-14, falta probarlo a fondo)
+- [x] `bin/maospix-menu` con fuzzel: apps, instalar apps, audio, red, Bluetooth, pantallas, fondos,
+      capturas, portapapeles, utilidades, configuración, actualizar y sistema.
+- [x] `maospix-apps`, `maospix-categorias` (gtk-launch), `maospix-bienvenida` (notify-send) sin walker/uwsm/Noctalia.
+- [x] `maospix-fondo` (swaybg) y `maospix-reposo` (swayidle + cafeína); "No molestar" con un modo de mako.
+- [ ] Temas en el Centro ROCK cuando esté `maospix-theme` (Paso 3).
+- [ ] Emojis y luz nocturna (wlsunset): decidir si entran.
 
 ## Paso 5: ISO
 - [ ] Revisar `sistema/maospix-post-instalacion` y `instalador/` (menciones a Hyprland).

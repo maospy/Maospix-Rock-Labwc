@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# maospix-reposo: bloqueo y apagado de pantalla por inactividad (swayidle).
+# Bloquea a los 10 minutos y apaga la pantalla a los 15; bloquea también antes de suspender.
+#
+# Uso:  maospix-reposo            arranca swayidle (lo llama el autostart de labwc)
+#       maospix-reposo cafeina    alterna "no suspender": para o vuelve a arrancar swayidle
+set -u
+
+arrancar() {
+    setsid -f swayidle -w \
+        timeout 600 'swaylock -f' \
+        timeout 900 'wlopm --off \*' \
+        resume 'wlopm --on \*' \
+        before-sleep 'swaylock -f' >/dev/null 2>&1
+}
+
+case "${1:-}" in
+    "")
+        pgrep -x swayidle >/dev/null || arrancar ;;
+    cafeina)
+        if pgrep -x swayidle >/dev/null; then
+            pkill -x swayidle
+            notify-send -a "MAOSPIX-ROCK" "☕ Cafeína activada" "La pantalla no se bloquea ni se apaga sola."
+        else
+            arrancar
+            notify-send -a "MAOSPIX-ROCK" "Cafeína desactivada" "Vuelve el bloqueo a los 10 minutos."
+        fi ;;
+    *) echo "Uso: maospix-reposo [cafeina]" >&2; exit 1 ;;
+esac

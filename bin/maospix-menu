@@ -1,35 +1,40 @@
 #!/usr/bin/env bash
-# maospix-menu: menú único de MaosPix (idea tomada de Omarchy).
-# Un solo atajo (SUPER + ALT + Espacio) abre todo; cada opción lleva a un submenú o a una acción.
+# maospix-menu: Centro ROCK, el menú único de MAOSPIX-ROCK-LABWC (idea tomada de Omarchy).
+# Lo abren el botón ROCK de la barra, el engranaje del dock y SUPER + ALT + Espacio.
+# Cada opción lleva a un submenú o a una acción. Escape en un submenú vuelve al anterior.
 # Uso: maospix-menu [submenú]   (por ejemplo: maospix-menu sistema)
 
 set -u
 
-TERMINAL="uwsm app -- kitty"
+TERMINAL="kitty"
+DATOS="${MAOSPIX_DATOS:-/usr/share/maospix}"
 
 # Escape en un submenú vuelve al menú anterior: el submenú termina con este código
 # (también maospix-apps y maospix-categorias) y el menú de arriba se vuelve a mostrar.
 VOLVER=10
 
-# Pone un emoji ilustrativo delante de cada opción conocida (las demás quedan igual).
+hay() { command -v "$1" >/dev/null 2>&1; }
+aviso() { notify-send -a "MAOSPIX-ROCK" "$@" >/dev/null 2>&1 || true; }
+
+# Pone un emoji delante de cada opción conocida (las demás quedan igual).
 con_iconos() {
     local l i
     while IFS= read -r l; do
         case "$l" in
             "Aplicaciones") i="🚀" ;;            "Instalar apps") i="📦" ;;
-            "Temas"|"Elegir tema") i="🎨" ;;     "Instalar un tema de Omarchy…") i="⬇️" ;;
-            "Fondos"|"Abrir el selector de Noctalia") i="🖼️" ;;  "Fondo al azar") i="🎲" ;;
+            "Audio") i="🔊" ;;                   "Red y wifi") i="📶" ;;
+            "Bluetooth") i="🦷" ;;               "Pantallas") i="🖥️" ;;
+            "Fondos") i="🖼️" ;;                  "Fondo al azar") i="🎲" ;;
             "Capturas") i="📸" ;;                "Zona") i="✂️" ;;
-            "Pantalla completa") i="🖥️" ;;      "Ventana") i="🪟" ;;
-            "Anotar la pantalla") i="✏️" ;;      "Portapapeles") i="📋" ;;
-            "Utilidades") i="🧰" ;;              "Calculadora") i="🧮" ;;
-            "Emojis") i="😀" ;;                  "Selector de color") i="🎯" ;;
-            "Monitor del sistema") i="📊" ;;     "Luz nocturna") i="🌙" ;;
-            "No molestar") i="🔕" ;;             "No suspender (cafeína)") i="☕" ;;
-            "Configuración") i="⚙️" ;;           "Ajustes de Noctalia") i="🛠️" ;;
-            "Editar Hyprland"|"Editar Noctalia") i="📝" ;;  "Atajos de teclado") i="⌨️" ;;
-            "Recargar Hyprland") i="♻️" ;;       "Bienvenida al iniciar"*) i="👋" ;;
-            "Acceso remoto (SSH)"*) i="🔌" ;;    "Reloj y tiempo del escritorio"*) i="🕒" ;;
+            "Pantalla completa") i="🖥️" ;;      "Zona (guardar directo)") i="💾" ;;
+            "Portapapeles") i="📋" ;;            "Utilidades") i="🧰" ;;
+            "Calculadora") i="🧮" ;;             "Selector de color") i="🎯" ;;
+            "Monitor del sistema") i="📊" ;;     "No molestar") i="🔕" ;;
+            "No suspender (cafeína)") i="☕" ;;  "Configuración") i="⚙️" ;;
+            "Apariencia (GTK, iconos, cursor)") i="🎨" ;;
+            "Editar labwc") i="📝" ;;            "Editar la barra") i="📝" ;;
+            "Atajos de teclado") i="⌨️" ;;       "Recargar el escritorio") i="♻️" ;;
+            "Bienvenida al iniciar"*) i="👋" ;;  "Acceso remoto (SSH)"*) i="🔌" ;;
             "Actualizar el sistema") i="🔄" ;;   "Sistema") i="💻" ;;
             "Bloquear") i="🔒" ;;                "Suspender") i="💤" ;;
             "Cerrar sesión") i="🚪" ;;           "Reiniciar") i="🔁" ;;
@@ -37,22 +42,25 @@ con_iconos() {
             *) i="" ;;
         esac
         # entre el emoji y el texto va un espacio "en" (U+2002) que elegir() reconoce para quitarlo
-        if [[ -n $i ]]; then printf '%s  %s\n' "$i" "$l"; else printf '%s\n' "$l"; fi
+        if [[ -n $i ]]; then printf '%s  %s\n' "$i" "$l"; else printf '%s\n' "$l"; fi
     done
 }
 
 # Muestra las opciones (una por línea en stdin) y devuelve la elegida, sin el emoji; vacío si se cancela.
 elegir() {
     local r
-    r=$(con_iconos | walker --dmenu --placeholder "$1")
-    [[ $r == *"  "* ]] && r=${r#*"  "}
+    r=$(con_iconos | fuzzel --dmenu --prompt "❯ " --placeholder "$1" --width 34 --lines 13) || r=""
+    [[ $r == *"  "* ]] && r=${r#*"  "}
     printf '%s\n' "$r"
 }
 
 # Abre un comando en una terminal y espera Enter antes de cerrarla.
 en_terminal() {
-    $TERMINAL --title "MaosPix" -e bash -c "$1; echo; read -rp 'Listo. Pulsa Enter para cerrar.'" &
+    setsid -f $TERMINAL --title "MAOSPIX-ROCK" -e bash -c "$1; echo; read -rp 'Listo. Pulsa Enter para cerrar.'" >/dev/null 2>&1
 }
+
+# Lanza una app gráfica separada del menú.
+abrir() { setsid -f "$@" >/dev/null 2>&1; }
 
 confirmar() {  # "No" o Escape: vuelve al menú anterior
     [[ "$(printf 'No\nSí, %s\n' "$1" | elegir "¿Seguro?")" == "Sí, $1" ]] || return $VOLVER
@@ -62,19 +70,23 @@ menu_principal() {
     local r
     while :; do
         r=$(printf '%s\n' \
-            "Aplicaciones" "Instalar apps" "Temas" "Fondos" "Capturas" "Portapapeles" "Utilidades" \
-            "Configuración" "Actualizar el sistema" "Sistema" | elegir "MaosPix")
+            "Aplicaciones" "Instalar apps" "Audio" "Red y wifi" "Bluetooth" "Pantallas" \
+            "Fondos" "Capturas" "Portapapeles" "Utilidades" "Configuración" \
+            "Actualizar el sistema" "Sistema" | elegir "Centro ROCK")
         case "$r" in
             "")                      return 0 ;;  # Escape en el menú principal: cerrar
             "Aplicaciones")          maospix-categorias ;;  # por tipo (Desarrollo, Internet…) o buscar en todas
             "Instalar apps")         maospix-apps ;;
-            "Temas")                 menu_temas ;;
+            "Audio")                 menu_audio ;;
+            "Red y wifi")            abrir nm-connection-editor ;;
+            "Bluetooth")             abrir blueman-manager ;;
+            "Pantallas")             abrir nwg-displays ;;
             "Fondos")                menu_fondos ;;
             "Capturas")              menu_capturas ;;
-            "Portapapeles")          noctalia msg panel-toggle clipboard ;;
+            "Portapapeles")          maospix-portapapeles ;;
             "Utilidades")            menu_utilidades ;;
             "Configuración")         menu_configuracion ;;
-            "Actualizar el sistema") en_terminal "yay -Syu; flatpak update" ;;
+            "Actualizar el sistema") en_terminal "yay -Syu; hay flatpak && flatpak update" ;;
             "Sistema")               menu_sistema ;;
             *)                       return 0 ;;
         esac
@@ -82,91 +94,86 @@ menu_principal() {
     done
 }
 
-# Temas de Omarchy (colors.toml + backgrounds/) aplicados con maospix-theme.
-# Elegir: selector con vista previa (menú de Elephant maospix_temas, SUPER + CTRL + SHIFT + Espacio)
-menu_temas() {
+# Audio: pavucontrol si está; si no, subir, bajar y silenciar con wpctl.
+menu_audio() {
+    if hay pavucontrol; then abrir pavucontrol; return 0; fi
     local r
     while :; do
-        r=$(printf '%s\n' "Elegir tema" "Instalar un tema de Omarchy…" | elegir "Temas")
-        [[ -n $r ]] || return $VOLVER
+        r=$(printf '%s\n' "Subir volumen" "Bajar volumen" "Silenciar / activar" | elegir "Audio")
         case "$r" in
-            "Elegir tema") walker --provider menus:maospix_temas ;;
-            "Instalar un tema de Omarchy…")
-                en_terminal "read -rp 'URL git del tema de Omarchy: ' url && [ -n \"\$url\" ] && maospix-theme install \"\$url\" && walker --provider menus:maospix_temas" ;;
+            "")                    return $VOLVER ;;
+            "Subir volumen")       wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+            "Bajar volumen")       wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+            "Silenciar / activar") wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
         esac
-        [[ $? -eq $VOLVER ]] || return 0   # si la opción volvió con Escape, mostrar este menú otra vez
     done
 }
 
+# Fondos: los de serie, los de los temas y los de Imágenes/Fondos (maospix-fondo).
 menu_fondos() {
-    local elegido FONDOS
-    FONDOS=$(maospix-theme backgrounds)
-    [ -n "$FONDOS" ] || FONDOS="/usr/share/maospix/themes/maospix/backgrounds"
-    elegido=$( { echo "Fondo al azar"; echo "Abrir el selector de Noctalia";
-                 find "$FONDOS/" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) \
-                     -printf '%f\n' | sort; } | elegir "Fondos")
-    case "$elegido" in
-        "")                              return $VOLVER ;;
-        "Fondo al azar")                 noctalia msg wallpaper-random ;;
-        "Abrir el selector de Noctalia") noctalia msg panel-toggle wallpaper ;;
-        *)                               noctalia msg wallpaper-set "$FONDOS/$elegido" ;;
+    local r
+    declare -A ruta=()
+    while IFS= read -r f; do ruta["${f##*/}"]="$f"; done < <(maospix-fondo)
+    r=$( { echo "Fondo al azar"; printf '%s\n' "${!ruta[@]}" | sort; } | elegir "Fondos")
+    case "$r" in
+        "")              return $VOLVER ;;
+        "Fondo al azar") maospix-fondo --azar ;;
+        *)               [[ -n ${ruta[$r]:-} ]] && maospix-fondo "${ruta[$r]}" ;;
     esac
 }
 
 menu_capturas() {
     local r
-    while :; do
-        r=$(printf '%s\n' "Zona" "Ventana" "Pantalla completa" "Anotar la pantalla" "Selector de color" \
-            | elegir "Capturas")
-        [[ -n $r ]] || return $VOLVER
-        case "$r" in
-            "Zona")               noctalia msg screenshot-region ;;
-            "Ventana")            noctalia msg screenshot-window ;;
-            "Pantalla completa")  noctalia msg screenshot-fullscreen ;;
-            "Anotar la pantalla") noctalia msg screenshot-annotate ;;
-            "Selector de color")  hyprpicker -a -n ;;
-        esac
-        [[ $? -eq $VOLVER ]] || return 0   # si la opción volvió con Escape, mostrar este menú otra vez
-    done
+    r=$(printf '%s\n' "Zona" "Pantalla completa" "Zona (guardar directo)" "Selector de color" | elegir "Capturas")
+    case "$r" in
+        "")                       return $VOLVER ;;
+        "Zona")                   maospix-captura zona ;;
+        "Pantalla completa")      maospix-captura pantalla ;;
+        "Zona (guardar directo)") maospix-captura zona-directo ;;
+        "Selector de color")
+            if hay hyprpicker; then hyprpicker -a -n; else aviso "Selector de color" "Falta instalar hyprpicker."; fi ;;
+    esac
 }
 
 menu_utilidades() {
     local r
-    while :; do
-        r=$(printf '%s\n' "Emojis" "Calculadora" "Monitor del sistema" "No suspender (cafeína)" \
-            "Luz nocturna" "No molestar" | elegir "Utilidades")
-        [[ -n $r ]] || return $VOLVER
-        case "$r" in
-            "Emojis")                 walker --provider symbols ;;
-            "Calculadora")            uwsm app -- gnome-calculator & ;;
-            "Monitor del sistema")    $TERMINAL -e btop & ;;
-            "No suspender (cafeína)") noctalia msg caffeine-toggle ;;
-            "Luz nocturna")           noctalia msg nightlight-force-toggle ;;
-            "No molestar")            noctalia msg notification-dnd-toggle ;;
-        esac
-        [[ $? -eq $VOLVER ]] || return 0   # si la opción volvió con Escape, mostrar este menú otra vez
-    done
+    r=$(printf '%s\n' "Calculadora" "Monitor del sistema" "No molestar" "No suspender (cafeína)" | elegir "Utilidades")
+    case "$r" in
+        "")                       return $VOLVER ;;
+        "Calculadora")            if hay gnome-calculator; then abrir gnome-calculator
+                                  else aviso "Calculadora" "Falta instalar gnome-calculator."; fi ;;
+        "Monitor del sistema")    abrir $TERMINAL --title btop -e btop ;;
+        "No molestar")
+            makoctl mode -t do-not-disturb >/dev/null
+            if makoctl mode | grep -qx do-not-disturb; then
+                aviso "🔕 No molestar activado" "Las notificaciones se guardan sin mostrarse."
+            else
+                aviso "No molestar desactivado"
+            fi ;;
+        "No suspender (cafeína)") maospix-reposo cafeina ;;
+    esac
 }
 
 menu_configuracion() {
-    local r
+    local r f editor
+    editor=micro; hay micro || editor=nano
     while :; do
-        r=$(printf '%s\n' "Ajustes de Noctalia" "Editar Hyprland" "Editar Noctalia" "Atajos de teclado" \
-            "Recargar Hyprland" "Bienvenida al iniciar: activar / desactivar" \
-            "Acceso remoto (SSH): activar / desactivar" \
-            "Reloj y tiempo del escritorio: mostrar / ocultar" | elegir "Configuración")
-        [[ -n $r ]] || return $VOLVER
+        r=$(printf '%s\n' "Apariencia (GTK, iconos, cursor)" "Editar labwc" "Editar la barra" \
+            "Atajos de teclado" "Recargar el escritorio" "Bienvenida al iniciar: activar / desactivar" \
+            "Acceso remoto (SSH): activar / desactivar" | elegir "Configuración")
         case "$r" in
-            "Ajustes de Noctalia") noctalia msg settings-open ;;
-            "Editar Hyprland")     $TERMINAL --title "Hyprland" -e micro "$HOME/.config/hypr/config/binds.lua" & ;;
-            "Editar Noctalia")     $TERMINAL --title "Noctalia" -e micro "$HOME/.config/noctalia/config.toml" & ;;
-            "Atajos de teclado")   menu_atajos ;;
-            "Recargar Hyprland")   hyprctl reload >/dev/null && noctalia msg notification-show "MaosPix" "Hyprland recargado" ;;
+            "") return $VOLVER ;;
+            "Apariencia (GTK, iconos, cursor)") abrir nwg-look ;;
+            "Editar labwc")    abrir $TERMINAL --title "labwc" -e $editor "$HOME/.config/labwc/rc.xml" ;;
+            "Editar la barra") abrir $TERMINAL --title "Waybar" -e $editor "$HOME/.config/waybar/config.jsonc" ;;
+            "Atajos de teclado") menu_atajos ;;
+            "Recargar el escritorio")
+                labwc --reconfigure; killall -SIGUSR2 waybar 2>/dev/null; makoctl reload 2>/dev/null
+                aviso "♻️ Escritorio recargado" "labwc, la barra y las notificaciones." ;;
             "Bienvenida al iniciar: activar / desactivar")
                 f="$HOME/.config/maospix/sin-bienvenida"
-                if [ -e "$f" ]; then rm -f "$f"; noctalia msg notification-show "MaosPix" "Bienvenida activada"
-                else mkdir -p "${f%/*}"; touch "$f"; noctalia msg notification-show "MaosPix" "Bienvenida desactivada"; fi ;;
-            "Reloj y tiempo del escritorio: mostrar / ocultar") maospix-widgets ;;
+                if [ -e "$f" ]; then rm -f "$f"; aviso "Bienvenida activada"
+                else mkdir -p "${f%/*}"; touch "$f"; aviso "Bienvenida desactivada"; fi ;;
             "Acceso remoto (SSH): activar / desactivar")
                 # Enciende o apaga sshd y abre o cierra el puerto 22 del cortafuegos (pide la contraseña)
                 if systemctl is-active --quiet sshd; then en_terminal "sudo maospix-ssh desactivar"
@@ -176,31 +183,34 @@ menu_configuracion() {
     done
 }
 
-# Lista de atajos en español (config/hypr/atajos.txt); solo para consultar.
+# Lista de atajos en español; solo para consultar.
 menu_atajos() {
-    elegir "Atajos" < "$HOME/.config/hypr/atajos.txt" >/dev/null
-    return $VOLVER   # solo para consultar: al cerrar, vuelve al menú anterior
+    elegir "Atajos" < "$DATOS/atajos.txt" >/dev/null
+    return $VOLVER   # al cerrar, vuelve al menú anterior
 }
 
 menu_sistema() {
     local r
     while :; do
         r=$(printf '%s\n' "Bloquear" "Suspender" "Cerrar sesión" "Reiniciar" "Apagar" | elegir "Sistema")
-        [[ -n $r ]] || return $VOLVER
         case "$r" in
-            "Bloquear")      noctalia msg session lock ;;
-            "Suspender")     noctalia msg session lock_and_suspend ;;
-            "Cerrar sesión") confirmar "cerrar sesión" && noctalia msg session logout ;;
-            "Reiniciar")     confirmar "reiniciar"     && noctalia msg session reboot ;;
-            "Apagar")        confirmar "apagar"        && noctalia msg session shutdown ;;
+            "")              return $VOLVER ;;
+            "Bloquear")      swaylock -f ;;
+            "Suspender")     systemctl suspend ;;   # swayidle bloquea antes de suspender
+            "Cerrar sesión") confirmar "cerrar sesión" && labwc --exit ;;
+            "Reiniciar")     confirmar "reiniciar"     && systemctl reboot ;;
+            "Apagar")        confirmar "apagar"        && systemctl poweroff ;;
         esac
         [[ $? -eq $VOLVER ]] || return 0   # si la opción volvió con Escape, mostrar este menú otra vez
     done
 }
 
+# Si el menú ya está abierto, el atajo o el botón lo cierran (fuzzel no se abre dos veces).
+if pgrep -x fuzzel >/dev/null; then pkill -x fuzzel; exit 0; fi
+
 case "${1:-}" in
     "")            menu_principal ;;
-    temas)         menu_temas ;;
+    audio)         menu_audio ;;
     fondos)        menu_fondos ;;
     capturas)      menu_capturas ;;
     utilidades)    menu_utilidades ;;
@@ -208,6 +218,6 @@ case "${1:-}" in
     atajos)        menu_atajos ;;
     apps)          maospix-apps ;;
     sistema)       menu_sistema ;;
-    *) echo "Submenús: temas fondos capturas utilidades configuracion atajos sistema apps"; exit 1 ;;
+    *) echo "Submenús: audio fondos capturas utilidades configuracion atajos sistema apps"; exit 1 ;;
 esac
 exit 0   # llamado directo (atajo o terminal): sin el código de "volver"

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-# Rehace el nombre "MAOSPIX-ROCK" del fondo rock-brutal.png en una sola línea y más pequeño.
-# Borra el nombre grande copiando encima un trozo vacío de la cuadrícula de puntos
-# (la cuadrícula se repite cada 56 px) y dibuja el nombre nuevo con Chakra Petch.
-# Uso (desde la raíz del repo):  python3 assets/fondos-labwc/achicar-nombre.py
+# Retoques del fondo rock-brutal.png (4K):
+#  1. el nombre "MAOSPIX-ROCK" en una sola línea y más pequeño;
+#  2. la franja de la derecha fina y gris acero (#7d869f), para no competir con el botón rojo de apagar.
+# Borra lo viejo copiando encima cuadrícula de puntos vacía (se repite cada 56 px).
+# Se puede repetir sin problema. Uso (desde la raíz del repo):  python3 assets/fondos-labwc/retocar-fondo.py
 from PIL import Image, ImageDraw, ImageFont
 
 FONDO = "assets/fondos-labwc/rock-brutal.png"
@@ -31,6 +32,17 @@ for texto, color, sombra in partes:
     d.text((x + SOMBRA, base + SOMBRA), texto, font=letra, fill=sombra, anchor="ls")
     d.text((x, base), texto, font=letra, fill=color, anchor="ls")
     x += d.textlength(texto, font=letra)
+
+# 3. Franja derecha: borrar la ancha (roja, blanca y granate) y dibujar una fina gris acero
+FONDO_AZUL, PUNTO, GRIS = (10, 12, 24), (29, 35, 64), (125, 134, 159)
+W, H = im.size
+desde = 56 * 66                                  # 3696: un poco antes de la franja vieja
+d.rectangle((desde, 0, W, H), fill=FONDO_AZUL)
+for px in range(desde + 24, W, PASO):
+    for py in range(24, H, PASO):
+        d.rectangle((px, py, px + 7, py + 7), fill=PUNTO)
+ANCHO = 10                                       # unos 4 px en una pantalla de 1366
+d.rectangle((W - ANCHO, 0, W, H), fill=GRIS)
 
 im.convert("RGB").save(FONDO, optimize=True)
 print("Listo:", FONDO)

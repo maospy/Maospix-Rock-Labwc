@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# maospix-fondo: elige el fondo de pantalla de MAOSPIX-ROCK-LABWC (swaybg).
+# El elegido queda en ~/.config/maospix/fondo (un enlace) y el autostart de labwc lo usa al entrar.
+#
+# Uso:  maospix-fondo                 lista los fondos disponibles (uno por línea, ruta completa)
+#       maospix-fondo <archivo>       pone ese fondo
+#       maospix-fondo --azar          pone uno al azar
+#       maospix-fondo --aplicar       vuelve a lanzar swaybg con el fondo elegido
+set -u
+
+ENLACE="${XDG_CONFIG_HOME:-$HOME/.config}/maospix/fondo"
+SERIE=/usr/share/maospix/fondos/rock-brutal.png
+
+# Carpetas donde se buscan fondos: los de serie, los de los temas y los del usuario
+carpetas() {
+    echo /usr/share/maospix/fondos
+    for d in /usr/share/maospix/themes/*/backgrounds "$HOME"/.config/maospix/themes/*/backgrounds; do
+        [ -d "$d" ] && echo "$d"
+    done
+    echo "$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/Fondos"
+}
+
+listar() {
+    carpetas | while IFS= read -r d; do
+        [ -d "$d" ] && find -L "$d" -maxdepth 1 -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \)
+    done | sort -u
+}
+
+aplicar() {
+    local f="$ENLACE"
+    [ -e "$f" ] || f="$SERIE"
+    pkill -x swaybg
+    setsid -f swaybg -i "$f" -m fill >/dev/null 2>&1
+}
+
+poner() {
+    [ -f "$1" ] || { echo "No existe: $1" >&2; exit 1; }
+    mkdir -p "${ENLACE%/*}"
+    ln -sfn "$(realpath "$1")" "$ENLACE"
+    aplicar
+}
+
+case "${1:-}" in
+    "")        listar ;;
+    --azar)    f=$(listar | shuf -n 1); [ -n "$f" ] && poner "$f" ;;
+    --aplicar) aplicar ;;
+    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)         poner "$1" ;;
+esac

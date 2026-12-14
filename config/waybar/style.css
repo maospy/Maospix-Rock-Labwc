@@ -3,7 +3,7 @@
    esquinas redondeadas, contorno oscuro grueso, sombra dura sin desenfoque
    y piezas de color que llevan su propio contorno y sombra dentro de cada isla.
    Colores: fondo #0a0c18, isla #161b2e, contorno #05060c, texto #eef2fb,
-   rojo #ff2d55, granate #9e1b32, cian #22e8ff, amarillo #ffe14d. */
+   gris acero (sombras) #7d869f, rojo #ff2d55, granate #9e1b32, cian #22e8ff, amarillo #ffe14d. */
 
 * {
     font-family: "Chakra Petch", "JetBrainsMono Nerd Font", sans-serif;
@@ -40,7 +40,7 @@ tooltip label { color: #eef2fb; }
     color: #eef2fb;
     border: 3px solid #05060c;
     border-radius: 9px;
-    box-shadow: 3px 3px 0 #ff2d55;
+    box-shadow: 3px 3px 0 #7d869f;
     padding: 0 9px;
     margin: 0 4px 4px 0;   /* lugar para la sombra */
 }
@@ -56,12 +56,9 @@ tooltip label { color: #eef2fb; }
 }
 
 #clock {
-    background: #ff2d55;
-    color: #05060c;
     font-style: italic;
     font-size: 13px;
     letter-spacing: 1px;
-    box-shadow: 3px 3px 0 #05060c;
 }
 
 #custom-apagar {
@@ -111,7 +108,7 @@ window#waybar.dock .modules-center {
     background: #161b2e;
     border: 3px solid #05060c;
     border-radius: 13px;
-    box-shadow: 4px 4px 0 #ff2d55;
+    box-shadow: 4px 4px 0 #7d869f;
     padding: 5px 9px;
     margin: 0 6px 6px 0;
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """maospix-categorias: aplicaciones agrupadas por tipo (Desarrollo, Internet, Multimedia…).
-Primero se elige el tipo y después la aplicación, con el mismo selector que el resto (Walker)."""
+Primero se elige el tipo y después la aplicación, con el mismo selector que el resto (fuzzel)."""
 import configparser, os, subprocess, sys
 
 DIRS = [
@@ -71,7 +71,8 @@ def leer():
     return apps
 
 def elegir(opciones, titulo):
-    r = subprocess.run(['walker', '--dmenu', '--placeholder', titulo],
+    r = subprocess.run(['fuzzel', '--dmenu', '--prompt', '❯ ', '--placeholder', titulo,
+                        '--width', '40', '--lines', '13'],
                        input='\n'.join(opciones) + '\n', capture_output=True, text=True)
     return r.stdout.strip()
 
@@ -87,7 +88,7 @@ def main():
         if not tipo:
             return VOLVER
         if tipo == BUSCAR:
-            subprocess.Popen(['walker'])
+            subprocess.Popen(['fuzzel'], start_new_session=True)
             return 0
         tipo = filas.get(tipo)
         if not tipo:
@@ -100,7 +101,8 @@ def main():
         if not app:
             continue                             # Escape: volver a los tipos
         if app in nombres:
-            subprocess.Popen(['uwsm', 'app', '--', nombres[app]], start_new_session=True)
+            subprocess.Popen(['gtk-launch', nombres[app]], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return 0
 
 if __name__ == '__main__':

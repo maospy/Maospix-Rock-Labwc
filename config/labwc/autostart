@@ -31,12 +31,11 @@ blueman-applet >/dev/null 2>&1 &
 wl-paste --type text --watch cliphist store >/dev/null 2>&1 &
 wl-paste --type image --watch cliphist store >/dev/null 2>&1 &
 
-# Bloquear a los 10 minutos y apagar la pantalla a los 15
-swayidle -w \
-    timeout 600 'swaylock -f' \
-    timeout 900 'wlopm --off \*' \
-    resume 'wlopm --on \*' \
-    before-sleep 'swaylock -f' >/dev/null 2>&1 &
+# Bloquear a los 10 minutos y apagar la pantalla a los 15 (Centro ROCK → Utilidades → cafeína)
+maospix-reposo
+
+# Atajos principales en una notificación (se desactiva en Centro ROCK → Configuración)
+maospix-bienvenida >/dev/null 2>&1 &
 
 # Apps gráficas que se abren como administrador
 xhost +SI:localuser:root >/dev/null 2>&1
