@@ -63,6 +63,7 @@
     <!-- Aplicaciones -->
     <keybind key="W-space"><action name="Execute" command="fuzzel" /></keybind>
     <keybind key="W-A-space"><action name="Execute" command="maospix-menu" /></keybind>
+    <keybind key="W-C-space"><action name="Execute" command="maospix-fondo --siguiente" /></keybind>
     <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
     <keybind key="W-e"><action name="Execute" command="dolphin" /></keybind>
     <keybind key="W-w"><action name="Execute" command="brave-origin" /></keybind>
@@ -137,6 +138,10 @@
     <context name="Frame">
       <mousebind direction="W-Up" action="Scroll"><action name="GoToDesktop" to="left" /></mousebind>
       <mousebind direction="W-Down" action="Scroll"><action name="GoToDesktop" to="right" /></mousebind>
+    </context>
+    <!-- Clic en el escritorio vacío: cierra el lanzador o el Centro ROCK si están abiertos -->
+    <context name="Root">
+      <mousebind button="Left" action="Press"><action name="Execute" command="pkill -x fuzzel" /></mousebind>
     </context>
   </mouse>
 
