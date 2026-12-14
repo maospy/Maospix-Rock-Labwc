@@ -57,12 +57,14 @@ package() {
   # (La carpeta ~/Imágenes/Capturas que usa Satty la crea maospix-post-instalacion:
   #  bsdtar no admite nombres con tildes si el idioma de compilación no es UTF-8.)
 
-  # Logo, tema MaosPix (formato Omarchy) y fondos
+  # Logo, temas (formato Omarchy) y fondos
   install -Dm644 assets/logo/*.png -t "$pkgdir/usr/share/maospix/logo/"
   install -Dm644 assets/logo/maospix.png "$pkgdir/usr/share/pixmaps/maospix.png"
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/maospix.png"
   install -Dm644 temas/maospix/colors.toml -t "$pkgdir/usr/share/maospix/themes/maospix/"
   install -Dm644 assets/wallpapers/* -t "$pkgdir/usr/share/maospix/themes/maospix/backgrounds/"
+  # ROCK Brutal: el tema de serie (sus fondos son enlaces dentro del repo: -L copia los archivos)
+  cp -rL temas/rock-brutal "$pkgdir/usr/share/maospix/themes/rock-brutal"
   # Tema Paraguay (de maospy, MIT: github.com/maospy/omarchy-paraguay)
   cp -r temas/paraguay "$pkgdir/usr/share/maospix/themes/paraguay"
   # Tema Itauguá (de maospy, MIT: github.com/maospy/Itaugua-py)

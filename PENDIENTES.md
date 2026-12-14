@@ -21,18 +21,23 @@ pisar las de HyprNoct.
 - [ ] Menú de clic derecho en el escritorio (`config/labwc/menu.xml`).
 - [ ] Probar en VirtualBox: barra, dock, escritorios, teclado, capturas, bloqueo.
 
-## Paso 3: temas y fondos
-- [ ] `bin/maospix-theme`: hoy escribe la paleta de Noctalia; pasarlo a enlaces
-      (`~/.config/maospix/tema-actual`) y recargar waybar, mako, labwc y kitty.
-- [x] Comando de fondos con swaybg (`maospix-fondo`).
-- [ ] `temas/`: crear el tema "ROCK Brutal" (oscuro, rojo #ff2d55, granate #9e1b32, cian, amarillo).
+## Paso 3: temas y fondos (hecho el 2026-12-14)
+- [x] `bin/maospix-theme` para labwc: de `colors.toml` (formato Omarchy) escribe `waybar/tema.css`,
+      `waybar/tema-modulos.jsonc`, `fuzzel/tema.ini`, `mako/tema`, `kitty/tema-actual.conf` y
+      `labwc/themerc-override`, y recarga todo. Funciona con Paraguay, Itauguá y temas de Omarchy.
+- [x] Comando de fondos con swaybg (`maospix-fondo`); Centro ROCK → Temas y Fondos.
+- [x] Tema de serie `temas/rock-brutal` con fondos de bloques (`assets/fondos-rock/generar-bloques.py`).
+- [ ] swaylock con los colores del tema (no admite archivos incluidos: habría que reescribir su config).
+- [ ] Vista previa (preview.png) de ROCK Brutal.
+- [ ] Nota: en modo desarrollo (~/.config enlazado al repo) cambiar de tema modifica los archivos
+      `tema*` del repo; antes de un commit, volver a `maospix-theme set rock-brutal`.
 
 ## Paso 4: Centro ROCK (hecho el 2026-12-14, falta probarlo a fondo)
 - [x] `bin/maospix-menu` con fuzzel: apps, instalar apps, audio, red, Bluetooth, pantallas, fondos,
       capturas, portapapeles, utilidades, configuración, actualizar y sistema.
 - [x] `maospix-apps`, `maospix-categorias` (gtk-launch), `maospix-bienvenida` (notify-send) sin walker/uwsm/Noctalia.
 - [x] `maospix-fondo` (swaybg) y `maospix-reposo` (swayidle + cafeína); "No molestar" con un modo de mako.
-- [ ] Temas en el Centro ROCK cuando esté `maospix-theme` (Paso 3).
+- [x] Temas en el Centro ROCK.
 - [ ] Emojis y luz nocturna (wlsunset): decidir si entran.
 
 ## Paso 5: ISO

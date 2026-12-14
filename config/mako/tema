@@ -1,0 +1,13 @@
+# Colores del tema 'rock-brutal' (los escribe maospix-theme; no editar a mano).
+border-color=#eef2fb
+background-color=#161b2e
+text-color=#eef2fb
+progress-color=over #9e1b32
+
+[urgency=low]
+border-color=#7d869f
+
+[urgency=critical]
+border-color=#ff2d55
+background-color=#9e1b32
+text-color=#ffffff

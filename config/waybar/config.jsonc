@@ -3,6 +3,8 @@
 [
   {
     "name": "barra",
+    // Reloj, CPU, RAM, volumen y batería: sus etiquetas de color las escribe maospix-theme
+    "include": ["~/.config/waybar/tema-modulos.jsonc"],
     "layer": "top",
     "position": "top",
     "height": 32,
@@ -35,51 +37,6 @@
       "on-click": "activate",
       "sort-by-id": true,
       "ignore-hidden": true
-    },
-    "clock": {
-      "format": "{:%a %d %b · %H:%M}",
-      "tooltip-format": "<tt>{calendar}</tt>",
-      "calendar": {
-        "mode": "month",
-        "format": {
-          "today": "<span background='#ff2d55' foreground='#05060c'><b>{}</b></span>"
-        }
-      }
-    },
-    "cpu": {
-      "format": "<span background='#22e8ff' foreground='#05060c'> CPU </span> {usage}%",
-      "interval": 3,
-      "on-click": "kitty --title btop -e btop"
-    },
-    "memory": {
-      "format": "<span background='#22e8ff' foreground='#05060c'> RAM </span> {used:0.1f} GB",
-      "interval": 5,
-      "tooltip-format": "{used:0.1f} de {total:0.1f} GB en uso"
-    },
-    "network": {
-      "format-wifi": "<span background='#22e8ff' foreground='#05060c'> WIFI </span> {essid}",
-      "format-ethernet": "<span background='#22e8ff' foreground='#05060c'> RED </span> cable",
-      "format-disconnected": "<span background='#ff2d55' foreground='#05060c'> RED </span> sin conexión",
-      "format-linked": "<span background='#22e8ff' foreground='#05060c'> RED </span> sin IP",
-      "tooltip-format": "{ifname}: {ipaddr}",
-      "on-click": "nm-connection-editor"
-    },
-    "wireplumber": {
-      "format": "<span background='#22e8ff' foreground='#05060c'> VOL </span> {volume}%",
-      "format-muted": "<span background='#ff2d55' foreground='#05060c'> VOL </span> mudo",
-      "on-click": "pavucontrol",
-      "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-      "scroll-step": 5
-    },
-    "battery": {
-      "format": "<span background='#22e8ff' foreground='#05060c'> BAT </span> {capacity}%",
-      "format-charging": "<span background='#ffe14d' foreground='#05060c'> BAT </span> {capacity}% +",
-      "states": {
-        "baja": 20,
-        "critica": 10
-      },
-      "format-critica": "<span background='#ff2d55' foreground='#05060c'> BAT </span> {capacity}%",
-      "tooltip-format": "{timeTo}"
     },
     "tray": {
       "icon-size": 15,

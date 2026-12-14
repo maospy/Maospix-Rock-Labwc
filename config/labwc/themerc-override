@@ -1,0 +1,31 @@
+# Colores del tema 'rock-brutal' sobre el tema de ventanas ROCK-Brutal
+# (los escribe maospix-theme; no editar a mano).
+window.active.border.color: #eef2fb
+window.inactive.border.color: #292e40
+window.active.title.bg.color: #22e8ff
+window.inactive.title.bg.color: #161b2e
+window.active.label.text.color: #05060c
+window.inactive.label.text.color: #7d869f
+window.active.button.unpressed.image.color: #05060c
+window.inactive.button.unpressed.image.color: #7d869f
+window.active.button.close.unpressed.image.color: #9e1b32
+window.inactive.button.close.unpressed.image.color: #ff2d55
+window.active.indicator.toggled-keybind.color: #ff2d55
+menu.border.color: #eef2fb
+menu.items.bg.color: #161b2e
+menu.items.text.color: #eef2fb
+menu.items.active.bg.color: #9e1b32
+menu.items.active.text.color: #ffffff
+menu.separator.color: #292e40
+menu.title.bg.color: #22e8ff
+menu.title.text.color: #05060c
+osd.bg.color: #161b2e
+osd.border.color: #eef2fb
+osd.label.text.color: #eef2fb
+osd.window-switcher.style-classic.item.active.border.color: #22e8ff
+osd.window-switcher.style-classic.item.active.bg.color: #9e1b32
+osd.window-switcher.preview.border.color: #22e8ff,#05060c,#22e8ff
+snapping.overlay.region.bg.color: #22e8ff40
+snapping.overlay.edge.bg.color: #22e8ff40
+snapping.overlay.region.border.color: #22e8ff
+snapping.overlay.edge.border.color: #22e8ff

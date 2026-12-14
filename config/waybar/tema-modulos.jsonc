@@ -1,0 +1,40 @@
+// Módulos con colores del tema 'rock-brutal' (los escribe maospix-theme; no editar a mano).
+{
+  "clock": {
+    "format": "{:%a %d %b · %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "today": "<span background='#22e8ff' foreground='#05060c'><b>{}</b></span>"
+      }
+    }
+  },
+  "cpu": {
+    "format": "<span background='#22e8ff' foreground='#05060c'> CPU </span> {usage}%",
+    "interval": 3,
+    "on-click": "kitty --title btop -e btop"
+  },
+  "memory": {
+    "format": "<span background='#22e8ff' foreground='#05060c'> RAM </span> {used:0.1f} GB",
+    "interval": 5,
+    "tooltip-format": "{used:0.1f} de {total:0.1f} GB en uso"
+  },
+  "wireplumber": {
+    "format": "<span background='#22e8ff' foreground='#05060c'> VOL </span> {volume}%",
+    "format-muted": "<span background='#ff2d55' foreground='#05060c'> VOL </span> mudo",
+    "on-click": "pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "scroll-step": 5
+  },
+  "battery": {
+    "format": "<span background='#22e8ff' foreground='#05060c'> BAT </span> {capacity}%",
+    "format-charging": "<span background='#ffe14d' foreground='#05060c'> BAT </span> {capacity}% +",
+    "states": {
+      "baja": 20,
+      "critica": 10
+    },
+    "format-critica": "<span background='#ff2d55' foreground='#05060c'> BAT </span> {capacity}%",
+    "tooltip-format": "{timeTo}"
+  }
+}

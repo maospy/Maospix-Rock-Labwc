@@ -1,0 +1,42 @@
+# ROCK Brutal: tema de serie de MAOSPIX-ROCK-LABWC (formato Omarchy, colors.toml).
+# Neo brutalismo oscuro: azul noche, cian de acento, amarillo, rojo y granate,
+# sombras duras gris acero.
+mode = "dark"
+
+accent = "#22e8ff"
+selection = "#9e1b32"
+muted = "#7d869f"
+
+background = "#0a0c18"
+dark_background = "#05060c"
+darker_background = "#05060c"
+lighter_background = "#161b2e"
+
+foreground = "#eef2fb"
+dark_foreground = "#9099b8"
+light_foreground = "#c8cee6"
+bright_foreground = "#ffffff"
+
+red = "#ff2d55"
+yellow = "#ffe14d"
+orange = "#ff8a3d"
+green = "#3ee08f"
+cyan = "#22e8ff"
+blue = "#5b8cff"
+magenta = "#d9405e"
+brown = "#a8583a"
+
+bright_red = "#ff5c7a"
+bright_yellow = "#fff08a"
+bright_green = "#7af0b4"
+bright_cyan = "#a8f6ff"
+bright_blue = "#8fb0ff"
+bright_magenta = "#ff7a96"
+
+color0 = "#0e1120"
+color8 = "#3a4166"
+color7 = "#c8cee6"
+color15 = "#eef2fb"
+
+# Propio de MAOSPIX: color de las sombras duras de la barra y el dock
+rock_sombra = "#7d869f"

@@ -11,12 +11,10 @@ set -u
 ENLACE="${XDG_CONFIG_HOME:-$HOME/.config}/maospix/fondo"
 SERIE=/usr/share/maospix/fondos/rock-brutal.png
 
-# Carpetas donde se buscan fondos: los de serie, los de los temas y los del usuario
+# Carpetas donde se buscan fondos: los del tema activo, los de serie y los del usuario (Imágenes/Fondos)
 carpetas() {
+    maospix-theme backgrounds 2>/dev/null
     echo /usr/share/maospix/fondos
-    for d in /usr/share/maospix/themes/*/backgrounds "$HOME"/.config/maospix/themes/*/backgrounds; do
-        [ -d "$d" ] && echo "$d"
-    done
     echo "$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/Fondos"
 }
 

@@ -24,6 +24,7 @@ con_iconos() {
             "Aplicaciones") i="🚀" ;;            "Instalar apps") i="📦" ;;
             "Audio") i="🔊" ;;                   "Red y wifi") i="📶" ;;
             "Bluetooth") i="🦷" ;;               "Pantallas") i="🖥️" ;;
+            "Temas") i="🎨" ;;                   "Instalar un tema de Omarchy…") i="⬇️" ;;
             "Fondos") i="🖼️" ;;                  "Fondo al azar") i="🎲" ;;
             "Capturas") i="📸" ;;                "Zona") i="✂️" ;;
             "Pantalla completa") i="🖥️" ;;      "Zona (guardar directo)") i="💾" ;;
@@ -71,7 +72,7 @@ menu_principal() {
     while :; do
         r=$(printf '%s\n' \
             "Aplicaciones" "Instalar apps" "Audio" "Red y wifi" "Bluetooth" "Pantallas" \
-            "Fondos" "Capturas" "Portapapeles" "Utilidades" "Configuración" \
+            "Temas" "Fondos" "Capturas" "Portapapeles" "Utilidades" "Configuración" \
             "Actualizar el sistema" "Sistema" | elegir "Centro ROCK")
         case "$r" in
             "")                      return 0 ;;  # Escape en el menú principal: cerrar
@@ -81,6 +82,7 @@ menu_principal() {
             "Red y wifi")            abrir nm-connection-editor ;;
             "Bluetooth")             abrir blueman-manager ;;
             "Pantallas")             abrir nwg-displays ;;
+            "Temas")                 menu_temas ;;
             "Fondos")                menu_fondos ;;
             "Capturas")              menu_capturas ;;
             "Portapapeles")          maospix-portapapeles ;;
@@ -107,6 +109,22 @@ menu_audio() {
             "Silenciar / activar") wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
         esac
     done
+}
+
+# Temas al estilo Omarchy (colors.toml + backgrounds/), aplicados con maospix-theme.
+menu_temas() {
+    local r actual
+    actual=$(maospix-theme current)
+    r=$( { maospix-theme list | sed -E 's/^[* ]+//' | while IFS= read -r t; do
+               if [[ $t == "$actual" ]]; then echo "$t (actual)"; else echo "$t"; fi
+           done; echo "Instalar un tema de Omarchy…"; } | elegir "Temas")
+    r=${r% (actual)}
+    case "$r" in
+        "") return $VOLVER ;;
+        "Instalar un tema de Omarchy…")
+            en_terminal "read -rp 'URL git del tema de Omarchy: ' url && [ -n \"\$url\" ] && maospix-theme install \"\$url\"" ;;
+        *)  maospix-theme set "$r" >/dev/null ;;
+    esac
 }
 
 # Fondos: los de serie, los de los temas y los de Imágenes/Fondos (maospix-fondo).
@@ -211,6 +229,7 @@ if pgrep -x fuzzel >/dev/null; then pkill -x fuzzel; exit 0; fi
 case "${1:-}" in
     "")            menu_principal ;;
     audio)         menu_audio ;;
+    temas)         menu_temas ;;
     fondos)        menu_fondos ;;
     capturas)      menu_capturas ;;
     utilidades)    menu_utilidades ;;
@@ -218,6 +237,6 @@ case "${1:-}" in
     atajos)        menu_atajos ;;
     apps)          maospix-apps ;;
     sistema)       menu_sistema ;;
-    *) echo "Submenús: audio fondos capturas utilidades configuracion atajos sistema apps"; exit 1 ;;
+    *) echo "Submenús: audio temas fondos capturas utilidades configuracion atajos sistema apps"; exit 1 ;;
 esac
 exit 0   # llamado directo (atajo o terminal): sin el código de "volver"

@@ -1,19 +1,25 @@
 #!/usr/bin/python3 -I
-"""maospix-theme: usa temas de Omarchy (formato colors.toml + backgrounds/) en MaosPix.
+"""maospix-theme: temas al estilo Omarchy (colors.toml + backgrounds/) en MAOSPIX-ROCK-LABWC.
 
   maospix-theme list                 temas instalados (* = el activo)
   maospix-theme current              tema activo
-  maospix-theme install <url-git>    instala un tema de Omarchy (y lo aplica)
   maospix-theme set <nombre>         aplica un tema
+  maospix-theme install <url-git>    instala un tema de Omarchy (y lo aplica)
   maospix-theme remove <nombre>      borra un tema instalado
   maospix-theme backgrounds          carpeta de fondos del tema activo
-  maospix-theme init                 aplica MaosPix si todavía no hay tema (primer inicio)
+  maospix-theme init                 aplica ROCK Brutal si todavía no hay tema (primer inicio)
 
-Qué aplica de un tema de Omarchy:
-  colors.toml   -> (o alacritty.toml en temas antiguos) paleta de Noctalia (barra, paneles, kitty, GTK, Qt, btop) y bordes de Hyprland
-  backgrounds/  -> fondos de Noctalia
-  icons.theme   -> tema de iconos GTK, si está instalado
-  noctalia.json -> (extensión MaosPix, opcional) paleta de Noctalia hecha a mano; tiene prioridad
+Qué aplica de un tema:
+  colors.toml  -> (o alacritty.toml en temas antiguos) colores de la barra (Waybar), el lanzador
+                  (fuzzel), las notificaciones (mako), la terminal (kitty) y las ventanas (labwc)
+  backgrounds/ -> el primer fondo se pone con maospix-fondo; el resto se elige en Centro ROCK → Fondos
+  icons.theme  -> tema de iconos GTK, si está instalado
+
+Cada app lee un archivo de colores que este programa reescribe:
+  ~/.config/waybar/tema.css   ~/.config/fuzzel/tema.ini   ~/.config/mako/tema
+  ~/.config/kitty/tema-actual.conf   ~/.config/labwc/themerc-override
+
+Claves propias de MAOSPIX (opcionales en colors.toml): rock_sombra (color de las sombras duras).
 """
 import json
 import os
@@ -25,12 +31,11 @@ import tomllib
 from pathlib import Path
 
 HOME = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
 THEMES = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "maospix-themes"  # instalados por el usuario
-SYSTEM_THEMES = Path("/usr/share/maospix/themes")  # incluidos en MaosPix (paquete maospix-arch-labwc)
-DEFAULT_THEME = "maospix"
+SYSTEM_THEMES = Path(os.environ.get("MAOSPIX_TEMAS_SISTEMA", "/usr/share/maospix/themes"))  # incluidos en MAOSPIX-ROCK (paquete maospix-arch-labwc)
+DEFAULT_THEME = "rock-brutal"
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "maospix"
-NOCTALIA_PALETTES = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "noctalia/palettes"
-HYPR_THEME = STATE / "hypr-tema.lua"
 CURRENT = STATE / "tema"
 IMAGES = (".jpg", ".jpeg", ".png", ".webp")
 
@@ -135,111 +140,171 @@ def load_colors(d):
     return c
 
 
-def palette_from_colors(c):
-    """Traduce colors.toml de Omarchy a una paleta v2 de Noctalia."""
-    g = lambda k, d=None: c.get(k, d)
-    bg, fg = g("background"), g("foreground")
-    if not bg or not fg or not g("accent"):
-        fail("colors.toml necesita al menos accent, background y foreground")
-    dark_txt = g("darker_background", g("dark_background", bg))
-    light_txt = g("bright_foreground", g("light_foreground", fg))
-    accent = g("accent")
-    blue = g("blue", accent)
-    if blue.lower() == accent.lower():
-        blue = g("cyan", blue)
-    magenta = g("magenta", accent)
-    red = g("red", "#e06c75")
-    ansi = {k: g(k, accent) for k in ("red", "green", "yellow", "blue", "magenta", "cyan")}
-    variant = {
-        "primary": accent, "on_primary": on(accent, dark_txt, light_txt),
-        "secondary": blue, "on_secondary": on(blue, dark_txt, light_txt),
-        "tertiary": magenta, "on_tertiary": on(magenta, dark_txt, light_txt),
-        "error": red, "on_error": on(red, dark_txt, light_txt),
-        "surface": bg, "on_surface": fg,
-        "surface_container": g("lighter_background", mix(bg, fg, 0.08)),
-        "on_surface_variant": g("dark_foreground", g("muted", mix(fg, bg, 0.3))),
-        "outline_variant": g("selection", mix(bg, fg, 0.2)),
-        "shadow": "#000000",
-        "hover": magenta, "on_hover": on(magenta, dark_txt, light_txt),
-        "terminal": {
-            "background": bg, "foreground": fg,
-            "cursor": g("cursor", accent), "cursor_text": bg,
-            "selection_bg": g("selection", mix(bg, fg, 0.2)),
-            "selection_fg": g("selection_foreground", fg),
-            "normal": {"black": g("color0", g("lighter_background", mix(bg, fg, 0.1))), **ansi,
-                       "white": fg},
-            "bright": {"black": g("color8", g("muted", mix(bg, fg, 0.35))),
-                       **{k: g(f"bright_{k}", v) for k, v in ansi.items()},
-                       "white": light_txt},
+def roles(c):
+    """Papeles de color de MAOSPIX-ROCK a partir de una paleta de Omarchy (con valores de reserva)."""
+    bg = c.get("background") or c.get("color0") or "#0a0c18"
+    fg = c.get("foreground") or c.get("color7") or "#eef2fb"
+    claro_modo = c.get("mode") == "light" or luminance(bg) > 0.5
+    r = {}
+    r["fondo"] = bg
+    r["texto"] = fg
+    r["isla"] = c.get("lighter_background") or mix(bg, fg, 0.07)
+    r["boton"] = mix(r["isla"], fg, 0.09)
+    # contorno: siempre el tono más oscuro (en temas claros, el texto)
+    r["contorno"] = fg if claro_modo else (c.get("darker_background") or mix(bg, "#000000", 0.5))
+    r["tenue"] = c.get("muted") or c.get("color8") or mix(bg, fg, 0.5)
+    r["acento"] = c.get("accent") or c.get("blue") or fg
+    r["amarillo"] = c.get("yellow") or r["acento"]
+    r["rojo"] = c.get("red") or "#ff2d55"
+    r["granate"] = c.get("selection") or mix(r["rojo"], bg, 0.45)
+    r["claro"] = c.get("bright_foreground") or fg
+    r["sombra"] = c.get("rock_sombra") or r["tenue"]
+    oscuro = r["contorno"] if not claro_modo else "#05060c"
+    for k in ("acento", "amarillo", "rojo", "granate", "claro", "boton", "isla"):
+        r[f"sobre_{k}"] = on(r[k], oscuro, r["claro"] if not claro_modo else "#ffffff")
+    return r
+
+
+def escribir(ruta, texto):
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    # si la carpeta es un enlace (modo desarrollo) se escribe en su destino, como cualquier archivo
+    ruta.write_text(texto)
+
+
+def write_waybar(r, name):
+    lineas = [f"/* Colores del tema '{name}' (los escribe maospix-theme; no editar a mano). */"]
+    for k in ("fondo", "isla", "boton", "contorno", "texto", "tenue", "acento", "amarillo",
+              "rojo", "granate", "claro", "sombra", "sobre_acento", "sobre_amarillo",
+              "sobre_rojo", "sobre_granate", "sobre_claro"):
+        lineas.append(f"@define-color {k} {r[k]};")
+    escribir(CONFIG / "waybar/tema.css", "\n".join(lineas) + "\n")
+
+
+def write_waybar_modulos(r, name):
+    """Módulos de Waybar con etiquetas de color (el color va en el texto, no en el CSS)."""
+    etiqueta = lambda txt, color, sobre: f"<span background='{color}' foreground='{sobre}'> {txt} </span>"
+    a, sa, ro, sr, am, sam = r["acento"], r["sobre_acento"], r["rojo"], r["sobre_rojo"], r["amarillo"], r["sobre_amarillo"]
+    modulos = {
+        "clock": {
+            "format": "{:%a %d %b · %H:%M}",
+            "tooltip-format": "<tt>{calendar}</tt>",
+            "calendar": {"mode": "month",
+                         "format": {"today": f"<span background='{a}' foreground='{sa}'><b>{{}}</b></span>"}},
         },
+        "cpu": {"format": etiqueta("CPU", a, sa) + " {usage}%", "interval": 3,
+                "on-click": "kitty --title btop -e btop"},
+        "memory": {"format": etiqueta("RAM", a, sa) + " {used:0.1f} GB", "interval": 5,
+                   "tooltip-format": "{used:0.1f} de {total:0.1f} GB en uso"},
+        "wireplumber": {"format": etiqueta("VOL", a, sa) + " {volume}%",
+                        "format-muted": etiqueta("VOL", ro, sr) + " mudo",
+                        "on-click": "pavucontrol",
+                        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+                        "scroll-step": 5},
+        "battery": {"format": etiqueta("BAT", a, sa) + " {capacity}%",
+                    "format-charging": etiqueta("BAT", am, sam) + " {capacity}% +",
+                    "states": {"baja": 20, "critica": 10},
+                    "format-critica": etiqueta("BAT", ro, sr) + " {capacity}%",
+                    "tooltip-format": "{timeTo}"},
     }
-    mode = g("mode", "dark")
-    return {"version": 2, "base": "Omarchy", mode: variant}, mode
+    escribir(CONFIG / "waybar/tema-modulos.jsonc",
+             f"// Módulos con colores del tema '{name}' (los escribe maospix-theme; no editar a mano).\n"
+             + json.dumps(modulos, ensure_ascii=False, indent=2) + "\n")
 
 
-# ---------- bordes de Hyprland ----------
-
-def hypr_color(token):
-    """'rgba(d52b1eee)' / 'rgb(...)' / '#rrggbb' -> cadena para Hyprland."""
-    token = token.strip()
-    if token.startswith("#"):
-        return f"rgba({token[1:]}ff)" if len(token) == 7 else f"rgba({token[1:]})"
-    return token
-
-
-def hypr_border(spec, fallback):
-    if not spec:
-        return f'"{hypr_color(fallback)}"'
-    colors = re.findall(r"rgba?\([0-9a-fA-F,\s.]+\)|#[0-9a-fA-F]{6,8}", spec)
-    angle = re.search(r"(-?\d+)\s*deg", spec)
-    if len(colors) <= 1 and not angle:
-        return f'"{hypr_color(colors[0] if colors else fallback)}"'
-    items = ", ".join(f'"{hypr_color(x)}"' for x in colors)
-    return f"{{ colors = {{ {items} }}, angle = {angle.group(1) if angle else 0} }}"
+def write_fuzzel(r, name):
+    h = lambda x: x.lstrip("#") + "ff"
+    escribir(CONFIG / "fuzzel/tema.ini", f"""# Colores del tema '{name}' (los escribe maospix-theme; no editar a mano).
+[colors]
+background={h(r['isla'])}
+text={h(r['texto'])}
+prompt={h(r['acento'])}
+placeholder={h(r['tenue'])}
+input={h(r['texto'])}
+match={h(r['acento'])}
+selection={h(r['granate'])}
+selection-text={h(r['sobre_granate'])}
+selection-match={h(r['amarillo'])}
+counter={h(r['tenue'])}
+border={h(r['texto'])}
+""")
 
 
-def write_hypr(c, name):
-    accent = c.get("accent")
-    inactive = c.get("hyprland_inactive_border") or c.get("muted") or c.get("selection") or accent
-    STATE.mkdir(parents=True, exist_ok=True)
-    HYPR_THEME.write_text(
-        f"-- Generado por maospix-theme (tema: {name}). No editar: se reescribe al cambiar de tema.\n"
-        "hl.config({\n"
-        "    general = { col = {\n"
-        f"        active_border = {hypr_border(c.get('hyprland_active_border'), accent)},\n"
-        f"        inactive_border = {hypr_border(inactive, inactive)},\n"
-        "    } },\n"
-        "    group = { col = {\n"
-        f"        border_active = \"{hypr_color(accent)}\",\n"
-        f"        border_inactive = {hypr_border(inactive, inactive)},\n"
-        "    } },\n"
-        "})\n")
+def write_mako(r, name):
+    escribir(CONFIG / "mako/tema", f"""# Colores del tema '{name}' (los escribe maospix-theme; no editar a mano).
+border-color={r['texto']}
+background-color={r['isla']}
+text-color={r['texto']}
+progress-color=over {r['granate']}
+
+[urgency=low]
+border-color={r['tenue']}
+
+[urgency=critical]
+border-color={r['rojo']}
+background-color={r['granate']}
+text-color={r['sobre_granate']}
+""")
 
 
-# ---------- Walker (lanzador) ----------
-
-WALKER_COLORS = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "walker/themes/maospix/colores.css"
-
-
-def write_walker(c):
-    """Colores del lanzador Walker: los lee su tema maospix (style.css importa colores.css)."""
-    bg, fg = c["background"], c["foreground"]
-    vals = {
-        "mp_fondo": bg,
-        "mp_fondo_claro": c.get("lighter_background", mix(bg, fg, 0.08)),
-        "mp_texto": fg,
-        "mp_texto_suave": c.get("muted", mix(fg, bg, 0.45)),
-        "mp_acento": c["accent"],
-        "mp_seleccion": c.get("selection", mix(bg, fg, 0.2)),
-        "mp_error": c.get("red", "#e06c75"),
-    }
-    WALKER_COLORS.parent.mkdir(parents=True, exist_ok=True)
-    WALKER_COLORS.write_text(
-        "/* Colores del lanzador. maospix-theme reescribe este archivo al cambiar de tema. */\n"
-        + "".join(f"@define-color {k} {v};\n" for k, v in vals.items()))
+def write_kitty(c, r, name):
+    ansi = []
+    for i, n in enumerate(ANSI):
+        normal = c.get(f"color{i}") or c.get(n) or (r["isla"] if i == 0 else r["texto"])
+        brillante = c.get(f"color{i + 8}") or c.get(f"bright_{n}") or normal
+        ansi += [f"color{i:<2}  {normal}", f"color{i + 8:<2}  {brillante}"]
+    escribir(CONFIG / "kitty/tema-actual.conf", f"""# Colores del tema '{name}' (los escribe maospix-theme; no editar a mano).
+foreground            {r['texto']}
+background            {c.get('dark_background') or r['fondo']}
+selection_foreground  {r['sobre_acento']}
+selection_background  {r['acento']}
+cursor                {c.get('cursor') or r['acento']}
+cursor_text_color     {r['sobre_acento']}
+url_color             {r['acento']}
+active_border_color   {r['rojo']}
+inactive_border_color {r['boton']}
+""" + "\n".join(ansi) + "\n")
 
 
-# ---------- temas ----------
+def write_labwc(r, name):
+    escribir(CONFIG / "labwc/themerc-override", f"""# Colores del tema '{name}' sobre el tema de ventanas ROCK-Brutal
+# (los escribe maospix-theme; no editar a mano).
+window.active.border.color: {r['texto']}
+window.inactive.border.color: {r['boton']}
+window.active.title.bg.color: {r['acento']}
+window.inactive.title.bg.color: {r['isla']}
+window.active.label.text.color: {r['sobre_acento']}
+window.inactive.label.text.color: {r['tenue']}
+window.active.button.unpressed.image.color: {r['sobre_acento']}
+window.inactive.button.unpressed.image.color: {r['tenue']}
+window.active.button.close.unpressed.image.color: {r['granate']}
+window.inactive.button.close.unpressed.image.color: {r['rojo']}
+window.active.indicator.toggled-keybind.color: {r['rojo']}
+menu.border.color: {r['texto']}
+menu.items.bg.color: {r['isla']}
+menu.items.text.color: {r['texto']}
+menu.items.active.bg.color: {r['granate']}
+menu.items.active.text.color: {r['sobre_granate']}
+menu.separator.color: {r['boton']}
+menu.title.bg.color: {r['acento']}
+menu.title.text.color: {r['sobre_acento']}
+osd.bg.color: {r['isla']}
+osd.border.color: {r['texto']}
+osd.label.text.color: {r['texto']}
+osd.window-switcher.style-classic.item.active.border.color: {r['acento']}
+osd.window-switcher.style-classic.item.active.bg.color: {r['granate']}
+osd.window-switcher.preview.border.color: {r['acento']},{r['contorno']},{r['acento']}
+snapping.overlay.region.bg.color: {r['acento']}40
+snapping.overlay.edge.bg.color: {r['acento']}40
+snapping.overlay.region.border.color: {r['acento']}
+snapping.overlay.edge.border.color: {r['acento']}
+""")
+
+
+def recargar():
+    for cmd in (["killall", "-SIGUSR2", "waybar"], ["makoctl", "reload"],
+                ["labwc", "--reconfigure"], ["killall", "-SIGUSR1", "kitty"]):
+        subprocess.run(cmd, capture_output=True)
+
 
 def theme_name(url):
     n = re.sub(r"\.git/?$", "", url.rstrip("/")).rsplit("/", 1)[-1].lower()
@@ -276,7 +341,7 @@ def backgrounds(name):
     return sorted(p for p in d.iterdir() if p.suffix.lower() in IMAGES) if d.is_dir() else []
 
 
-def set_theme(name):
+def set_theme(name, fondo=True):
     d = theme_dir(name)
     if not d.is_dir():
         fail(f"no existe el tema '{name}'. Instalados: {', '.join(installed()) or 'ninguno'}")
@@ -284,32 +349,24 @@ def set_theme(name):
     if colors is None:
         fail(f"el tema '{name}' no tiene colors.toml ni alacritty.toml")
 
-    # 1. Paleta de Noctalia (barra, paneles, kitty, GTK, Qt, btop)
-    NOCTALIA_PALETTES.mkdir(parents=True, exist_ok=True)
-    target = NOCTALIA_PALETTES / f"{name}.json"
-    if (d / "noctalia.json").exists():
-        palette = json.loads((d / "noctalia.json").read_text())
-        mode = colors.get("mode", "dark")
-        if (d / "noctalia.json").resolve() != target.resolve():
-            target.write_text(json.dumps(palette, indent=2) + "\n")
-    else:
-        palette, mode = palette_from_colors(colors)
-        target.write_text(json.dumps(palette, indent=2) + "\n")
-    run("noctalia", "msg", "theme-mode-set", "light" if mode == "light" else "dark")
-    run("noctalia", "msg", "color-scheme-set", "custom", name)
+    # 1. Colores de cada app y recarga
+    r = roles(colors)
+    write_waybar(r, name)
+    write_waybar_modulos(r, name)
+    write_fuzzel(r, name)
+    write_mako(r, name)
+    write_kitty(colors, r, name)
+    write_labwc(r, name)
+    STATE.mkdir(parents=True, exist_ok=True)
+    CURRENT.write_text(name + "\n")
+    recargar()
 
-    # 2. Bordes de Hyprland y colores del lanzador
-    write_hypr(colors, name)
-    write_walker(colors)
-    run("hyprctl", "reload", check=False)
-
-    # 3. Fondos
+    # 2. Fondo: el primero del tema
     bgs = backgrounds(name)
-    if bgs:
-        run("noctalia", "msg", "config-set", "wallpaper.directory", json.dumps(str(bgs[0].parent)))
-        run("noctalia", "msg", "wallpaper-set", str(bgs[0]))
+    if fondo and bgs:
+        subprocess.run(["maospix-fondo", str(bgs[0])], capture_output=True)
 
-    # 4. Iconos (solo si el tema de iconos está instalado)
+    # 3. Iconos (solo si el tema de iconos está instalado)
     aviso = ""
     if (d / "icons.theme").exists():
         icons = (d / "icons.theme").read_text().strip()
@@ -319,10 +376,8 @@ def set_theme(name):
         else:
             aviso = f" (iconos '{icons}' no instalados: se mantienen los actuales)"
 
-    STATE.mkdir(parents=True, exist_ok=True)
-    CURRENT.write_text(name + "\n")
     msg = f"Tema '{name}' aplicado{aviso}"
-    run("noctalia", "msg", "notification-show", "MaosPix", msg, check=False)
+    run("notify-send", "-a", "MAOSPIX-ROCK", "🎨 Tema", msg, check=False)
     print(msg)
 
 
@@ -365,7 +420,6 @@ def remove(name):
     if d.is_symlink():
         fail(f"'{name}' es un tema de MaosPix (enlace a {d.resolve()}), no se borra")
     shutil.rmtree(d)
-    (NOCTALIA_PALETTES / f"{name}.json").unlink(missing_ok=True)
     print(f"Tema '{name}' borrado")
 
 
