@@ -27,7 +27,7 @@ pisar las de HyprNoct.
       `labwc/themerc-override`, y recarga todo. Funciona con Paraguay, Itauguá y temas de Omarchy.
 - [x] Comando de fondos con swaybg (`maospix-fondo`); Centro ROCK → Temas y Fondos.
 - [x] Tema de serie `temas/rock-brutal` (los fondos de bloques se quitaron: no gustaron).
-- [ ] Fondos nuevos de ROCK Brutal hechos con Gemini o Codex (el usuario los prepara).
+- [x] Fondos nuevos de ROCK Brutal: voxel de Paraguay hechos con ChatGPT, en 4K (02–07).
 - [x] swaylock con los colores del tema: maospix-theme reescribe `config/swaylock/config` entero; la imagen es el fondo elegido (`~/.config/maospix/fondo`).
 - [ ] Vista previa (preview.png) de ROCK Brutal.
 - [ ] Nota: en modo desarrollo (~/.config enlazado al repo) cambiar de tema modifica los archivos
