@@ -246,6 +246,50 @@ text-color={r['sobre_granate']}
 """)
 
 
+def write_swaylock(r, name):
+    """swaylock no admite include: se escribe el archivo entero. La imagen es el fondo elegido."""
+    h = lambda k: r[k].lstrip("#")[:6]
+    escribir(CONFIG / "swaylock/config", f"""# swaylock de MAOSPIX-ROCK-LABWC (SUPER + L), tema '{name}'.
+# Lo escribe maospix-theme al cambiar de tema: no editar a mano. Opciones: man swaylock
+image=~/.config/maospix/fondo
+scaling=fill
+color={h('fondo')}
+font=Chakra Petch
+font-size=26
+indicator-radius=120
+indicator-thickness=16
+indicator-caps-lock
+show-failed-attempts
+ignore-empty-password
+hide-keyboard-layout
+inside-color={h('isla')}
+inside-clear-color={h('isla')}
+inside-ver-color={h('isla')}
+inside-wrong-color={h('granate')}
+inside-caps-lock-color={h('isla')}
+ring-color={h('sombra')}
+ring-clear-color={h('amarillo')}
+ring-ver-color={h('acento')}
+ring-wrong-color={h('rojo')}
+ring-caps-lock-color={h('amarillo')}
+key-hl-color={h('acento')}
+bs-hl-color={h('amarillo')}
+caps-lock-key-hl-color={h('acento')}
+caps-lock-bs-hl-color={h('amarillo')}
+line-color={h('contorno')}
+line-clear-color={h('contorno')}
+line-ver-color={h('contorno')}
+line-wrong-color={h('contorno')}
+line-caps-lock-color={h('contorno')}
+separator-color={h('contorno')}
+text-color={h('texto')}
+text-clear-color={h('amarillo')}
+text-ver-color={h('acento')}
+text-wrong-color={h('sobre_granate')}
+text-caps-lock-color={h('amarillo')}
+""")
+
+
 def write_kitty(c, r, name):
     ansi = []
     for i, n in enumerate(ANSI):
@@ -357,6 +401,7 @@ def set_theme(name, fondo=True):
     write_mako(r, name)
     write_kitty(colors, r, name)
     write_labwc(r, name)
+    write_swaylock(r, name)
     STATE.mkdir(parents=True, exist_ok=True)
     CURRENT.write_text(name + "\n")
     recargar()

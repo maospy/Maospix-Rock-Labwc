@@ -28,7 +28,7 @@ pisar las de HyprNoct.
 - [x] Comando de fondos con swaybg (`maospix-fondo`); Centro ROCK → Temas y Fondos.
 - [x] Tema de serie `temas/rock-brutal` (los fondos de bloques se quitaron: no gustaron).
 - [ ] Fondos nuevos de ROCK Brutal hechos con Gemini o Codex (el usuario los prepara).
-- [ ] swaylock con los colores del tema (no admite archivos incluidos: habría que reescribir su config).
+- [x] swaylock con los colores del tema: maospix-theme reescribe `config/swaylock/config` entero; la imagen es el fondo elegido (`~/.config/maospix/fondo`).
 - [ ] Vista previa (preview.png) de ROCK Brutal.
 - [ ] Nota: en modo desarrollo (~/.config enlazado al repo) cambiar de tema modifica los archivos
       `tema*` del repo; antes de un commit, volver a `maospix-theme set rock-brutal`.

@@ -1,28 +1,38 @@
-# swaylock de MAOSPIX-ROCK-LABWC (SUPER + L). Opciones: man swaylock
-image=/usr/share/maospix/fondos/rock-brutal.png
+# swaylock de MAOSPIX-ROCK-LABWC (SUPER + L), tema 'rock-brutal'.
+# Lo escribe maospix-theme al cambiar de tema: no editar a mano. Opciones: man swaylock
+image=~/.config/maospix/fondo
 scaling=fill
+color=0a0c18
 font=Chakra Petch
-indicator-radius=110
-indicator-thickness=14
+font-size=26
+indicator-radius=120
+indicator-thickness=16
+indicator-caps-lock
 show-failed-attempts
 ignore-empty-password
-color=05060c
-inside-color=0e1120
-inside-clear-color=0e1120
-inside-ver-color=0e1120
+hide-keyboard-layout
+inside-color=161b2e
+inside-clear-color=161b2e
+inside-ver-color=161b2e
 inside-wrong-color=9e1b32
-ring-color=eef2fb
+inside-caps-lock-color=161b2e
+ring-color=7d869f
 ring-clear-color=ffe14d
 ring-ver-color=22e8ff
 ring-wrong-color=ff2d55
-key-hl-color=ff2d55
+ring-caps-lock-color=ffe14d
+key-hl-color=22e8ff
 bs-hl-color=ffe14d
+caps-lock-key-hl-color=22e8ff
+caps-lock-bs-hl-color=ffe14d
 line-color=05060c
 line-clear-color=05060c
 line-ver-color=05060c
 line-wrong-color=05060c
+line-caps-lock-color=05060c
 separator-color=05060c
 text-color=eef2fb
-text-clear-color=eef2fb
-text-ver-color=eef2fb
+text-clear-color=ffe14d
+text-ver-color=22e8ff
 text-wrong-color=ffffff
+text-caps-lock-color=ffe14d
