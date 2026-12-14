@@ -14,6 +14,7 @@ depends=(
   # Escritorio: labwc + Waybar (barra y dock) + fuzzel (lanzador) + mako (notificaciones)
   'labwc' 'xorg-xwayland' 'sddm'
   'waybar' 'fuzzel' 'mako' 'swaybg' 'swayidle' 'swaylock' 'wlopm'
+  'quickshell'                             # pantalla de bloqueo ROCK (swaylock queda de reserva)
   'xdg-desktop-portal-wlr' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
   'kanshi' 'wlr-randr' 'nwg-displays' 'nwg-look'
   'network-manager-applet' 'blueman' 'polkit-gnome'
@@ -92,6 +93,9 @@ package() {
   install -Dm644 assets/acceso/fondo-acceso.jpg "$pkgdir/usr/share/sddm/themes/maospix/fondo.jpg"
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/sddm/themes/maospix/logo.png"
   install -Dm644 sistema/sddm/maospix.conf "$pkgdir/usr/lib/sddm/sddm.conf.d/maospix.conf"
+
+  # Pantalla de bloqueo ROCK (Quickshell): la lanza maospix-bloquear
+  install -Dm644 sistema/bloqueo/*.qml -t "$pkgdir/usr/share/maospix/bloqueo/"
 
   # Letra de MAOSPIX-ROCK: Chakra Petch (SIL OFL 1.1, github.com/m4rc1e/Chakra-Petch)
   install -Dm644 assets/fuentes/chakra-petch/*.ttf -t "$pkgdir/usr/share/fonts/chakra-petch/"

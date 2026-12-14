@@ -108,7 +108,7 @@
     <!-- Utilidades -->
     <keybind key="W-v"><action name="Execute" command="maospix-portapapeles" /></keybind>
     <keybind key="W-p"><action name="Execute" command="hyprpicker -a" /></keybind>
-    <keybind key="W-l"><action name="Execute" command="swaylock -f" /></keybind>
+    <keybind key="W-l"><action name="Execute" command="maospix-bloquear" /></keybind>
     <keybind key="W-Escape"><action name="Execute" command="maospix-apagar" /></keybind>
     <keybind key="W-A-c"><action name="Execute" command="maospix-apagar" /></keybind>
     <keybind key="W-A-n"><action name="Execute" command="makoctl dismiss --all" /></keybind>

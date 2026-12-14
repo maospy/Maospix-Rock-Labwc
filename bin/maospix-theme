@@ -290,6 +290,17 @@ text-caps-lock-color={h('amarillo')}
 """)
 
 
+def write_bloqueo(r, name):
+    """Colores de la pantalla de bloqueo de Quickshell (maospix-bloquear los carga como variables)."""
+    claves = {"FONDO": "fondo", "ISLA": "isla", "CONTORNO": "contorno", "TEXTO": "texto",
+              "TENUE": "tenue", "ACENTO": "acento", "AMARILLO": "amarillo", "ROJO": "rojo",
+              "GRANATE": "granate", "SOMBRA": "sombra", "SOBRE_ACENTO": "sobre_acento",
+              "SOBRE_AMARILLO": "sobre_amarillo"}
+    lineas = [f"# Colores del tema '{name}' para la pantalla de bloqueo (los escribe maospix-theme)."]
+    lineas += [f"export ROCK_{k}='{r[v][:7]}'" for k, v in claves.items()]
+    escribir(CONFIG / "maospix/bloqueo-colores", "\n".join(lineas) + "\n")
+
+
 def write_kitty(c, r, name):
     ansi = []
     for i, n in enumerate(ANSI):
@@ -402,6 +413,7 @@ def set_theme(name, fondo=True):
     write_kitty(colors, r, name)
     write_labwc(r, name)
     write_swaylock(r, name)
+    write_bloqueo(r, name)
     STATE.mkdir(parents=True, exist_ok=True)
     CURRENT.write_text(name + "\n")
     recargar()

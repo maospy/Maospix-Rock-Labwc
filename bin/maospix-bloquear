@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# maospix-bloquear: bloquea la pantalla con la pantalla de bloqueo ROCK (Quickshell).
+# Si Quickshell no está instalado, o se cierra sin desbloquear (un fallo), bloquea swaylock:
+# la pantalla nunca queda sin bloqueo.
+#
+# Uso:  maospix-bloquear            bloquear (SUPER + L, menús y reposo)
+#       maospix-bloquear --prueba   ver el diseño en una ventana, sin bloquear
+set -u
+
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/maospix"
+
+# Carpeta de la pantalla de bloqueo: la del sistema o, en modo desarrollo, la del repositorio
+DIR=""
+for d in /usr/share/maospix/bloqueo "$(dirname "$(realpath "$0")")/../sistema/bloqueo"; do
+    [ -f "$d/shell.qml" ] && { DIR="$(realpath "$d")"; break; }
+done
+
+if ! command -v quickshell >/dev/null || [ -z "$DIR" ]; then
+    [ "${1:-}" = "--prueba" ] && { echo "Falta quickshell" >&2; exit 1; }
+    exec swaylock -f
+fi
+
+# Ya bloqueada: nada que hacer
+pgrep -f "quickshell.*-p $DIR" >/dev/null && [ "${1:-}" != "--prueba" ] && exit 0
+
+# Colores del tema activo (los escribe maospix-theme) y fondo elegido
+[ -f "$CONF/bloqueo-colores" ] && . "$CONF/bloqueo-colores"
+MAOSPIX_FONDO="$(readlink -f "$CONF/fondo" 2>/dev/null || true)"
+[ -f "$MAOSPIX_FONDO" ] || MAOSPIX_FONDO=/usr/share/maospix/fondos/rock-brutal.png
+MAOSPIX_LOGO=/usr/share/maospix/logo/maospix-512.png
+[ -f "$MAOSPIX_LOGO" ] || MAOSPIX_LOGO=/usr/share/maospix/logo/maospix-128.png
+export MAOSPIX_FONDO MAOSPIX_LOGO
+
+if [ "${1:-}" = "--prueba" ]; then
+    MAOSPIX_BLOQUEO_PRUEBA=1 exec quickshell -p "$DIR"
+fi
+
+# Quickshell en segundo plano; si termina con error (sin desbloquear), entra swaylock
+# (labwc deja que otro programa tome el bloqueo abandonado).
+setsid -f bash -c '
+    quickshell -p "$1" >/dev/null 2>&1 || swaylock
+' _ "$DIR"
+
+# Dar tiempo a que el bloqueo se active (swayidle espera a este comando antes de suspender)
+sleep 1

@@ -13,7 +13,7 @@
   </menu>
 
   <menu id="sistema-menu" label="Salir">
-    <item label="Bloquear la pantalla   Super+L"><action name="Execute" command="swaylock -f" /></item>
+    <item label="Bloquear la pantalla   Super+L"><action name="Execute" command="maospix-bloquear" /></item>
     <item label="Cerrar sesión"><action name="Exit" /></item>
     <separator />
     <item label="Suspender, reiniciar o apagar…"><action name="Execute" command="maospix-menu sistema" /></item>

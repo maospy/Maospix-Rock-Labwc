@@ -13,10 +13,10 @@ MARCA="${XDG_CONFIG_HOME:-$HOME/.config}/maospix/cafeina"
 
 arrancar() {
     setsid -f swayidle -w \
-        timeout 600 'swaylock -f' \
+        timeout 600 'maospix-bloquear' \
         timeout 900 'wlopm --off \*' \
         resume 'wlopm --on \*' \
-        before-sleep 'swaylock -f' >/dev/null 2>&1
+        before-sleep 'maospix-bloquear' >/dev/null 2>&1
 }
 
 case "${1:-}" in

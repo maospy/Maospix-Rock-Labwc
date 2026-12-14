@@ -216,7 +216,7 @@ menu_sistema() {
         r=$(printf '%s\n' "Bloquear" "Suspender" "Cerrar sesión" "Reiniciar" "Apagar" | elegir "Sistema")
         case "$r" in
             "")              return $VOLVER ;;
-            "Bloquear")      swaylock -f ;;
+            "Bloquear")      maospix-bloquear ;;
             "Suspender")     systemctl suspend ;;   # swayidle bloquea antes de suspender
             "Cerrar sesión") confirmar "cerrar sesión" && labwc --exit ;;
             "Reiniciar")     confirmar "reiniciar"     && systemctl reboot ;;
