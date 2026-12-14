@@ -5,11 +5,11 @@
     "name": "barra",
     "layer": "top",
     "position": "top",
-    "height": 46,
-    "margin-top": 12,
-    "margin-left": 14,
-    "margin-right": 14,
-    "spacing": 14,
+    "height": 32,
+    "margin-top": 8,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 8,
     "modules-left": [
       "custom/logo",
       "ext/workspaces"
@@ -20,7 +20,6 @@
     "modules-right": [
       "cpu",
       "memory",
-      "network",
       "wireplumber",
       "battery",
       "tray",
@@ -63,8 +62,7 @@
       "format-disconnected": "<span background='#ff2d55' foreground='#05060c'> RED </span> sin conexión",
       "format-linked": "<span background='#22e8ff' foreground='#05060c'> RED </span> sin IP",
       "tooltip-format": "{ifname}: {ipaddr}",
-      "on-click": "nm-connection-editor",
-      "max-length": 24
+      "on-click": "nm-connection-editor"
     },
     "wireplumber": {
       "format": "<span background='#22e8ff' foreground='#05060c'> VOL </span> {volume}%",
@@ -84,8 +82,8 @@
       "tooltip-format": "{timeTo}"
     },
     "tray": {
-      "icon-size": 18,
-      "spacing": 10
+      "icon-size": 15,
+      "spacing": 8
     },
     "custom/apagar": {
       "format": "󰐥",
@@ -97,9 +95,9 @@
     "name": "dock",
     "layer": "top",
     "position": "bottom",
-    "height": 64,
-    "margin-bottom": 14,
-    "spacing": 12,
+    "height": 46,
+    "margin-bottom": 8,
+    "spacing": 8,
     "modules-center": [
       "custom/kitty",
       "custom/brave",
@@ -135,7 +133,7 @@
     },
     "wlr/taskbar": {
       "format": "{icon}",
-      "icon-size": 30,
+      "icon-size": 22,
       "icon-theme": "Papirus-Dark",
       "tooltip-format": "{title}",
       "on-click": "activate",

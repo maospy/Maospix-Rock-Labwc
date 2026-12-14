@@ -34,9 +34,9 @@ fi
 if [ -d /sys/module/vmwgfx ]; then
     export LIBGL_ALWAYS_SOFTWARE=1
     conf="${XDG_CONFIG_HOME:-$HOME/.config}"
-    if [ ! -e "$conf/brave-origin-flags.conf" ]; then
+    if ! grep -qs -- "--disable-gpu" "$conf/brave-origin-flags.conf"; then
         mkdir -p "$conf"
-        echo "--disable-gpu" > "$conf/brave-origin-flags.conf"
+        echo "--disable-gpu" >> "$conf/brave-origin-flags.conf"
     fi
 fi
 

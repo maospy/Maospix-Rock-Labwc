@@ -4,6 +4,10 @@
 dbus-update-activation-environment --systemd --all >/dev/null 2>&1
 systemctl --user --no-block start labwc-session.target
 
+# Llavero de GNOME: SDDM lo abre con la contraseña de entrada (pam_gnome_keyring);
+# esto lo conecta a la sesión para que Brave y otras apps no pidan crear otro llavero.
+gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1
+
 # Fondo de pantalla: el elegido (~/.config/maospix/fondo) o el de serie
 fondo="$HOME/.config/maospix/fondo"
 [ -e "$fondo" ] || fondo=/usr/share/maospix/fondos/rock-brutal.png

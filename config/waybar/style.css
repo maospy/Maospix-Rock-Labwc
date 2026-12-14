@@ -1,12 +1,14 @@
-/* Waybar de MAOSPIX-ROCK-LABWC: neo brutalismo ROCK.
-   Cada módulo es una "isla": borde grueso claro, fondo azul noche y sombra dura roja.
-   Colores: fondo #05060c / #0e1120, texto #eef2fb, rojo #ff2d55, granate #9e1b32,
-   cian #22e8ff, amarillo #ffe14d. */
+/* Waybar de MAOSPIX-ROCK-LABWC: neo brutalismo ROCK con textura "pegatina"
+   (inspirada en Bruteon, github.com/Darkkal44/Bruteon, sin copiarlo):
+   esquinas redondeadas, contorno oscuro grueso, sombra dura sin desenfoque
+   y piezas de color que llevan su propio contorno y sombra dentro de cada isla.
+   Colores: fondo #0a0c18, isla #161b2e, contorno #05060c, texto #eef2fb,
+   rojo #ff2d55, granate #9e1b32, cian #22e8ff, amarillo #ffe14d. */
 
 * {
     font-family: "Chakra Petch", "JetBrainsMono Nerd Font", sans-serif;
     font-weight: bold;
-    font-size: 15px;
+    font-size: 12px;
     min-height: 0;
     border-radius: 0;
 }
@@ -17,8 +19,9 @@ window#waybar {
 }
 
 tooltip {
-    background: #0e1120;
-    border: 3px solid #eef2fb;
+    background: #161b2e;
+    border: 3px solid #05060c;
+    border-radius: 10px;
 }
 tooltip label { color: #eef2fb; }
 
@@ -33,57 +36,61 @@ tooltip label { color: #eef2fb; }
 #battery,
 #tray,
 #custom-apagar {
-    background: #0e1120;
+    background: #161b2e;
     color: #eef2fb;
-    border: 3px solid #eef2fb;
-    box-shadow: 4px 4px 0 #ff2d55;
-    padding: 0 14px;
-    margin: 0 5px 5px 0;   /* lugar para la sombra */
+    border: 3px solid #05060c;
+    border-radius: 9px;
+    box-shadow: 3px 3px 0 #ff2d55;
+    padding: 0 9px;
+    margin: 0 4px 4px 0;   /* lugar para la sombra */
 }
 
 #custom-logo {
     background: #ffe14d url("/usr/share/maospix/logo/maospix-128.png") no-repeat 8px center;
-    background-size: 30px 30px;
+    background-size: 20px 20px;
     color: #05060c;
     font-style: italic;
-    padding-left: 46px;
+    padding-left: 32px;
     letter-spacing: 1px;
+    box-shadow: 3px 3px 0 #05060c;
 }
 
 #clock {
     background: #ff2d55;
     color: #05060c;
     font-style: italic;
-    font-size: 17px;
+    font-size: 13px;
     letter-spacing: 1px;
+    box-shadow: 3px 3px 0 #05060c;
 }
 
 #custom-apagar {
     background: #ff2d55;
     color: #05060c;
     font-family: "JetBrainsMono Nerd Font";
-    font-size: 20px;
-    padding: 0 16px;
+    font-size: 14px;
+    padding: 0 10px;
+    box-shadow: 3px 3px 0 #05060c;
 }
 
 #battery.baja { background: #ffe14d; color: #05060c; }
 #battery.critica { background: #ff2d55; color: #05060c; }
 #network.disconnected, #wireplumber.muted { color: #9099b8; }
 
-/* escritorios 1–4 */
+/* escritorios 1–4: cada uno es una pegatina con contorno y sombra */
 #workspaces { padding: 0 6px; }
 #workspaces button {
     color: #eef2fb;
-    background: transparent;
-    border: 2px solid #eef2fb;
-    margin: 6px 3px;
-    padding: 0 8px;
-    box-shadow: none;
+    background: #222842;
+    border: 2px solid #05060c;
+    border-radius: 6px;
+    margin: 4px 2px 6px 2px;
+    padding: 0 6px;
+    box-shadow: 2px 2px 0 #05060c;
 }
 #workspaces button.active {
     background: #22e8ff;
     color: #05060c;
-    box-shadow: 3px 3px 0 #eef2fb;
 }
 #workspaces button:hover {
     background: #9e1b32;
@@ -94,14 +101,18 @@ tooltip label { color: #eef2fb; }
     color: #05060c;
 }
 
-#tray > .needs-attention { background: #ff2d55; }
+#tray > .needs-attention { background: #ff2d55; border-radius: 6px; }
 
 /* ---------- dock de abajo ---------- */
-window#waybar.dock > box {
-    background: #0e1120;
-    border: 3px solid #eef2fb;
-    box-shadow: 6px 6px 0 #ff2d55;
-    padding: 8px 12px;
+/* La ventana del dock ocupa todo el ancho (layer-shell); la caja visible es solo
+   la del centro, así el dock queda del tamaño de sus iconos. */
+window#waybar.dock { background: transparent; }
+window#waybar.dock .modules-center {
+    background: #161b2e;
+    border: 3px solid #05060c;
+    border-radius: 13px;
+    box-shadow: 4px 4px 0 #ff2d55;
+    padding: 5px 9px;
     margin: 0 6px 6px 0;
 }
 
@@ -111,11 +122,14 @@ window#waybar.dock > box {
 #custom-bazaar,
 #custom-ajustes {
     font-family: "JetBrainsMono Nerd Font";
-    font-size: 26px;
+    font-size: 18px;
     color: #05060c;
-    border: 3px solid #eef2fb;
-    min-width: 46px;
-    padding: 0 6px;
+    border: 2px solid #05060c;
+    border-radius: 8px;
+    box-shadow: 2px 2px 0 #05060c;
+    min-width: 34px;
+    padding: 0 4px;
+    margin-bottom: 3px;
 }
 #custom-kitty    { background: #ffe14d; }
 #custom-brave    { background: #ff2d55; }
@@ -128,7 +142,7 @@ window#waybar.dock > box {
 #custom-archivos:hover,
 #custom-bazaar:hover,
 #custom-ajustes:hover {
-    box-shadow: 3px 3px 0 #eef2fb;
+    box-shadow: 1px 1px 0 #05060c;
 }
 
 /* ventanas abiertas (a la derecha de los fijos) */
@@ -136,11 +150,12 @@ window#waybar.dock > box {
 #taskbar button {
     background: transparent;
     border: 3px solid transparent;
+    border-radius: 10px;
     padding: 2px 6px;
 }
 #taskbar button.active {
-    border-color: #eef2fb;
-    background: #1d2340;
+    border-color: #05060c;
+    background: #222842;
     box-shadow: 3px 3px 0 #22e8ff;
 }
 #taskbar button:hover { background: #9e1b32; }

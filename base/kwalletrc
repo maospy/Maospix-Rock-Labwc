@@ -1,0 +1,3 @@
+# Cartera de KDE apagada: MAOSPIX-ROCK usa gnome-keyring para las contraseñas.
+[Wallet]
+Enabled=false
