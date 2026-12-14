@@ -86,7 +86,7 @@ package() {
   # Fondo de Limine: sin logo, porque Limine dibuja su ayuda arriba al centro
   install -Dm644 assets/boot/limine/fondo.png "$pkgdir/usr/share/maospix/limine/fondo.png"
 
-  # Pantalla de acceso: tema MaosPix de SDDM (fondo de ondas neón y logo) y su ajuste
+  # Pantalla de acceso: tema MaosPix de SDDM (estilo ROCK, fondo del lago Ypacaraí y logo) y su ajuste
   install -d "$pkgdir/usr/share/sddm/themes"
   cp -r sistema/sddm/maospix "$pkgdir/usr/share/sddm/themes/maospix"
   install -Dm644 assets/acceso/fondo-acceso.jpg "$pkgdir/usr/share/sddm/themes/maospix/fondo.jpg"
