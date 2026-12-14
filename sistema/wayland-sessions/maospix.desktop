@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=MAOSPIX-ROCK
+Comment=Escritorio labwc de MAOSPIX-ROCK-LABWC
+Exec=/usr/bin/maospix-sesion
+Icon=maospix
+Type=Application
+DesktopNames=labwc;wlroots

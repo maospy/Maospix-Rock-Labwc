@@ -1,0 +1,144 @@
+/* Waybar de MAOSPIX-ROCK-LABWC: neo brutalismo ROCK.
+   Cada módulo es una "isla": borde grueso claro, fondo azul noche y sombra dura roja.
+   Colores: fondo #05060c / #0e1120, texto #eef2fb, rojo #ff2d55, granate #9e1b32,
+   cian #22e8ff, amarillo #ffe14d. */
+
+* {
+    font-family: "Montserrat", "JetBrainsMono Nerd Font", sans-serif;
+    font-weight: bold;
+    font-size: 15px;
+    min-height: 0;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: #eef2fb;
+}
+
+tooltip {
+    background: #0e1120;
+    border: 3px solid #eef2fb;
+}
+tooltip label { color: #eef2fb; }
+
+/* ---------- islas de la barra de arriba ---------- */
+#custom-logo,
+#workspaces,
+#clock,
+#cpu,
+#memory,
+#network,
+#wireplumber,
+#battery,
+#tray,
+#custom-apagar {
+    background: #0e1120;
+    color: #eef2fb;
+    border: 3px solid #eef2fb;
+    box-shadow: 4px 4px 0 #ff2d55;
+    padding: 0 14px;
+    margin: 0 5px 5px 0;   /* lugar para la sombra */
+}
+
+#custom-logo {
+    background: #ffe14d url("/usr/share/maospix/logo/maospix-128.png") no-repeat 8px center;
+    background-size: 30px 30px;
+    color: #05060c;
+    padding-left: 46px;
+    letter-spacing: 1px;
+}
+
+#clock {
+    background: #ff2d55;
+    color: #05060c;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+#custom-apagar {
+    background: #ff2d55;
+    color: #05060c;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 20px;
+    padding: 0 16px;
+}
+
+#battery.baja { background: #ffe14d; color: #05060c; }
+#battery.critica { background: #ff2d55; color: #05060c; }
+#network.disconnected, #wireplumber.muted { color: #9099b8; }
+
+/* escritorios 1–4 */
+#workspaces { padding: 0 6px; }
+#workspaces button {
+    color: #eef2fb;
+    background: transparent;
+    border: 2px solid #eef2fb;
+    margin: 6px 3px;
+    padding: 0 8px;
+    box-shadow: none;
+}
+#workspaces button.active {
+    background: #22e8ff;
+    color: #05060c;
+    box-shadow: 3px 3px 0 #eef2fb;
+}
+#workspaces button:hover {
+    background: #9e1b32;
+    color: #ffffff;
+}
+#workspaces button.urgent {
+    background: #ff2d55;
+    color: #05060c;
+}
+
+#tray > .needs-attention { background: #ff2d55; }
+
+/* ---------- dock de abajo ---------- */
+window#waybar.dock > box {
+    background: #0e1120;
+    border: 3px solid #eef2fb;
+    box-shadow: 6px 6px 0 #ff2d55;
+    padding: 8px 12px;
+    margin: 0 6px 6px 0;
+}
+
+#custom-kitty,
+#custom-brave,
+#custom-archivos,
+#custom-bazaar,
+#custom-ajustes {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 26px;
+    color: #05060c;
+    border: 3px solid #eef2fb;
+    min-width: 46px;
+    padding: 0 6px;
+}
+#custom-kitty    { background: #ffe14d; }
+#custom-brave    { background: #ff2d55; }
+#custom-archivos { background: #9e1b32; color: #ffffff; }
+#custom-bazaar   { background: #22e8ff; }
+#custom-ajustes  { background: #eef2fb; }
+
+#custom-kitty:hover,
+#custom-brave:hover,
+#custom-archivos:hover,
+#custom-bazaar:hover,
+#custom-ajustes:hover {
+    box-shadow: 3px 3px 0 #eef2fb;
+}
+
+/* ventanas abiertas (a la derecha de los fijos) */
+#taskbar { margin-left: 8px; }
+#taskbar button {
+    background: transparent;
+    border: 3px solid transparent;
+    padding: 2px 6px;
+}
+#taskbar button.active {
+    border-color: #eef2fb;
+    background: #1d2340;
+    box-shadow: 3px 3px 0 #22e8ff;
+}
+#taskbar button:hover { background: #9e1b32; }

@@ -1,0 +1,146 @@
+// Waybar de MAOSPIX-ROCK-LABWC: barra de arriba (islas) y dock de abajo.
+// Estilo en style.css. Tras editar: killall -SIGUSR2 waybar (recarga).
+[
+  {
+    "name": "barra",
+    "layer": "top",
+    "position": "top",
+    "height": 46,
+    "margin-top": 12,
+    "margin-left": 14,
+    "margin-right": 14,
+    "spacing": 14,
+    "modules-left": [
+      "custom/logo",
+      "ext/workspaces"
+    ],
+    "modules-center": [
+      "clock"
+    ],
+    "modules-right": [
+      "cpu",
+      "memory",
+      "network",
+      "wireplumber",
+      "battery",
+      "tray",
+      "custom/apagar"
+    ],
+    "custom/logo": {
+      "format": "ROCK",
+      "tooltip-format": "Menú MAOSPIX (SUPER + ALT + Espacio)",
+      "on-click": "maospix-menu"
+    },
+    "ext/workspaces": {
+      "format": "{name}",
+      "on-click": "activate",
+      "sort-by-id": true,
+      "ignore-hidden": true
+    },
+    "clock": {
+      "format": "{:%a %d %b · %H:%M}",
+      "tooltip-format": "<tt>{calendar}</tt>",
+      "calendar": {
+        "mode": "month",
+        "format": {
+          "today": "<span background='#ff2d55' foreground='#05060c'><b>{}</b></span>"
+        }
+      }
+    },
+    "cpu": {
+      "format": "<span background='#22e8ff' foreground='#05060c'> CPU </span> {usage}%",
+      "interval": 3,
+      "on-click": "kitty --title btop -e btop"
+    },
+    "memory": {
+      "format": "<span background='#22e8ff' foreground='#05060c'> RAM </span> {used:0.1f} GB",
+      "interval": 5,
+      "tooltip-format": "{used:0.1f} de {total:0.1f} GB en uso"
+    },
+    "network": {
+      "format-wifi": "<span background='#22e8ff' foreground='#05060c'> WIFI </span> {essid}",
+      "format-ethernet": "<span background='#22e8ff' foreground='#05060c'> RED </span> cable",
+      "format-disconnected": "<span background='#ff2d55' foreground='#05060c'> RED </span> sin conexión",
+      "format-linked": "<span background='#22e8ff' foreground='#05060c'> RED </span> sin IP",
+      "tooltip-format": "{ifname}: {ipaddr}",
+      "on-click": "nm-connection-editor",
+      "max-length": 24
+    },
+    "wireplumber": {
+      "format": "<span background='#22e8ff' foreground='#05060c'> VOL </span> {volume}%",
+      "format-muted": "<span background='#ff2d55' foreground='#05060c'> VOL </span> mudo",
+      "on-click": "pavucontrol",
+      "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+      "scroll-step": 5
+    },
+    "battery": {
+      "format": "<span background='#22e8ff' foreground='#05060c'> BAT </span> {capacity}%",
+      "format-charging": "<span background='#ffe14d' foreground='#05060c'> BAT </span> {capacity}% +",
+      "states": {
+        "baja": 20,
+        "critica": 10
+      },
+      "format-critica": "<span background='#ff2d55' foreground='#05060c'> BAT </span> {capacity}%",
+      "tooltip-format": "{timeTo}"
+    },
+    "tray": {
+      "icon-size": 18,
+      "spacing": 10
+    },
+    "custom/apagar": {
+      "format": "󰐥",
+      "tooltip-format": "Apagar, reiniciar, bloquear…",
+      "on-click": "maospix-apagar"
+    }
+  },
+  {
+    "name": "dock",
+    "layer": "top",
+    "position": "bottom",
+    "height": 64,
+    "margin-bottom": 14,
+    "spacing": 12,
+    "modules-center": [
+      "custom/kitty",
+      "custom/brave",
+      "custom/archivos",
+      "custom/bazaar",
+      "custom/ajustes",
+      "wlr/taskbar"
+    ],
+    "custom/kitty": {
+      "format": "󰄛",
+      "tooltip-format": "Terminal (kitty)",
+      "on-click": "kitty"
+    },
+    "custom/brave": {
+      "format": "󰖟",
+      "tooltip-format": "Brave Origin",
+      "on-click": "brave-origin"
+    },
+    "custom/archivos": {
+      "format": "󰉋",
+      "tooltip-format": "Archivos (Dolphin)",
+      "on-click": "dolphin"
+    },
+    "custom/bazaar": {
+      "format": "󰏗",
+      "tooltip-format": "Bazaar (tienda de apps)",
+      "on-click": "bazaar"
+    },
+    "custom/ajustes": {
+      "format": "󰒓",
+      "tooltip-format": "Centro ROCK (ajustes)",
+      "on-click": "maospix-menu"
+    },
+    "wlr/taskbar": {
+      "format": "{icon}",
+      "icon-size": 30,
+      "icon-theme": "Papirus-Dark",
+      "tooltip-format": "{title}",
+      "on-click": "activate",
+      "on-click-middle": "close",
+      "ignore-list": []
+    }
+  }
+]

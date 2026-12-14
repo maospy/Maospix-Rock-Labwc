@@ -1,6 +1,6 @@
 // Pantalla de acceso de MAOSPIX-ROCK-LABWC (tema de SDDM, Qt 6).
 // Solo usa QtQuick: fondo neón, reloj grande y una tarjeta plana con borde cian
-// (estilo del dock y la barra de Noctalia en MaosPix).
+// (estilo de la barra de MaosPix).
 import QtQuick
 
 Rectangle {
@@ -61,14 +61,14 @@ Rectangle {
         var s = sesiones.itemAt(sesionActual)
         return s ? s.nombre : ""
     }
-    // La primera vez (o si la última fue "Hyprland" a secas) se elige Hyprland con uwsm,
-    // que es la sesión completa de MaosPix (variables de entorno, servicios de usuario).
+    // La primera vez (o si la última fue "labwc" a secas) se elige la sesión MAOSPIX-ROCK,
+    // que es la completa de MaosPix (teclado, variables de entorno, ajustes para VirtualBox).
     function elegirSesion() {
-        var pref = (config.sesionPreferida || "uwsm").toLowerCase()
+        var pref = (config.sesionPreferida || "maospix").toLowerCase()
         var ultima = Math.max(0, sessionModel.lastIndex)
         var s = sesiones.itemAt(ultima)
         var nombre = s ? s.nombre.toLowerCase() : ""
-        if (nombre.indexOf("hyprland") === -1 || nombre.indexOf(pref) !== -1) {
+        if (nombre.indexOf("labwc") === -1 || nombre.indexOf(pref) !== -1) {
             sesionActual = ultima
             return
         }

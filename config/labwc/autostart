@@ -1,0 +1,38 @@
+# Programas que arrancan con labwc en MAOSPIX-ROCK-LABWC.
+
+# Avisar a systemd y D-Bus de la sesión (portales, notificaciones, capturas)
+dbus-update-activation-environment --systemd --all >/dev/null 2>&1
+systemctl --user --no-block start labwc-session.target
+
+# Fondo de pantalla: el elegido (~/.config/maospix/fondo) o el de serie
+fondo="$HOME/.config/maospix/fondo"
+[ -e "$fondo" ] || fondo=/usr/share/maospix/fondos/rock-brutal.png
+swaybg -i "$fondo" -m fill >/dev/null 2>&1 &
+
+# Barra de arriba y dock de abajo (las dos en ~/.config/waybar)
+waybar >/dev/null 2>&1 &
+
+# Notificaciones
+mako >/dev/null 2>&1 &
+
+# Pantallas: perfiles automáticos si existen (se crean con nwg-displays)
+[ -e "$HOME/.config/kanshi/config" ] && kanshi >/dev/null 2>&1 &
+
+# Red, Bluetooth y contraseñas de administrador
+nm-applet --indicator >/dev/null 2>&1 &
+blueman-applet >/dev/null 2>&1 &
+/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 >/dev/null 2>&1 &
+
+# Historial del portapapeles (SUPER + V)
+wl-paste --type text --watch cliphist store >/dev/null 2>&1 &
+wl-paste --type image --watch cliphist store >/dev/null 2>&1 &
+
+# Bloquear a los 10 minutos y apagar la pantalla a los 15
+swayidle -w \
+    timeout 600 'swaylock -f' \
+    timeout 900 'wlopm --off \*' \
+    resume 'wlopm --on \*' \
+    before-sleep 'swaylock -f' >/dev/null 2>&1 &
+
+# Apps gráficas que se abren como administrador
+xhost +SI:localuser:root >/dev/null 2>&1

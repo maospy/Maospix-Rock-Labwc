@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# maospix-captura: captura de pantalla guardada directamente (sin pasar por el editor).
-# Uso: maospix-captura zona | pantalla
+# maospix-captura: capturas de pantalla en MAOSPIX-ROCK-LABWC.
+# Uso: maospix-captura zona | pantalla            (abre el editor Satty para anotar)
+#      maospix-captura zona-directo | pantalla-directo   (se guarda directo, sin editor)
 # Se guarda en Imágenes/Capturas y además queda copiada (lista para pegar con Ctrl+V).
 set -u
 
@@ -8,16 +9,30 @@ dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/Capturas"
 mkdir -p "$dir"
 archivo="$dir/captura-$(date +%Y-%m-%d_%H-%M-%S).png"
 
-case "${1:-pantalla}" in
-    zona)
-        zona=$(slurp -d) || exit 0          # Esc: se cancela sin hacer nada
-        grim -g "$zona" "$archivo" ;;
-    pantalla)
-        # la pantalla donde está el ratón
-        monitor=$(hyprctl -j monitors 2>/dev/null | python3 -c 'import json,sys; print(next((m["name"] for m in json.load(sys.stdin) if m.get("focused")), ""))' 2>/dev/null)
-        if [[ -n $monitor ]]; then grim -o "$monitor" "$archivo"; else grim "$archivo"; fi ;;
-    *) echo "Uso: maospix-captura zona | pantalla" >&2; exit 1 ;;
-esac || { notify-send -u critical "No se pudo hacer la captura"; exit 1; }
+# Con varias pantallas, "pantalla" pide hacer clic en la que se quiere capturar.
+zona_pantalla() {
+    local n
+    n=$(wlr-randr --json 2>/dev/null | python3 -c 'import json,sys; print(sum(1 for s in json.load(sys.stdin) if s.get("enabled")))' 2>/dev/null)
+    if [[ ${n:-1} -gt 1 ]]; then slurp -o -r; else echo ""; fi
+}
 
-wl-copy --type image/png < "$archivo" >/dev/null 2>&1   # wl-copy se queda atendiendo el portapapeles
-notify-send -i "$archivo" "Captura guardada" "${archivo/#$HOME/\~}\nTambién está copiada: pégala con Ctrl+V"
+modo="${1:-pantalla}"
+case "$modo" in
+    zona|zona-directo)
+        zona=$(slurp -d) || exit 0 ;;          # Esc: se cancela sin hacer nada
+    pantalla|pantalla-directo)
+        zona=$(zona_pantalla) || exit 0 ;;
+    *) echo "Uso: maospix-captura zona | pantalla | zona-directo | pantalla-directo" >&2; exit 1 ;;
+esac
+
+capturar() { if [[ -n $zona ]]; then grim -g "$zona" "$1"; else grim "$1"; fi; }
+
+case "$modo" in
+    *-directo)
+        capturar "$archivo" || { notify-send -u critical "No se pudo hacer la captura"; exit 1; }
+        wl-copy --type image/png < "$archivo" >/dev/null 2>&1
+        notify-send -i "$archivo" "Captura guardada" "${archivo/#$HOME/\~}\nTambién está copiada: pégala con Ctrl+V" ;;
+    *)
+        if [[ -n $zona ]]; then grim -g "$zona" -; else grim -; fi |
+            satty --filename - --output-filename "$archivo" --copy-command wl-copy --early-exit ;;
+esac

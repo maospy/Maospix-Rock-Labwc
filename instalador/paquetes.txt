@@ -3,7 +3,7 @@
 # salvo maospix-arch-labwc y los de AUR (iso/paquetes-aur.txt: se compilan al construir la
 # ISO). Todos van dentro de la ISO (instalación sin internet).
 
-maospix-arch-labwc      # identidad + escritorio Hyprland/Noctalia (arrastra sus dependencias)
+maospix-arch-labwc      # identidad + escritorio labwc/Waybar (arrastra sus dependencias)
 
 # Firmware, microcódigo y gráficos (Intel y AMD: el disco funciona en cualquier PC)
 linux-firmware
@@ -89,18 +89,7 @@ xdg-utils
 # AUR (compilados al construir la ISO, ver iso/paquetes-aur.txt; después los actualiza yay)
 base-devel                  # para que yay pueda compilar paquetes de AUR
 yay-bin
-walker-bin                  # lanzador (SUPER + Espacio), como en Omarchy
 brave-origin-bin            # navegador de serie (Brave Origin, oficial de Brave)
-elephant-bin                # motor de Walker y sus proveedores:
-elephant-desktopapplications-bin
-elephant-calc-bin
-elephant-files-bin
-elephant-runner-bin
-elephant-symbols-bin
-elephant-unicode-bin
-elephant-websearch-bin
-elephant-providerlist-bin
-elephant-menus-bin
 
 # Recetas propias (paquetes-propios/, compiladas al construir la ISO)
 dkms

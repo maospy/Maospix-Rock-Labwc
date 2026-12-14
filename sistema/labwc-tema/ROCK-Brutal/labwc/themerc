@@ -1,0 +1,82 @@
+# ROCK-Brutal: tema de ventanas de MAOSPIX-ROCK-LABWC (neo brutalista).
+# Bordes gruesos, títulos de color sólido, sin degradados ni esquinas redondas.
+# Para retocar algo sin tocar este archivo: ~/.config/labwc/themerc-override
+
+border.width: 3
+padding.height: 6
+window.titlebar.padding.width: 6
+window.titlebar.padding.height: 2
+
+# Bordes: claros en la ventana activa, apagados en las demás
+window.active.border.color: #eef2fb
+window.inactive.border.color: #3a4166
+
+# Barra de título: cian sólido en la activa, azul noche en las demás
+window.active.title.bg.color: #22e8ff
+window.inactive.title.bg.color: #0e1120
+window.*.title.bg: Solid
+window.active.label.text.color: #05060c
+window.inactive.label.text.color: #9099b8
+window.label.text.justify: left
+
+# Botones (minimizar, maximizar, cerrar)
+window.button.width: 30
+window.button.height: 30
+window.button.spacing: 4
+window.button.hover.bg.color: #05060c40
+window.button.hover.bg.corner-radius: 0
+window.active.button.unpressed.image.color: #05060c
+window.inactive.button.unpressed.image.color: #9099b8
+window.active.button.close.unpressed.image.color: #9e1b32
+window.inactive.button.close.unpressed.image.color: #ff2d55
+
+window.active.indicator.toggled-keybind.color: #ff2d55
+
+# Sin sombras difusas (el brutalismo usa bordes, no desenfoque)
+window.active.shadow.size: 0
+window.inactive.shadow.size: 0
+
+# Menús (clic derecho en el escritorio o en el título)
+menu.border.width: 3
+menu.border.color: #eef2fb
+menu.width.min: 200
+menu.width.max: 360
+menu.items.bg.color: #0e1120
+menu.items.text.color: #eef2fb
+menu.items.active.bg.color: #9e1b32
+menu.items.active.text.color: #ffffff
+menu.items.padding.x: 12
+menu.items.padding.y: 7
+menu.separator.width: 2
+menu.separator.padding.width: 8
+menu.separator.padding.height: 4
+menu.separator.color: #3a4166
+menu.title.bg.color: #ff2d55
+menu.title.text.color: #05060c
+menu.title.text.justify: Left
+
+# Selector de ventanas (ALT + Tab) y aviso de escritorio
+osd.bg.color: #0e1120
+osd.border.color: #eef2fb
+osd.border.width: 3
+osd.label.text.color: #eef2fb
+osd.window-switcher.style-classic.width: 640
+osd.window-switcher.style-classic.padding: 8
+osd.window-switcher.style-classic.item.padding.x: 12
+osd.window-switcher.style-classic.item.padding.y: 6
+osd.window-switcher.style-classic.item.active.border.width: 3
+osd.window-switcher.style-classic.item.active.border.color: #ff2d55
+osd.window-switcher.style-classic.item.active.bg.color: #9e1b32
+osd.window-switcher.preview.border.width: 3
+osd.window-switcher.preview.border.color: #ff2d55,#05060c,#ff2d55
+osd.workspace-switcher.boxes.width: 26
+osd.workspace-switcher.boxes.height: 26
+osd.workspace-switcher.boxes.border.width: 3
+
+# Zona de acople al arrastrar una ventana al borde
+snapping.overlay.region.bg.color: #22e8ff40
+snapping.overlay.edge.bg.color: #22e8ff40
+snapping.overlay.region.border.width: 3
+snapping.overlay.edge.border.width: 3
+snapping.overlay.region.border.color: #22e8ff
+snapping.overlay.edge.border.color: #22e8ff

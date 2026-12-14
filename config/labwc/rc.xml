@@ -1,0 +1,151 @@
+<?xml version="1.0"?>
+<!--
+  labwc de MAOSPIX-ROCK-LABWC (neo brutalista ROCK).
+  Referencia de todas las opciones: /usr/share/doc/labwc/rc.xml.all  ·  man 5 labwc-config
+  Tras editar: SUPER + SHIFT + R (o labwc -r) recarga sin cerrar sesión.
+-->
+<labwc_config>
+
+  <core>
+    <gap>10</gap>
+  </core>
+
+  <placement>
+    <policy>cascade</policy>
+    <cascadeOffset x="40" y="34" />
+  </placement>
+
+  <theme>
+    <name>ROCK-Brutal</name>
+    <icon>Papirus-Dark</icon>
+    <titlebar>
+      <layout>:iconify,max,close</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
+    <cornerRadius>0</cornerRadius>
+    <keepBorder>yes</keepBorder>
+    <dropShadows>no</dropShadows>
+    <font place="ActiveWindow"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
+    <font place="MenuHeader"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
+    <font place="MenuItem"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
+    <font place="OnScreenDisplay"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
+  </theme>
+
+  <windowSwitcher preview="yes" outlines="yes">
+    <osd show="yes" style="classic" output="all" />
+    <fields>
+      <field content="icon" width="6%" />
+      <field content="desktop_entry_name" width="30%" />
+      <field content="title" width="64%" />
+    </fields>
+  </windowSwitcher>
+
+  <desktops>
+    <popupTime>600</popupTime>
+    <names>
+      <name>1</name>
+      <name>2</name>
+      <name>3</name>
+      <name>4</name>
+    </names>
+  </desktops>
+
+  <snapping>
+    <range inner="10" outer="10" />
+    <topMaximize>yes</topMaximize>
+  </snapping>
+
+  <keyboard>
+    <numlock>on</numlock>
+    <repeatRate>30</repeatRate>
+    <repeatDelay>400</repeatDelay>
+    <!-- Aplicaciones -->
+    <keybind key="W-space"><action name="Execute" command="fuzzel" /></keybind>
+    <keybind key="W-A-space"><action name="Execute" command="maospix-menu" /></keybind>
+    <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="dolphin" /></keybind>
+    <keybind key="W-w"><action name="Execute" command="brave-origin" /></keybind>
+    <keybind key="W-t"><action name="Execute" command="gnome-text-editor --new-window" /></keybind>
+    <keybind key="W-c"><action name="Execute" command="gnome-calculator" /></keybind>
+    <keybind key="C-S-Escape"><action name="Execute" command="kitty --title btop -e btop" /></keybind>
+    <keybind key="W-F1"><action name="Execute" command="maospix-atajos" /></keybind>
+    <!-- Ventanas -->
+    <keybind key="W-q"><action name="Close" /></keybind>
+    <keybind key="W-S-Escape"><action name="Kill" /></keybind>
+    <keybind key="W-f"><action name="ToggleFullscreen" /></keybind>
+    <keybind key="W-d"><action name="ToggleMaximize" /></keybind>
+    <keybind key="W-h"><action name="Iconify" /></keybind>
+    <keybind key="W-S-d"><action name="ToggleShowDesktop" /></keybind>
+    <keybind key="W-S-space"><action name="ToggleAlwaysOnTop" /></keybind>
+    <keybind key="A-Tab"><action name="NextWindow" /></keybind>
+    <keybind key="A-S-Tab"><action name="PreviousWindow" /></keybind>
+    <keybind key="W-Tab"><action name="NextWindow" /></keybind>
+    <keybind key="W-Left"><action name="SnapToEdge" direction="left" combine="yes" /></keybind>
+    <keybind key="W-S-Left"><action name="MoveToEdge" direction="left" /></keybind>
+    <keybind key="W-Right"><action name="SnapToEdge" direction="right" combine="yes" /></keybind>
+    <keybind key="W-S-Right"><action name="MoveToEdge" direction="right" /></keybind>
+    <keybind key="W-Up"><action name="SnapToEdge" direction="up" combine="yes" /></keybind>
+    <keybind key="W-S-Up"><action name="MoveToEdge" direction="up" /></keybind>
+    <keybind key="W-Down"><action name="SnapToEdge" direction="down" combine="yes" /></keybind>
+    <keybind key="W-S-Down"><action name="MoveToEdge" direction="down" /></keybind>
+    <!-- Escritorios 1 a 4 -->
+    <keybind key="W-1"><action name="GoToDesktop" to="1" /></keybind>
+    <keybind key="W-S-1"><action name="SendToDesktop" to="1" follow="yes" /></keybind>
+    <keybind key="W-S-A-1"><action name="SendToDesktop" to="1" follow="no" /></keybind>
+    <keybind key="W-2"><action name="GoToDesktop" to="2" /></keybind>
+    <keybind key="W-S-2"><action name="SendToDesktop" to="2" follow="yes" /></keybind>
+    <keybind key="W-S-A-2"><action name="SendToDesktop" to="2" follow="no" /></keybind>
+    <keybind key="W-3"><action name="GoToDesktop" to="3" /></keybind>
+    <keybind key="W-S-3"><action name="SendToDesktop" to="3" follow="yes" /></keybind>
+    <keybind key="W-S-A-3"><action name="SendToDesktop" to="3" follow="no" /></keybind>
+    <keybind key="W-4"><action name="GoToDesktop" to="4" /></keybind>
+    <keybind key="W-S-4"><action name="SendToDesktop" to="4" follow="yes" /></keybind>
+    <keybind key="W-S-A-4"><action name="SendToDesktop" to="4" follow="no" /></keybind>
+    <keybind key="W-C-Left"><action name="GoToDesktop" to="left" /></keybind>
+    <keybind key="W-C-Right"><action name="GoToDesktop" to="right" /></keybind>
+    <!-- Utilidades -->
+    <keybind key="W-v"><action name="Execute" command="maospix-portapapeles" /></keybind>
+    <keybind key="W-p"><action name="Execute" command="hyprpicker -a" /></keybind>
+    <keybind key="W-l"><action name="Execute" command="swaylock -f" /></keybind>
+    <keybind key="W-Escape"><action name="Execute" command="maospix-apagar" /></keybind>
+    <keybind key="W-A-c"><action name="Execute" command="maospix-apagar" /></keybind>
+    <keybind key="W-A-n"><action name="Execute" command="makoctl dismiss --all" /></keybind>
+    <keybind key="W-n"><action name="Execute" command="makoctl restore" /></keybind>
+    <keybind key="W-plus"><action name="ZoomIn" /></keybind>
+    <keybind key="W-minus"><action name="ZoomOut" /></keybind>
+    <keybind key="W-S-r"><action name="Reconfigure" /></keybind>
+    <!-- Capturas -->
+    <keybind key="Print"><action name="Execute" command="maospix-captura zona" /></keybind>
+    <keybind key="W-Print"><action name="Execute" command="maospix-captura pantalla" /></keybind>
+    <keybind key="S-Print"><action name="Execute" command="maospix-captura zona-directo" /></keybind>
+    <keybind key="W-S-Print"><action name="Execute" command="maospix-captura pantalla-directo" /></keybind>
+    <!-- Teclas multimedia -->
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+" /></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" /></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" /></keybind>
+    <keybind key="XF86AudioMicMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" /></keybind>
+    <keybind key="XF86AudioPlay"><action name="Execute" command="playerctl play-pause" /></keybind>
+    <keybind key="XF86AudioNext"><action name="Execute" command="playerctl next" /></keybind>
+    <keybind key="XF86AudioPrev"><action name="Execute" command="playerctl previous" /></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="brightnessctl set +10%" /></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="brightnessctl set 10%-" /></keybind>
+  </keyboard>
+
+  <mouse>
+    <default />
+    <context name="Frame">
+      <mousebind direction="W-Up" action="Scroll"><action name="GoToDesktop" to="left" /></mousebind>
+      <mousebind direction="W-Down" action="Scroll"><action name="GoToDesktop" to="right" /></mousebind>
+    </context>
+  </mouse>
+
+  <libinput>
+    <device category="touchpad">
+      <naturalScroll>yes</naturalScroll>
+      <tap>yes</tap>
+      <disableWhileTyping>yes</disableWhileTyping>
+    </device>
+  </libinput>
+
+</labwc_config>

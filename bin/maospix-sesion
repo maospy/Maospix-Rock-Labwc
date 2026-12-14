@@ -1,0 +1,43 @@
+#!/bin/sh
+# maospix-sesion: inicia labwc con el entorno de MAOSPIX-ROCK-LABWC.
+# Lo lanza la sesión "MAOSPIX-ROCK" de la pantalla de acceso (/usr/share/wayland-sessions/maospix.desktop).
+
+export XDG_CURRENT_DESKTOP=labwc:wlroots
+export XDG_SESSION_DESKTOP=labwc
+export BROWSER=brave-origin
+export TERMINAL=kitty
+export TERM=xterm-kitty
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME=qt6ct
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export MOZ_ENABLE_WAYLAND=1
+export XCURSOR_THEME=Bibata-Modern-Ice
+export XCURSOR_SIZE=24
+
+# Teclado: el mismo que eligió el instalador (/etc/vconsole.conf).
+# Para cambiarlo: sudo localectl set-x11-keymap latam   (o es, us…) y volver a entrar.
+if [ -r /etc/vconsole.conf ]; then
+    capa=$(sed -n 's/^XKBLAYOUT=//p' /etc/vconsole.conf | tr -d '"')
+    variante=$(sed -n 's/^XKBVARIANT=//p' /etc/vconsole.conf | tr -d '"')
+    opciones=$(sed -n 's/^XKBOPTIONS=//p' /etc/vconsole.conf | tr -d '"')
+    [ -n "$capa" ] && export XKB_DEFAULT_LAYOUT="$capa"
+    [ -n "$variante" ] && export XKB_DEFAULT_VARIANT="$variante"
+    [ -n "$opciones" ] && export XKB_DEFAULT_OPTIONS="$opciones"
+fi
+
+# Sin GPU de verdad (VirtualBox con nomodeset, gráficos básicos): dibujar por software.
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+    export WLR_RENDERER=pixman
+fi
+
+# Máquinas virtuales con vmwgfx (VirtualBox VMSVGA, VMware): las apps dibujan por software.
+if [ -d /sys/module/vmwgfx ]; then
+    export LIBGL_ALWAYS_SOFTWARE=1
+    conf="${XDG_CONFIG_HOME:-$HOME/.config}"
+    if [ ! -e "$conf/brave-origin-flags.conf" ]; then
+        mkdir -p "$conf"
+        echo "--disable-gpu" > "$conf/brave-origin-flags.conf"
+    fi
+fi
+
+exec labwc "$@"

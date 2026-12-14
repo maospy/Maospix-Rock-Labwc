@@ -6,16 +6,20 @@ Hyprland y Noctalia (`config/hypr`, `config/noctalia`, `config/walker`, `noctali
 La ISO usa sus propias rutas y sesión tmux (`iso-labwc`, `~/maospix-labwc-iso-*`) para no
 pisar las de HyprNoct.
 
-## Paso 2: escritorio
-- [ ] `paquete/PKGBUILD`: cambiar dependencias (hyprland, noctalia, uwsm, xdg-desktop-portal-hyprland,
-      hyprpicker, qtile) por labwc, waybar, fuzzel, mako, swaybg, swayidle, swaylock,
-      xdg-desktop-portal-wlr, kanshi, nwg-displays, nm-applet, blueman, pwvucontrol.
-- [ ] `config/labwc/`: rc.xml (atajos, tema), autostart, environment, menu.xml, themerc ROCK.
-- [ ] `config/waybar/`: barra de islas + dock (config.jsonc, style.css) según la maqueta.
-- [ ] `config/fuzzel/fuzzel.ini` y `config/mako/config` con el tema ROCK.
-- [ ] `base/uwsm/env`: pasar las variables a `~/.config/labwc/environment`.
-- [ ] `sistema/sddm`: sesión por defecto labwc.
-- [ ] `instalador/paquetes.txt` e `iso/paquetes-aur.txt`: quitar lo de Hyprland/Noctalia.
+## Paso 2: escritorio (hecho el 2026-12-13, falta probarlo en una ISO)
+- [x] `paquete/PKGBUILD`: dependencias de labwc, Waybar, fuzzel, mako, swaybg, swayidle, swaylock,
+      xdg-desktop-portal-wlr, kanshi, nwg-displays, nm-applet, blueman, polkit-gnome, cliphist.
+- [x] `config/labwc/`: rc.xml (atajos como HyprNoct, 4 escritorios), autostart, environment.
+- [x] Tema de ventanas `ROCK-Brutal` (`sistema/labwc-tema/`), sin sombras difusas.
+- [x] `config/waybar/`: barra de islas + dock (config.jsonc, style.css) según la maqueta.
+- [x] `config/fuzzel/fuzzel.ini`, `config/mako/config`, `config/swaylock/config`.
+- [x] Sesión `MAOSPIX-ROCK` (`bin/maospix-sesion`): entorno, teclado de vconsole.conf,
+      pixman sin GPU y ajustes para VirtualBox. SDDM la elige por defecto.
+- [x] `maospix-apagar`, `maospix-portapapeles`, `maospix-atajos`, `maospix-captura` (sin hyprctl).
+- [x] Fondo de serie `rock-brutal.png` (4K) y kitty opaca con colores ROCK.
+- [x] Walker y Elephant fuera de `instalador/paquetes.txt` e `iso/paquetes-aur.txt`.
+- [ ] Menú de clic derecho en el escritorio (`config/labwc/menu.xml`).
+- [ ] Probar en VirtualBox: barra, dock, escritorios, teclado, capturas, bloqueo.
 
 ## Paso 3: temas y fondos
 - [ ] `bin/maospix-theme`: hoy escribe la paleta de Noctalia; pasarlo a enlaces

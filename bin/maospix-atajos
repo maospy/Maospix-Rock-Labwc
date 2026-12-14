@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# maospix-atajos: muestra los atajos de teclado (SUPER + F1).
+fuzzel --dmenu --prompt "❯ " --placeholder "Atajos de teclado" --width 64 --lines 18 \
+    < /usr/share/maospix/atajos.txt >/dev/null

@@ -4,23 +4,27 @@
 # Todas las dependencias están en los repos oficiales de Arch (core/extra): nada de AUR.
 
 pkgname=maospix-arch-labwc
-pkgver=2026.12.07
+pkgver=2026.12.13
 pkgrel=1
 pkgdesc="MAOSPIX-ROCK-LABWC: identidad y configuración MaosPix para labwc + Waybar sobre Arch Linux"
 arch=('any')
 url="https://github.com/maospy"
 license=('GPL-3.0-only')
 depends=(
-  # Escritorio
-  'hyprland' 'noctalia' 'sddm' 'uwsm'
-  'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
-  'qtile'                                    # sesión de respaldo
+  # Escritorio: labwc + Waybar (barra y dock) + fuzzel (lanzador) + mako (notificaciones)
+  'labwc' 'xorg-xwayland' 'sddm'
+  'waybar' 'fuzzel' 'mako' 'swaybg' 'swayidle' 'swaylock' 'wlopm'
+  'xdg-desktop-portal-wlr' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
+  'kanshi' 'wlr-randr' 'nwg-displays' 'nwg-look'
+  'network-manager-applet' 'blueman' 'polkit-gnome'
+  'cliphist' 'playerctl'
   # Aplicaciones
   'kitty' 'dolphin' 'kde-cli-tools' 'gnome-text-editor' 'gnome-calculator'
   'satty' 'hyprpicker' 'grim' 'slurp' 'wl-clipboard' 'libnotify'
   'fastfetch' 'micro' 'btop' 'fish'
   # Apariencia
-  'adw-gtk-theme' 'qt6ct' 'nwg-look' 'breeze-icons'
+  'adw-gtk-theme' 'qt6ct' 'papirus-icon-theme' 'breeze-icons'
+  'ttf-montserrat' 'ttf-jetbrains-mono-nerd'
   'noto-fonts' 'noto-fonts-emoji' 'ttf-meslo-nerd' 'awesome-terminal-fonts'
   # Sistema
   'brightnessctl' 'ddcutil' 'gnome-keyring' 'xorg-xhost'
@@ -43,13 +47,13 @@ package() {
   # Programas propios
   install -Dm755 bin/maospix-* -t "$pkgdir/usr/bin/"
 
-  # Configuración de usuario: primero la base (GTK, Qt, kitty, uwsm, fish…) y encima la de MaosPix.
+  # Configuración de usuario: primero la base (GTK, Qt, kitty, fish…) y encima la de MaosPix
+  # (labwc, Waybar, fuzzel, mako, swaylock).
   # El hook maospix-skel la copia a /etc/skel.
   local skel="$pkgdir/usr/share/maospix/skel/.config"
   install -d "$skel"
   cp -r base/. "$skel/"
   cp -r config/. "$skel/"
-  rm -f "$skel/noctalia/palettes/.gitignore"
   # (La carpeta ~/Imágenes/Capturas que usa Satty la crea maospix-post-instalacion:
   #  bsdtar no admite nombres con tildes si el idioma de compilación no es UTF-8.)
 
@@ -58,7 +62,6 @@ package() {
   install -Dm644 assets/logo/maospix.png "$pkgdir/usr/share/pixmaps/maospix.png"
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/maospix.png"
   install -Dm644 temas/maospix/colors.toml -t "$pkgdir/usr/share/maospix/themes/maospix/"
-  install -Dm644 config/noctalia/palettes/maospix.json "$pkgdir/usr/share/maospix/themes/maospix/noctalia.json"
   install -Dm644 assets/wallpapers/* -t "$pkgdir/usr/share/maospix/themes/maospix/backgrounds/"
   # Tema Paraguay (de maospy, MIT: github.com/maospy/omarchy-paraguay)
   cp -r temas/paraguay "$pkgdir/usr/share/maospix/themes/paraguay"
@@ -69,7 +72,7 @@ package() {
   install -d "$pkgdir/usr/share/icons"
   cp -r assets/cursors "$pkgdir/usr/share/icons/Bibata-Modern-Ice"
   # (No se instala /usr/share/icons/default/index.theme: pertenece a default-cursors.
-  #  El cursor se elige con XCURSOR_THEME/HYPRCURSOR_THEME en uwsm/env, en GTK settings.ini
+  #  El cursor se elige con XCURSOR_THEME en maospix-sesion, en GTK settings.ini
   #  y en ~/.icons/default del usuario, como en la edición anterior.)
   printf '[Icon Theme]\nInherits=Bibata-Modern-Ice\n' | \
     install -Dm644 /dev/stdin "$pkgdir/usr/share/maospix/skel/.icons/default/index.theme"
@@ -88,8 +91,11 @@ package() {
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/sddm/themes/maospix/logo.png"
   install -Dm644 sistema/sddm/maospix.conf "$pkgdir/usr/lib/sddm/sddm.conf.d/maospix.conf"
 
-  # Selector de temas en Walker (menú de Elephant), como el de Omarchy
-  install -Dm644 sistema/elephant/maospix_temas.lua -t "$pkgdir/etc/xdg/elephant/menus/"
+  # labwc: tema de ventanas ROCK-Brutal, sesión de la pantalla de acceso, fondo de serie y atajos
+  install -Dm644 sistema/labwc-tema/ROCK-Brutal/labwc/themerc "$pkgdir/usr/share/themes/ROCK-Brutal/labwc/themerc"
+  install -Dm644 sistema/wayland-sessions/maospix.desktop -t "$pkgdir/usr/share/wayland-sessions/"
+  install -Dm644 assets/fondos-labwc/rock-brutal.png -t "$pkgdir/usr/share/maospix/fondos/"
+  install -Dm644 sistema/atajos/atajos.txt -t "$pkgdir/usr/share/maospix/"
 
   # Catálogo de apps opcionales (menú MaosPix → Instalar apps, maospix-apps)
   install -Dm644 sistema/apps/apps.conf -t "$pkgdir/usr/share/maospix/"
@@ -99,13 +105,10 @@ package() {
   install -Dm644 sistema/etc/os-release "$pkgdir/usr/share/maospix/os-release"
   # Programas predeterminados (visor de imágenes Loupe para fotos y capturas)
   install -Dm644 sistema/etc/mimeapps.list "$pkgdir/etc/xdg/mimeapps.list"
-  install -Dm644 sistema/etc/profile.d-Hyprland.sh "$pkgdir/etc/profile.d/maospix-hyprland.sh"
   # Accesos al menú de aplicaciones de las apps de terminal (Claude Code, Codex, OpenCode)
   install -Dm644 sistema/applications/*.desktop -t "$pkgdir/usr/share/applications/"
-  # Interruptor de SSH: acción de polkit (pide la contraseña) y complemento de la barra de Noctalia
+  # Interruptor de SSH: acción de polkit (pide la contraseña)
   install -Dm644 sistema/etc/polkit-org.maospix.ssh.policy "$pkgdir/usr/share/polkit-1/actions/org.maospix.ssh.policy"
-  install -d "$pkgdir/usr/share/maospix/skel/.local/share/noctalia/plugins"
-  cp -r noctalia-plugins/maospix-ssh "$pkgdir/usr/share/maospix/skel/.local/share/noctalia/plugins/"
   install -Dm755 sistema/maospix-post-instalacion -t "$pkgdir/usr/lib/maospix/"
   install -Dm644 sistema/etc/pacman.conf "$pkgdir/usr/share/maospix/pacman.conf"
   install -Dm644 sistema/hooks/*.hook -t "$pkgdir/usr/share/libalpm/hooks/"

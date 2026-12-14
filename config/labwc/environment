@@ -1,0 +1,4 @@
+# Variables propias para labwc (una por línea, NOMBRE=valor).
+# Las de MAOSPIX ya las pone /usr/bin/maospix-sesion; aquí van las tuyas.
+# Ejemplo, para que GTK4 acepte tildes sin un método de entrada:
+GTK_IM_MODULE=simple

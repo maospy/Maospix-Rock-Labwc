@@ -1,0 +1,38 @@
+SUPER + Espacio            Aplicaciones (fuzzel)
+SUPER + ALT + Espacio      Centro ROCK (menú MAOSPIX)
+SUPER + F1                 Esta lista de atajos
+SUPER + Enter              Terminal (kitty)
+SUPER + E                  Archivos (Dolphin)
+SUPER + W                  Navegador (Brave Origin)
+SUPER + T                  Editor de texto
+SUPER + C                  Calculadora
+SUPER + Q                  Cerrar ventana
+SUPER + SHIFT + Esc        Forzar cierre de la ventana
+SUPER + F                  Pantalla completa
+SUPER + D                  Maximizar / restaurar
+SUPER + H                  Minimizar
+SUPER + SHIFT + D          Mostrar el escritorio
+SUPER + SHIFT + Espacio    Ventana siempre encima
+SUPER + flechas            Acomodar la ventana a la mitad (o maximizar)
+SUPER + SHIFT + flechas    Llevar la ventana al borde
+ALT + Tab                  Siguiente ventana
+SUPER + 1…4                Ir al escritorio 1–4
+SUPER + SHIFT + 1…4        Mover la ventana a ese escritorio (y seguirla)
+SUPER + SHIFT + ALT + 1…4  Mover la ventana a ese escritorio (sin seguirla)
+SUPER + CTRL + ← / →       Escritorio anterior / siguiente
+SUPER + rueda del ratón    Cambiar de escritorio
+SUPER + clic izquierdo     Arrastrar ventana
+SUPER + clic derecho       Redimensionar ventana
+SUPER + + / -              Lupa (acercar / alejar)
+SUPER + V                  Historial del portapapeles
+SUPER + P                  Selector de color
+SUPER + N                  Volver a mostrar la última notificación
+SUPER + ALT + N            Cerrar todas las notificaciones
+Impr Pant                  Captura de una zona (con editor)
+SUPER + Impr Pant          Captura de la pantalla (con editor)
+SHIFT + Impr Pant          Captura de una zona, guardada directo
+SUPER + SHIFT + Impr Pant  Captura de la pantalla, guardada directo
+SUPER + L                  Bloquear
+SUPER + Esc                Menú de apagado (apagar, reiniciar, bloquear…)
+SUPER + SHIFT + R          Recargar labwc (tras editar su configuración)
+CTRL + SHIFT + Esc         Monitor del sistema (btop)

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# maospix-apagar: menú de sesión (SUPER + Esc o el botón ⏻ de la barra).
+set -u
+op=$(printf '%s\n' "  Bloquear" "  Suspender" "  Cerrar sesión" "  Reiniciar" "  Apagar" |
+     fuzzel --dmenu --prompt "❯ " --placeholder "¿Qué hacemos?" --lines 5 --width 26) || exit 0
+case "$op" in
+    *Bloquear)       swaylock -f ;;
+    *Suspender)      swaylock -f; systemctl suspend ;;
+    *"Cerrar sesión") labwc --exit ;;
+    *Reiniciar)      systemctl reboot ;;
+    *Apagar)         systemctl poweroff ;;
+esac

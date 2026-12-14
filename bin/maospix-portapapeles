@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# maospix-portapapeles: historial del portapapeles (SUPER + V). Lo guarda cliphist.
+set -u
+sel=$(cliphist list | fuzzel --dmenu --prompt "❯ " --placeholder "Portapapeles" --width 60) || exit 0
+printf '%s' "$sel" | cliphist decode | wl-copy
