@@ -8,16 +8,29 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 > Hermana de [MAOSPIX-ROCK-HYPRNOCT](https://github.com/maospy/Maospix-Rock-HyprNoct),
 > de la que hereda el instalador y la base del sistema.
 
-## Qué va a traer
+![Escritorio de MAOSPIX-ROCK-LABWC con el tema ROCK Brutal](docs/capturas/escritorio.png)
 
-- **Escritorio:** labwc con tema de ventanas ROCK.
-- **Barra:** Waybar en "islas" (escritorios, reloj, CPU, RAM, red, volumen, batería) y un dock abajo.
-- **Lanzador:** fuzzel. **Notificaciones:** mako. **Fondos:** swaybg.
-- **Centro ROCK:** un menú con audio, redes, Bluetooth, pantallas, temas, fondos e "Instalar apps".
-- **Temas:** se cambian con enlaces "tema actual", igual que en Omarchy.
+## Qué trae
+
+- **Escritorio:** labwc con tema de ventanas ROCK y menú propio con clic derecho en el escritorio.
+- **Barra:** Waybar en "islas" tipo pegatina (botón ROCK, escritorios, reloj, cafeína, CPU, RAM,
+  volumen, batería y apagado) y un **dock** abajo que se configura con `maospix-dock`
+  (añadir o quitar apps desde el Centro ROCK o con clic derecho sobre un icono).
+- **Centro ROCK** (`SUPER + ALT + Espacio` o el botón ROCK): audio, redes, Bluetooth, pantallas,
+  temas, fondos, capturas, portapapeles, utilidades, configuración y sistema, con fuzzel.
+- **Lanzador:** fuzzel (`SUPER + Espacio`). **Notificaciones:** mako. **Fondos:** swaybg
+  (`SUPER + CTRL + Espacio` pasa al siguiente).
+- **Temas en formato Omarchy** (`colors.toml` + `backgrounds/`): `maospix-theme` pinta barra, dock,
+  lanzador, notificaciones, terminal, ventanas y pantalla de bloqueo. Se pueden instalar temas de
+  Omarchy desde el Centro ROCK. El de serie, **ROCK Brutal**, trae fondos voxel de Paraguay.
+- **Cafeína:** un botón en la barra que evita el bloqueo y el apagado de pantalla, y se recuerda
+  entre sesiones.
+- **Pantalla de acceso (SDDM) y de bloqueo (swaylock)** con el mismo estilo ROCK.
 - **Varias pantallas:** kanshi (perfiles automáticos) y nwg-displays.
-- **Apps:** kitty, Brave Origin, Dolphin y Bazaar.
+- **Apps:** kitty, Brave Origin, Dolphin y Bazaar (Flathub).
 - **Sistema:** Btrfs con Snapper, zram, Limine o GRUB e instalador sin internet (gum + archinstall).
+
+![Pantalla de acceso](docs/capturas/acceso.png)
 
 ## Estructura
 
@@ -27,7 +40,8 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 - `sistema/`: archivos del sistema (os-release, SDDM, hooks, servicios).
 - `instalador/`: el asistente de instalación.
 - `iso/`, `iso.sh`: construcción de la ISO (`MAOSPIX_DEPURACION=0 bash iso.sh`).
-- `PENDIENTES.md`: lo que falta pasar de Hyprland/Noctalia a labwc.
+- `temas/`: temas en formato Omarchy (ROCK Brutal es el de serie).
+- `PENDIENTES.md`: lo que falta para la primera ISO.
 
 ## Licencia
 

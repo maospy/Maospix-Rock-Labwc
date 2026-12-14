@@ -29,7 +29,7 @@ pisar las de HyprNoct.
 - [x] Tema de serie `temas/rock-brutal` (los fondos de bloques se quitaron: no gustaron).
 - [x] Fondos nuevos de ROCK Brutal: voxel de Paraguay hechos con ChatGPT, en 4K (02–07).
 - [x] swaylock con los colores del tema: maospix-theme reescribe `config/swaylock/config` entero; la imagen es el fondo elegido (`~/.config/maospix/fondo`).
-- [ ] Vista previa (preview.png) de ROCK Brutal.
+- [x] Vista previa (preview.png) de ROCK Brutal.
 - [ ] Nota: en modo desarrollo (~/.config enlazado al repo) cambiar de tema modifica los archivos
       `tema*` del repo; antes de un commit, volver a `maospix-theme set rock-brutal`.
 
@@ -42,8 +42,8 @@ pisar las de HyprNoct.
 - [ ] Emojis y luz nocturna (wlsunset): decidir si entran.
 
 ## Paso 5: ISO
-- [ ] Revisar `sistema/maospix-post-instalacion` y `instalador/` (menciones a Hyprland).
-- [ ] Capturas nuevas en `docs/capturas/` y README.
+- [x] Revisar `sistema/maospix-post-instalacion` y `instalador/`: sin restos de Hyprland; paquetes comprobados; SDDM con estilo ROCK.
+- [x] Capturas nuevas en `docs/capturas/` y README.
 - [ ] Primera ISO de prueba en VirtualBox.
 
 Para ver lo que falta: `grep -rniE "hypr|noctalia|walker|elephant|uwsm" .`
