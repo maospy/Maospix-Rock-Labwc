@@ -57,8 +57,13 @@ element {
     background-color: $ROCK_FONDO;
     border: 3px; border-color: $ROCK_CONTORNO; border-radius: 11px;
 }
-element selected {
+element normal.normal, element alternate.normal, element normal.active, element alternate.active {
+    background-color: $ROCK_FONDO;
+    text-color: $ROCK_TEXTO;
+}
+element selected.normal, element selected.active {
     background-color: $ROCK_AMARILLO;
+    text-color: $ROCK_SOBRE_AMARILLO;
     border-color: $ROCK_TEXTO;
 }
 element-icon { size: 160px; horizontal-align: 0.5; }
@@ -66,15 +71,17 @@ element-text {
     horizontal-align: 0.5;
     text-color: inherit;
 }
-element selected element-text { text-color: $ROCK_SOBRE_AMARILLO; }
 "
+
+TEMA_RASI="${XDG_RUNTIME_DIR:-/tmp}/maospix-selector-temas.rasi"
+printf '%s\n' "$ESTILO" > "$TEMA_RASI"
 
 actual=$(maospix-theme current)
 elegido=$(
     maospix-theme list | sed -E 's/^[* ]+//' | while IFS= read -r t; do
         etiqueta="$t"; [ "$t" = "$actual" ] && etiqueta="$t (actual)"
         printf '%s\0icon\x1f%s\n' "$etiqueta" "$(maospix-theme preview "$t")"
-    done | rofi -dmenu -i -show-icons -p "🎨 Temas" -theme-str "$ESTILO" \
+    done | rofi -dmenu -i -show-icons -p "🎨 Temas" -no-config -theme "$TEMA_RASI" \
                 -selected-row "$(maospix-theme list | grep -n '^\*' | cut -d: -f1 | awk '{print $1-1}')"
 ) || exit 0
 
