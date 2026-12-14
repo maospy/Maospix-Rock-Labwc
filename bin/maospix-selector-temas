@@ -92,8 +92,16 @@ elegido=$(
 
 elegido="${elegido% (actual)}"
 if [ "$elegido" = "$INSTALAR" ]; then
-    # Pide la dirección git del tema en una terminal; si sale bien se cierra sola a los 10 s
-    setsid -f kitty --title "MAOSPIX-ROCK" -e bash -c "read -rp 'URL git del tema de Omarchy: ' url && [ -n \"\$url\" ] && maospix-theme install \"\$url\"; r=\$?; echo; if [ \$r = 0 ]; then read -t 10 -rp 'Listo. La ventana se cierra sola en 10 s (Enter para cerrar ya).'; else read -rp 'Hubo un error: revisa los mensajes. Pulsa Enter para cerrar.'; fi" >/dev/null 2>&1
+    # Si hay una dirección git copiada (de GitHub, por ejemplo), aparece ya escrita: solo Enter.
+    copiada=$(wl-paste -n 2>/dev/null | grep -oE 'https?://[^[:space:]"<>]+' | head -1)
+    url=$(fuzzel --dmenu --prompt-only "URL git del tema ❯ " --width 70 --search "$copiada" \
+          --placeholder "https://github.com/autor/tema  (cópiala del navegador y pulsa Enter)" </dev/null) || exit 0
+    url=$(printf '%s' "$url" | tr -d '[:space:]')
+    [ -n "$url" ] || exit 0
+    # La instalación en una terminal, para ver el progreso; si sale bien se cierra sola a los 10 s
+    setsid -f kitty --title "MAOSPIX-ROCK" -e bash -c 'maospix-theme install "$1"; r=$?; echo
+        if [ $r = 0 ]; then read -t 10 -rp "Listo. La ventana se cierra sola en 10 s (Enter para cerrar ya)."
+        else read -rp "Hubo un error: revisa los mensajes. Pulsa Enter para cerrar."; fi' _ "$url" >/dev/null 2>&1
 elif [ -n "$elegido" ] && [ "$elegido" != "$actual" ]; then
     maospix-theme set "$elegido"
 fi
