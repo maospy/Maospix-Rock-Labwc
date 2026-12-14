@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # maospix-selector-temas: elegir tema viendo su vista previa (SUPER + SHIFT + ALT + Espacio).
-# Una cuadrícula de rofi (Wayland) con estilo ROCK y los colores del tema activo.
+# Una cuadrícula de rofi (Wayland) con estilo ROCK y los colores del tema activo; la última
+# tarjeta instala un tema de Omarchy. Lo abren este atajo y Centro ROCK → Temas.
 # Sin rofi, abre la lista de temas del Centro ROCK (fuzzel).
 set -u
 
@@ -22,7 +23,7 @@ ESTILO="
     text-color: $ROCK_TEXTO;
 }
 window {
-    width: 960px;
+    width: 1120px;
     background-color: $ROCK_ISLA;
     border: 4px;
     border-color: $ROCK_TEXTO;
@@ -45,8 +46,9 @@ entry {
     placeholder-color: $ROCK_TENUE;
 }
 listview {
-    columns: 3; lines: 2;
+    columns: 4; lines: 2;
     spacing: 16px;
+    flow: horizontal;
     fixed-height: true; fixed-columns: true;
     scrollbar: false; cycle: true;
 }
@@ -66,7 +68,7 @@ element selected.normal, element selected.active {
     text-color: $ROCK_SOBRE_AMARILLO;
     border-color: $ROCK_TEXTO;
 }
-element-icon { size: 160px; horizontal-align: 0.5; }
+element-icon { size: 140px; horizontal-align: 0.5; }
 element-text {
     horizontal-align: 0.5;
     text-color: inherit;
@@ -76,14 +78,22 @@ element-text {
 TEMA_RASI="${XDG_RUNTIME_DIR:-/tmp}/maospix-selector-temas.rasi"
 printf '%s\n' "$ESTILO" > "$TEMA_RASI"
 
+INSTALAR="Instalar un tema de Omarchy…"
 actual=$(maospix-theme current)
 elegido=$(
-    maospix-theme list | sed -E 's/^[* ]+//' | while IFS= read -r t; do
+    { maospix-theme list | sed -E 's/^[* ]+//' | while IFS= read -r t; do
         etiqueta="$t"; [ "$t" = "$actual" ] && etiqueta="$t (actual)"
         printf '%s\0icon\x1f%s\n' "$etiqueta" "$(maospix-theme preview "$t")"
-    done | rofi -dmenu -i -show-icons -p "🎨 Temas" -no-config -theme "$TEMA_RASI" \
+    done
+    printf '%s\0icon\x1f%s\n' "$INSTALAR" "folder-download"
+    } | rofi -dmenu -i -show-icons -p "🎨 Temas" -no-config -theme "$TEMA_RASI" -icon-theme Papirus-Dark \
                 -selected-row "$(maospix-theme list | grep -n '^\*' | cut -d: -f1 | awk '{print $1-1}')"
 ) || exit 0
 
 elegido="${elegido% (actual)}"
-[ -n "$elegido" ] && [ "$elegido" != "$actual" ] && maospix-theme set "$elegido"
+if [ "$elegido" = "$INSTALAR" ]; then
+    # Pide la dirección git del tema en una terminal; si sale bien se cierra sola a los 10 s
+    setsid -f kitty --title "MAOSPIX-ROCK" -e bash -c "read -rp 'URL git del tema de Omarchy: ' url && [ -n \"\$url\" ] && maospix-theme install \"\$url\"; r=\$?; echo; if [ \$r = 0 ]; then read -t 10 -rp 'Listo. La ventana se cierra sola en 10 s (Enter para cerrar ya).'; else read -rp 'Hubo un error: revisa los mensajes. Pulsa Enter para cerrar.'; fi" >/dev/null 2>&1
+elif [ -n "$elegido" ] && [ "$elegido" != "$actual" ]; then
+    maospix-theme set "$elegido"
+fi

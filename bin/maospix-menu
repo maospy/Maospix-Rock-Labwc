@@ -114,6 +114,8 @@ menu_audio() {
 
 # Temas al estilo Omarchy (colors.toml + backgrounds/), aplicados con maospix-theme.
 menu_temas() {
+    # Con rofi: el selector con vista previa de cada tema (incluye instalar uno de Omarchy)
+    if hay rofi; then setsid -f maospix-selector-temas >/dev/null 2>&1; return 0; fi
     local r actual
     actual=$(maospix-theme current)
     r=$( { maospix-theme list | sed -E 's/^[* ]+//' | while IFS= read -r t; do
