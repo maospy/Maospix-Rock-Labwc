@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Menú de clic derecho en el escritorio de MAOSPIX-ROCK-LABWC.
+  Los colores los pone el tema activo (maospix-theme escribe themerc-override).
+  Tras editarlo: labwc reconfigure (o Centro ROCK → Configuración → Recargar el escritorio).
+-->
+<openbox_menu>
+
+  <menu id="fondos-menu" label="Fondo de pantalla">
+    <item label="Siguiente fondo   Ctrl+Super+Espacio"><action name="Execute" command="maospix-fondo --siguiente" /></item>
+    <item label="Fondo al azar"><action name="Execute" command="maospix-fondo --azar" /></item>
+    <item label="Elegir fondo…"><action name="Execute" command="maospix-menu fondos" /></item>
+  </menu>
+
+  <menu id="sistema-menu" label="Salir">
+    <item label="Bloquear la pantalla   Super+L"><action name="Execute" command="swaylock -f" /></item>
+    <item label="Cerrar sesión"><action name="Exit" /></item>
+    <separator />
+    <item label="Suspender, reiniciar o apagar…"><action name="Execute" command="maospix-menu sistema" /></item>
+  </menu>
+
+  <menu id="root-menu">
+    <separator label="MAOSPIX-ROCK" />
+    <item label="Terminal"><action name="Execute" command="kitty" /></item>
+    <item label="Archivos"><action name="Execute" command="dolphin" /></item>
+    <item label="Navegador"><action name="Execute" command="brave-origin" /></item>
+    <item label="Aplicaciones   Super+Espacio"><action name="Execute" command="fuzzel" /></item>
+    <separator />
+    <item label="Centro ROCK   Super+Alt+Espacio"><action name="Execute" command="maospix-menu" /></item>
+    <menu id="fondos-menu" />
+    <item label="Temas…"><action name="Execute" command="maospix-menu temas" /></item>
+    <item label="Captura de pantalla…"><action name="Execute" command="maospix-menu capturas" /></item>
+    <item label="Cafeína (no bloquear)"><action name="Execute" command="maospix-reposo cafeina" /></item>
+    <separator />
+    <item label="Configuración…"><action name="Execute" command="maospix-menu configuracion" /></item>
+    <item label="Atajos de teclado"><action name="Execute" command="maospix-menu atajos" /></item>
+    <item label="Recargar el escritorio"><action name="Reconfigure" /></item>
+    <separator />
+    <menu id="sistema-menu" />
+  </menu>
+
+</openbox_menu>

@@ -18,7 +18,7 @@ pisar las de HyprNoct.
 - [x] `maospix-apagar`, `maospix-portapapeles`, `maospix-atajos`, `maospix-captura` (sin hyprctl).
 - [x] Fondo de serie `rock-brutal.png` (4K) y kitty opaca con colores ROCK.
 - [x] Walker y Elephant fuera de `instalador/paquetes.txt` e `iso/paquetes-aur.txt`.
-- [ ] Menú de clic derecho en el escritorio (`config/labwc/menu.xml`).
+- [x] Menú de clic derecho en el escritorio (`config/labwc/menu.xml`): apps, Centro ROCK, fondos, temas, capturas, cafeína, configuración y salir.
 - [ ] Probar en VirtualBox: barra, dock, escritorios, teclado, capturas, bloqueo.
 
 ## Paso 3: temas y fondos (hecho el 2026-12-14)
