@@ -1,0 +1,15 @@
+# Unidad del initramfs (hook maospix-instantanea). Al arrancar una instantánea de Snapper,
+# que es de solo lectura, pone encima una capa temporal en RAM (overlayfs) para que el
+# sistema funcione normalmente. Los cambios se pierden al apagar.
+[Unit]
+Description=MaosPix: capa temporal para arrancar una instantánea
+DefaultDependencies=no
+ConditionPathExists=/etc/initrd-release
+ConditionKernelCommandLine=maospix.instantanea
+After=sysroot.mount
+Before=initrd-root-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/maospix/instantanea-capa

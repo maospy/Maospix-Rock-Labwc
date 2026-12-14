@@ -1,0 +1,12 @@
+# Mantiene /etc/os-release como MAOSPIX-ROCK-LABWC.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = filesystem
+Target = maospix-arch-labwc
+
+[Action]
+Description = Aplicando os-release de MAOSPIX-ROCK-LABWC...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/maospix-os-release

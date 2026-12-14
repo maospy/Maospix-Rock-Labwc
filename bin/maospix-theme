@@ -1,0 +1,399 @@
+#!/usr/bin/python3 -I
+"""maospix-theme: usa temas de Omarchy (formato colors.toml + backgrounds/) en MaosPix.
+
+  maospix-theme list                 temas instalados (* = el activo)
+  maospix-theme current              tema activo
+  maospix-theme install <url-git>    instala un tema de Omarchy (y lo aplica)
+  maospix-theme set <nombre>         aplica un tema
+  maospix-theme remove <nombre>      borra un tema instalado
+  maospix-theme backgrounds          carpeta de fondos del tema activo
+  maospix-theme init                 aplica MaosPix si todavía no hay tema (primer inicio)
+
+Qué aplica de un tema de Omarchy:
+  colors.toml   -> (o alacritty.toml en temas antiguos) paleta de Noctalia (barra, paneles, kitty, GTK, Qt, btop) y bordes de Hyprland
+  backgrounds/  -> fondos de Noctalia
+  icons.theme   -> tema de iconos GTK, si está instalado
+  noctalia.json -> (extensión MaosPix, opcional) paleta de Noctalia hecha a mano; tiene prioridad
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+HOME = Path.home()
+THEMES = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "maospix-themes"  # instalados por el usuario
+SYSTEM_THEMES = Path("/usr/share/maospix/themes")  # incluidos en MaosPix (paquete maospix-arch-labwc)
+DEFAULT_THEME = "maospix"
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "maospix"
+NOCTALIA_PALETTES = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "noctalia/palettes"
+HYPR_THEME = STATE / "hypr-tema.lua"
+CURRENT = STATE / "tema"
+IMAGES = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def fail(msg):
+    print(f"maospix-theme: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def run(*cmd, check=True):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        fail(f"falló '{' '.join(cmd)}': {r.stderr.strip() or r.stdout.strip()}")
+    return r.stdout.strip()
+
+
+# ---------- colores ----------
+
+def rgb(h):
+    h = h.strip().lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def hexc(c):
+    return "#" + "".join(f"{max(0, min(255, round(v))):02x}" for v in c)
+
+
+def mix(a, b, t):
+    a, b = rgb(a), rgb(b)
+    return hexc(tuple(x + (y - x) * t for x, y in zip(a, b)))
+
+
+def luminance(h):
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(v) for v in rgb(h))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def on(color, dark, light):
+    """Texto legible sobre 'color': el más contrastado entre un tono oscuro y uno claro."""
+    return dark if contrast(color, dark) >= contrast(color, light) else light
+
+
+ANSI = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
+
+
+def normalize(c):
+    """Unifica las dos formas de colors.toml: nombres (red, bright_blue…) o color0…color15."""
+    c = dict(c)
+    for i, n in enumerate(ANSI):
+        if f"color{i}" in c:
+            c.setdefault(n, c[f"color{i}"])
+        if f"color{i + 8}" in c:
+            c.setdefault(f"bright_{n}", c[f"color{i + 8}"])
+    if "selection_background" in c:
+        c.setdefault("selection", c["selection_background"])
+    if "black" in c:
+        c.setdefault("color0", c["black"])
+    if "bright_black" in c:
+        c.setdefault("color8", c["bright_black"])
+    return c
+
+
+def colors_from_alacritty(path):
+    """Temas antiguos sin colors.toml: saca la paleta de alacritty.toml (como hace Omarchy)."""
+    with open(path, "rb") as f:
+        a = tomllib.load(f).get("colors", {})
+    hx = lambda v: "#" + str(v).lower().removeprefix("0x").removeprefix("#") if v else None
+    c = {}
+    for i, n in enumerate(ANSI):
+        if a.get("normal", {}).get(n):
+            c[f"color{i}"] = hx(a["normal"][n])
+        if a.get("bright", {}).get(n):
+            c[f"color{i + 8}"] = hx(a["bright"][n])
+    c["background"] = hx(a.get("primary", {}).get("background")) or c.get("color0")
+    c["foreground"] = hx(a.get("primary", {}).get("foreground")) or c.get("color7")
+    c["cursor"] = hx(a.get("cursor", {}).get("cursor")) or c["foreground"]
+    c["selection_background"] = hx(a.get("selection", {}).get("background")) or c["foreground"]
+    c["accent"] = c.get("color4") or c["foreground"]
+    return c
+
+
+def load_colors(d):
+    """Lee la paleta de un tema: colors.toml o, si no hay, alacritty.toml."""
+    if (d / "colors.toml").exists():
+        with open(d / "colors.toml", "rb") as f:
+            c = tomllib.load(f)
+    elif (d / "alacritty.toml").exists():
+        c = colors_from_alacritty(d / "alacritty.toml")
+    else:
+        return None
+    c = normalize(c)
+    if "mode" not in c and c.get("background"):
+        c["mode"] = "light" if (d / "light.mode").exists() or luminance(c["background"]) > 0.5 else "dark"
+    return c
+
+
+def palette_from_colors(c):
+    """Traduce colors.toml de Omarchy a una paleta v2 de Noctalia."""
+    g = lambda k, d=None: c.get(k, d)
+    bg, fg = g("background"), g("foreground")
+    if not bg or not fg or not g("accent"):
+        fail("colors.toml necesita al menos accent, background y foreground")
+    dark_txt = g("darker_background", g("dark_background", bg))
+    light_txt = g("bright_foreground", g("light_foreground", fg))
+    accent = g("accent")
+    blue = g("blue", accent)
+    if blue.lower() == accent.lower():
+        blue = g("cyan", blue)
+    magenta = g("magenta", accent)
+    red = g("red", "#e06c75")
+    ansi = {k: g(k, accent) for k in ("red", "green", "yellow", "blue", "magenta", "cyan")}
+    variant = {
+        "primary": accent, "on_primary": on(accent, dark_txt, light_txt),
+        "secondary": blue, "on_secondary": on(blue, dark_txt, light_txt),
+        "tertiary": magenta, "on_tertiary": on(magenta, dark_txt, light_txt),
+        "error": red, "on_error": on(red, dark_txt, light_txt),
+        "surface": bg, "on_surface": fg,
+        "surface_container": g("lighter_background", mix(bg, fg, 0.08)),
+        "on_surface_variant": g("dark_foreground", g("muted", mix(fg, bg, 0.3))),
+        "outline_variant": g("selection", mix(bg, fg, 0.2)),
+        "shadow": "#000000",
+        "hover": magenta, "on_hover": on(magenta, dark_txt, light_txt),
+        "terminal": {
+            "background": bg, "foreground": fg,
+            "cursor": g("cursor", accent), "cursor_text": bg,
+            "selection_bg": g("selection", mix(bg, fg, 0.2)),
+            "selection_fg": g("selection_foreground", fg),
+            "normal": {"black": g("color0", g("lighter_background", mix(bg, fg, 0.1))), **ansi,
+                       "white": fg},
+            "bright": {"black": g("color8", g("muted", mix(bg, fg, 0.35))),
+                       **{k: g(f"bright_{k}", v) for k, v in ansi.items()},
+                       "white": light_txt},
+        },
+    }
+    mode = g("mode", "dark")
+    return {"version": 2, "base": "Omarchy", mode: variant}, mode
+
+
+# ---------- bordes de Hyprland ----------
+
+def hypr_color(token):
+    """'rgba(d52b1eee)' / 'rgb(...)' / '#rrggbb' -> cadena para Hyprland."""
+    token = token.strip()
+    if token.startswith("#"):
+        return f"rgba({token[1:]}ff)" if len(token) == 7 else f"rgba({token[1:]})"
+    return token
+
+
+def hypr_border(spec, fallback):
+    if not spec:
+        return f'"{hypr_color(fallback)}"'
+    colors = re.findall(r"rgba?\([0-9a-fA-F,\s.]+\)|#[0-9a-fA-F]{6,8}", spec)
+    angle = re.search(r"(-?\d+)\s*deg", spec)
+    if len(colors) <= 1 and not angle:
+        return f'"{hypr_color(colors[0] if colors else fallback)}"'
+    items = ", ".join(f'"{hypr_color(x)}"' for x in colors)
+    return f"{{ colors = {{ {items} }}, angle = {angle.group(1) if angle else 0} }}"
+
+
+def write_hypr(c, name):
+    accent = c.get("accent")
+    inactive = c.get("hyprland_inactive_border") or c.get("muted") or c.get("selection") or accent
+    STATE.mkdir(parents=True, exist_ok=True)
+    HYPR_THEME.write_text(
+        f"-- Generado por maospix-theme (tema: {name}). No editar: se reescribe al cambiar de tema.\n"
+        "hl.config({\n"
+        "    general = { col = {\n"
+        f"        active_border = {hypr_border(c.get('hyprland_active_border'), accent)},\n"
+        f"        inactive_border = {hypr_border(inactive, inactive)},\n"
+        "    } },\n"
+        "    group = { col = {\n"
+        f"        border_active = \"{hypr_color(accent)}\",\n"
+        f"        border_inactive = {hypr_border(inactive, inactive)},\n"
+        "    } },\n"
+        "})\n")
+
+
+# ---------- Walker (lanzador) ----------
+
+WALKER_COLORS = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "walker/themes/maospix/colores.css"
+
+
+def write_walker(c):
+    """Colores del lanzador Walker: los lee su tema maospix (style.css importa colores.css)."""
+    bg, fg = c["background"], c["foreground"]
+    vals = {
+        "mp_fondo": bg,
+        "mp_fondo_claro": c.get("lighter_background", mix(bg, fg, 0.08)),
+        "mp_texto": fg,
+        "mp_texto_suave": c.get("muted", mix(fg, bg, 0.45)),
+        "mp_acento": c["accent"],
+        "mp_seleccion": c.get("selection", mix(bg, fg, 0.2)),
+        "mp_error": c.get("red", "#e06c75"),
+    }
+    WALKER_COLORS.parent.mkdir(parents=True, exist_ok=True)
+    WALKER_COLORS.write_text(
+        "/* Colores del lanzador. maospix-theme reescribe este archivo al cambiar de tema. */\n"
+        + "".join(f"@define-color {k} {v};\n" for k, v in vals.items()))
+
+
+# ---------- temas ----------
+
+def theme_name(url):
+    n = re.sub(r"\.git/?$", "", url.rstrip("/")).rsplit("/", 1)[-1].lower()
+    n = re.sub(r"^omarchy-", "", n)
+    n = re.sub(r"-theme$", "", n)
+    if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", n):
+        fail(f"no se pudo sacar un nombre válido de '{url}'")
+    return n
+
+
+def theme_dir(name):
+    """Carpeta de un tema: primero la del usuario, después la del sistema."""
+    for base in (THEMES, SYSTEM_THEMES):
+        if (base / name).is_dir():
+            return base / name
+    return THEMES / name
+
+
+def installed():
+    ok = lambda p: (p / "colors.toml").exists() or (p / "alacritty.toml").exists()
+    names = set()
+    for base in (THEMES, SYSTEM_THEMES):
+        if base.is_dir():
+            names |= {p.name for p in base.iterdir() if ok(p)}
+    return sorted(names)
+
+
+def current():
+    return CURRENT.read_text().strip() if CURRENT.exists() else ""
+
+
+def backgrounds(name):
+    d = theme_dir(name) / "backgrounds"
+    return sorted(p for p in d.iterdir() if p.suffix.lower() in IMAGES) if d.is_dir() else []
+
+
+def set_theme(name):
+    d = theme_dir(name)
+    if not d.is_dir():
+        fail(f"no existe el tema '{name}'. Instalados: {', '.join(installed()) or 'ninguno'}")
+    colors = load_colors(d)
+    if colors is None:
+        fail(f"el tema '{name}' no tiene colors.toml ni alacritty.toml")
+
+    # 1. Paleta de Noctalia (barra, paneles, kitty, GTK, Qt, btop)
+    NOCTALIA_PALETTES.mkdir(parents=True, exist_ok=True)
+    target = NOCTALIA_PALETTES / f"{name}.json"
+    if (d / "noctalia.json").exists():
+        palette = json.loads((d / "noctalia.json").read_text())
+        mode = colors.get("mode", "dark")
+        if (d / "noctalia.json").resolve() != target.resolve():
+            target.write_text(json.dumps(palette, indent=2) + "\n")
+    else:
+        palette, mode = palette_from_colors(colors)
+        target.write_text(json.dumps(palette, indent=2) + "\n")
+    run("noctalia", "msg", "theme-mode-set", "light" if mode == "light" else "dark")
+    run("noctalia", "msg", "color-scheme-set", "custom", name)
+
+    # 2. Bordes de Hyprland y colores del lanzador
+    write_hypr(colors, name)
+    write_walker(colors)
+    run("hyprctl", "reload", check=False)
+
+    # 3. Fondos
+    bgs = backgrounds(name)
+    if bgs:
+        run("noctalia", "msg", "config-set", "wallpaper.directory", json.dumps(str(bgs[0].parent)))
+        run("noctalia", "msg", "wallpaper-set", str(bgs[0]))
+
+    # 4. Iconos (solo si el tema de iconos está instalado)
+    aviso = ""
+    if (d / "icons.theme").exists():
+        icons = (d / "icons.theme").read_text().strip()
+        dirs = [HOME / ".local/share/icons", HOME / ".icons", Path("/usr/share/icons")]
+        if any((x / icons).is_dir() for x in dirs):
+            run("gsettings", "set", "org.gnome.desktop.interface", "icon-theme", icons, check=False)
+        else:
+            aviso = f" (iconos '{icons}' no instalados: se mantienen los actuales)"
+
+    STATE.mkdir(parents=True, exist_ok=True)
+    CURRENT.write_text(name + "\n")
+    msg = f"Tema '{name}' aplicado{aviso}"
+    run("noctalia", "msg", "notification-show", "MaosPix", msg, check=False)
+    print(msg)
+
+
+def find_url(text):
+    """Saca la URL git de lo que se pegó, aunque venga con el comando (p. ej. 'omarchy-theme-install https://…')."""
+    for tok in text.split():
+        tok = tok.strip("'\"<>")
+        if re.match(r"(https?://|git@|ssh://)\S+", tok):
+            return tok
+    fail(f"no encontré una URL git en '{text.strip()}'")
+
+
+def install(text):
+    url = find_url(text)
+    name = theme_name(url)
+    dest = THEMES / name
+    if dest.exists():
+        fail(f"el tema '{name}' ya está instalado (para actualizarlo: git -C {dest} pull)")
+    THEMES.mkdir(parents=True, exist_ok=True)
+    print(f"Descargando {url} ...")
+    r = subprocess.run(["git", "clone", "--depth", "1", url, str(dest)])
+    if r.returncode != 0:
+        shutil.rmtree(dest, ignore_errors=True)
+        fail("no se pudo descargar el tema")
+    if load_colors(dest) is None:
+        shutil.rmtree(dest)
+        fail("no es un tema de Omarchy compatible: no tiene colors.toml ni alacritty.toml")
+    print(f"Instalado en {dest}")
+    set_theme(name)
+
+
+def remove(name):
+    d = THEMES / name
+    if not d.exists() and (SYSTEM_THEMES / name).exists():
+        fail(f"'{name}' viene con MaosPix ({SYSTEM_THEMES}), no se borra")
+    if not d.exists():
+        fail(f"no existe el tema '{name}'")
+    if name == current():
+        fail("es el tema activo: aplica otro antes de borrarlo")
+    if d.is_symlink():
+        fail(f"'{name}' es un tema de MaosPix (enlace a {d.resolve()}), no se borra")
+    shutil.rmtree(d)
+    (NOCTALIA_PALETTES / f"{name}.json").unlink(missing_ok=True)
+    print(f"Tema '{name}' borrado")
+
+
+def main(argv):
+    cmd, args = (argv[0] if argv else "list"), argv[1:]
+    if cmd == "list":
+        cur = current()
+        for n in installed():
+            print(("* " if n == cur else "  ") + n)
+    elif cmd == "init":
+        # Primer inicio de sesión: si el usuario todavía no eligió tema, aplica MaosPix.
+        if not current():
+            set_theme(DEFAULT_THEME)
+    elif cmd == "current":
+        print(current())
+    elif cmd == "set" and len(args) == 1:
+        set_theme(args[0])
+    elif cmd == "install" and args:
+        install(" ".join(args))
+    elif cmd == "remove" and len(args) == 1:
+        remove(args[0])
+    elif cmd == "backgrounds":
+        bgs = backgrounds(current()) if current() else []
+        print(bgs[0].parent if bgs else "")
+    else:
+        print(__doc__.strip())
+        sys.exit(0 if cmd in ("-h", "--help", "help") else 1)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

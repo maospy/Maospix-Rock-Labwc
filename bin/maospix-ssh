@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# maospix-ssh: activa o desactiva el acceso remoto por SSH (servicio sshd + regla del cortafuegos).
+# Uso: maospix-ssh estado | sudo maospix-ssh activar | sudo maospix-ssh desactivar
+# (el interruptor de la barra usa pkexec, con la acción de polkit org.maospix.ssh)
+set -u
+
+ip_local() { ip -4 -o addr show scope global 2>/dev/null | awk '{sub(/\/.*/, "", $4); print $4}' | paste -sd ' '; }
+
+# El usuario real, también cuando se corre con sudo o pkexec (desde la barra)
+usuario() {
+    if [[ -n ${PKEXEC_UID:-} ]]; then id -nu "$PKEXEC_UID"
+    elif [[ -n ${SUDO_USER:-} ]]; then echo "$SUDO_USER"
+    else logname 2>/dev/null || echo "$USER"; fi
+}
+
+estado() {
+    if systemctl is-active --quiet sshd; then
+        echo "SSH activado. Para entrar desde otra PC:  ssh $(usuario)@$(ip_local)"
+    else
+        echo "SSH desactivado."
+    fi
+}
+
+case "${1:-estado}" in
+    estado) estado ;;
+    activar)
+        [[ $EUID -eq 0 ]] || { echo "Usar: sudo maospix-ssh activar" >&2; exit 1; }
+        systemctl enable --now sshd
+        command -v ufw >/dev/null && ufw allow 22/tcp >/dev/null
+        estado ;;
+    desactivar)
+        [[ $EUID -eq 0 ]] || { echo "Usar: sudo maospix-ssh desactivar" >&2; exit 1; }
+        systemctl disable --now sshd
+        if command -v ufw >/dev/null; then ufw delete allow 22/tcp >/dev/null 2>&1 || true; fi
+        estado ;;
+    *) echo "Uso: maospix-ssh estado | activar | desactivar" >&2; exit 1 ;;
+esac

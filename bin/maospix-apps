@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# maospix-apps: panel para instalar apps opcionales (desarrollo, IA, web, multimedia, oficina).
+# La lista está en /usr/share/maospix/apps.conf. Todo se instala con yay (Arch oficial o AUR),
+# así que "actualizar" (yay -Syu) las mantiene al día.
+#
+# Uso:  maospix-apps                     panel (Walker): sección → app
+#       maospix-apps lista               todas las apps y si están instaladas
+#       maospix-apps instalar <id>       instala (en la terminal actual)
+#       maospix-apps desinstalar <id>
+set -u
+
+CATALOGO="${MAOSPIX_APPS:-/usr/share/maospix/apps.conf}"
+TERMINAL="uwsm app -- kitty"
+
+elegir() { walker --dmenu --placeholder "$1"; }
+
+# Líneas del catálogo como "sección|id|nombre|paquetes|descripción", sin espacios sobrantes
+catalogo() {
+    sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$CATALOGO" |
+        awk -F'|' '{ for (i = 1; i <= NF; i++) gsub(/^[ \t]+|[ \t]+$/, "", $i); print $1 "|" $2 "|" $3 "|" $4 "|" $5 }'
+}
+
+campo() {  # campo <id> <número de campo>
+    catalogo | awk -F'|' -v id="$1" -v n="$2" '$2 == id { print $n; exit }'
+}
+
+instalada() {  # todos sus paquetes instalados
+    local p
+    for p in $(campo "$1" 4); do pacman -Qq "$p" >/dev/null 2>&1 || return 1; done
+}
+
+# Abre un comando en una terminal y espera Enter antes de cerrarla
+en_terminal() {
+    $TERMINAL --title "MaosPix: apps" -e bash -c "$1; echo; read -rp 'Pulsa Enter para cerrar.'" &
+}
+
+aviso() { noctalia msg notification-show "MaosPix" "$1" >/dev/null 2>&1 || true; }
+
+# ---------- pasos extra después de instalar ----------
+
+despues_docker() {
+    sudo systemctl enable --now docker.service
+    sudo usermod -aG docker "$USER"
+    echo "Docker listo. Cierra sesión y vuelve a entrar para usarlo sin sudo."
+}
+
+despues_codex() {
+    # Codex del repo oficial (/usr/bin/codex). Avisa si hay otras copias (npm, instaladores sueltos)
+    # que podrían adelantarse en el PATH. No se borra nada de ~/.codex: ahí están la sesión y la config.
+    local otras
+    otras=$(type -ap codex | grep -vx /usr/bin/codex)
+    if [[ -n $otras ]]; then
+        echo "Atención: hay otras copias de codex que pueden usarse en lugar de la oficial:"
+        echo "$otras"
+        echo "Quítalas (p. ej. npm uninstall -g @openai/codex) para evitar conflictos."
+    fi
+    echo "Codex listo. Ábrelo como tu usuario (nunca con sudo): codex"
+    echo "Si al abrirlo dice 'app server did not become ready', mira /usr/share/doc/maospix-arch-labwc/codex.md"
+}
+despues_mariadb() {
+    if [[ ! -d /var/lib/mysql/mysql ]]; then
+        sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
+    fi
+    sudo systemctl enable --now mariadb.service
+    echo "MariaDB lista. Entra con: sudo mariadb"
+}
+
+despues_apache() {
+    # PHP dentro de Apache (como indica la wiki de Arch para php-apache)
+    local c=/etc/httpd/conf/httpd.conf
+    sudo sed -i -e 's|^LoadModule mpm_event_module|#LoadModule mpm_event_module|' \
+                -e 's|^#LoadModule mpm_prefork_module|LoadModule mpm_prefork_module|' "$c"
+    if ! grep -q '^LoadModule php_module' "$c"; then
+        printf '\n# PHP (MaosPix)\nLoadModule php_module modules/libphp.so\nAddHandler php-script .php\nInclude conf/extra/php_module.conf\n' |
+            sudo tee -a "$c" >/dev/null
+    fi
+    sudo systemctl enable --now httpd.service
+    echo "Apache listo: http://localhost  (archivos en /srv/http)"
+}
+
+despues_rust() {
+    rustup default stable
+}
+
+# ---------- acciones ----------
+
+instalar() {
+    local id=$1 nombre paquetes
+    nombre=$(campo "$id" 3); paquetes=$(campo "$id" 4)
+    [[ -n $paquetes ]] || { echo "No existe la app '$id'" >&2; return 1; }
+    echo "==> Instalando $nombre: $paquetes"
+    echo "    Te pedirá tu contraseña una sola vez. Después sigue sola: no hace falta tocar nada."
+    echo "    (Las apps de AUR se compilan en tu equipo y pueden tardar varios minutos.)"
+    echo
+    # -Syu: pone al día la lista de paquetes y el sistema antes de instalar. Recién instalado (sin
+    # internet) no hay lista de paquetes, y en Arch instalar sin actualizar puede romper cosas.
+    # --noconfirm y --answer*: sin preguntas a mitad de camino (el usuario ya eligió la app en el menú).
+    # --sudoloop: mantiene sudo activo mientras compila AUR, para que no vuelva a pedir la contraseña.
+    # shellcheck disable=SC2086
+    yay -Syu --needed --noconfirm --sudoloop --removemake \
+        --answerdiff None --answerclean None --answeredit None $paquetes ||
+        { echo; echo "No se pudo instalar $nombre. Revisa los mensajes de arriba (¿hay internet?)."; return 1; }
+    if declare -F "despues_$id" >/dev/null; then "despues_$id"; fi
+    echo "==> $nombre instalado."
+    aviso "$nombre instalado"
+}
+
+desinstalar() {
+    local id=$1 nombre paquetes
+    nombre=$(campo "$id" 3); paquetes=$(campo "$id" 4)
+    [[ -n $paquetes ]] || { echo "No existe la app '$id'" >&2; return 1; }
+    echo "==> Desinstalando $nombre: $paquetes"
+    echo "    Te pedirá tu contraseña. Después sigue sola: no hace falta tocar nada."
+    echo
+    # shellcheck disable=SC2086
+    yay -Rns --noconfirm $paquetes && { echo "==> $nombre desinstalado."; aviso "$nombre desinstalado"; }
+}
+
+lista() {
+    local sec id nombre paq desc
+    while IFS='|' read -r sec id nombre paq desc; do
+        if instalada "$id"; then printf '%-11s %-11s ✓ %s\n' "$sec" "$id" "$nombre"
+        else printf '%-11s %-11s   %s\n' "$sec" "$id" "$nombre"; fi
+    done < <(catalogo)
+}
+
+panel() {
+    # Escape: de la lista de apps vuelve a las secciones; de las secciones, al menú de MaosPix (código 10)
+    local sec elegido id nombre desc
+    while :; do
+        sec=$(catalogo | cut -d'|' -f1 | awk '!visto[$0]++' | elegir "Instalar apps")
+        [[ -n $sec ]] || return 10
+        while :; do
+            # Una línea por app: "Nombre: descripción", con "✓ instalada" delante si ya está
+            elegido=$(
+                while IFS='|' read -r _ id nombre _ desc; do
+                    if instalada "$id"; then echo "✓ $nombre (instalada): $desc"; else echo "$nombre: $desc"; fi
+                done < <(catalogo | awk -F'|' -v s="$sec" '$1 == s') | elegir "$sec"
+            )
+            [[ -n $elegido ]] || break   # Escape: volver a las secciones
+            nombre=${elegido#✓ }; nombre=${nombre%%: *}; nombre=${nombre% (instalada)}
+            id=$(catalogo | awk -F'|' -v s="$sec" -v n="$nombre" '$1 == s && $3 == n { print $2; exit }')
+            [[ -n $id ]] || continue
+            if instalada "$id"; then
+                # "No" o Escape: volver a la lista de apps
+                [[ "$(printf 'No\nSí, desinstalar %s\n' "$nombre" | elegir "¿Desinstalar?")" == "Sí, desinstalar $nombre" ]] || continue
+                en_terminal "maospix-apps desinstalar $id"
+            else
+                en_terminal "maospix-apps instalar $id"
+            fi
+            return 0
+        done
+    done
+}
+
+case "${1:-}" in
+    "")          panel ;;
+    lista)       lista ;;
+    instalar)    instalar "${2:?falta el id}" ;;
+    desinstalar) desinstalar "${2:?falta el id}" ;;
+    *) echo "Uso: maospix-apps [lista | instalar <id> | desinstalar <id>]" >&2; exit 1 ;;
+esac

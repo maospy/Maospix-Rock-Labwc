@@ -1,0 +1,367 @@
+#!/usr/bin/env bash
+# maospix-instalar: asistente de instalación de MAOSPIX-ROCK-LABWC (estilo Omarchy).
+# Pregunta lo básico con gum, genera la configuración de archinstall y lo ejecuta.
+# La instalación es SIN internet: todos los paquetes vienen en el repo de la ISO (/opt/maospix/repo).
+# Al final archinstall corre /usr/lib/maospix/maospix-post-instalacion dentro del sistema nuevo.
+
+if [[ $EUID -ne 0 ]]; then
+    exec sudo --preserve-env=TERM,COLORTERM "$0" "$@"
+fi
+
+set -uo pipefail
+
+# Que los mensajes del kernel (p. ej. errores de lectura del USB) no se escriban encima del asistente.
+# Siguen en el registro:  dmesg
+dmesg -n 1 2>/dev/null
+
+# En la consola de texto (tty) se usa la paleta MaosPix: fondo azul marino y acentos cian/magenta.
+# Orden de setvtrgb: negro rojo verde amarillo azul magenta cian blanco, y sus versiones brillantes.
+if [[ $(tty) == /dev/tty* ]]; then
+    setvtrgb - 2>/dev/null <<'PALETA'
+15,242,139,245,111,204,79,200,59,255,166,255,143,255,127,230
+21,135,213,213,168,36,216,211,74,154,227,225,186,45,230,236
+36,143,160,138,255,120,232,245,107,162,184,160,255,149,242,255
+PALETA
+    clear                       # repinta la pantalla con el fondo nuevo
+    SPINNER=line                # la consola no tiene los caracteres braille de "dot"
+    # La consola solo tiene 16 colores: se usan los índices de la paleta de arriba
+    CIAN=6; VIOLETA=13; ROJO=9; TEXTO=15; GRIS=12; VERDE=10; FONDO=0
+else
+    SPINNER=dot
+    CIAN="#4fd8e8"; VIOLETA="#ff2d95"; ROJO="#f2878f"; TEXTO="#e6ecff"; GRIS="#88a8d8"; VERDE="#8bd5a0"; FONDO="#0f1524"
+fi
+export GUM_CHOOSE_CURSOR_FOREGROUND="$CIAN" GUM_CHOOSE_HEADER_FOREGROUND="$VIOLETA" \
+       GUM_CHOOSE_SELECTED_FOREGROUND="$CIAN" GUM_INPUT_CURSOR_FOREGROUND="$CIAN" \
+       GUM_INPUT_PROMPT_FOREGROUND="$CIAN" GUM_INPUT_HEADER_FOREGROUND="$VIOLETA" \
+       GUM_FILTER_INDICATOR_FOREGROUND="$CIAN" GUM_FILTER_HEADER_FOREGROUND="$VIOLETA" \
+       GUM_FILTER_MATCH_FOREGROUND="$CIAN" GUM_CONFIRM_PROMPT_FOREGROUND="$TEXTO" \
+       GUM_CONFIRM_SELECTED_BACKGROUND="$CIAN" GUM_CONFIRM_SELECTED_FOREGROUND="$FONDO" \
+       GUM_SPIN_SPINNER_FOREGROUND="$CIAN"
+
+DIR_CONF=/root/maospix-instalacion
+GENERAR=/usr/share/maospix/instalador/maospix-generar-config.py
+PASOS=7
+
+LOGO='███╗   ███╗ █████╗  ██████╗ ███████╗██████╗ ██╗██╗  ██╗
+████╗ ████║██╔══██╗██╔═══██╗██╔════╝██╔══██╗██║╚██╗██╔╝
+██╔████╔██║███████║██║   ██║███████╗██████╔╝██║ ╚███╔╝
+██║╚██╔╝██║██╔══██║██║   ██║╚════██║██╔═══╝ ██║ ██╔██╗
+██║ ╚═╝ ██║██║  ██║╚██████╔╝███████║██║     ██║██╔╝ ██╗
+╚═╝     ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝'
+# "-ROCK" en rojo al lado de MAOSPIX (si la pantalla es ancha)
+ROCK='       ██████╗  ██████╗  ██████╗██╗  ██╗
+       ██╔══██╗██╔═══██╗██╔════╝██║ ██╔╝
+█████╗ ██████╔╝██║   ██║██║     █████╔╝ 
+╚════╝ ██╔══██╗██║   ██║██║     ██╔═██╗ 
+       ██║  ██║╚██████╔╝╚██████╗██║  ██╗
+       ╚═╝  ╚═╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝'
+
+titulo() {
+    clear
+    if (( $(tput cols 2>/dev/null || echo 80) >= 104 )); then
+        gum join --horizontal "$(gum style --foreground "$CIAN" --margin "1 0 0 2" "$LOGO")" \
+                              "$(gum style --foreground "$ROJO" --margin "1 0 0 0" "$ROCK")"
+        gum style --foreground "$VIOLETA" --margin "0 2" "LABWC   ·   Arch  ·  labwc  ·  Waybar"
+    else
+        gum style --foreground "$CIAN" --margin "1 2 0 2" "$LOGO"
+        gum style --foreground "$VIOLETA" --margin "0 2" "MAOSPIX-ROCK-LABWC   ·   Arch  ·  labwc  ·  Waybar"
+    fi
+    gum style --border rounded --border-foreground "$CIAN" --foreground "$TEXTO" --bold \
+        --padding "0 2" --margin "1 2" "$1"
+}
+aviso() { gum style --foreground "$ROJO" --margin "0 2" "$@"; }
+nota()  { gum style --foreground "$GRIS" --margin "0 2" "$@"; }
+bien()  { gum style --foreground "$VERDE" --margin "0 2" "$@"; }
+cancelar() {
+    titulo "Instalación cancelada"
+    nota "No se tocó ningún disco." "Para volver a empezar escribe:  maospix-instalar"
+    echo; exit 1
+}
+hay_internet() { [[ $(nmcli -t networking connectivity check 2>/dev/null) == full ]]; }
+
+# ---------------------------------------------------------------- Bienvenida
+titulo "Asistente de instalación"
+nota "Bienvenido. En 7 pasos cortos dejamos MaosPix instalado en tu equipo." \
+     "No hace falta internet: todo lo necesario viene dentro de la ISO."
+echo
+gum confirm --affirmative "Empezar" --negative "Salir" "¿Continuar?" || cancelar
+
+# ---------------------------------------------------------------- 1. Idioma y teclado
+titulo "Paso 1 de $PASOS · Idioma"
+IDIOMAS=(
+    "Español (Paraguay) · es_PY.UTF-8"   "Español (Argentina) · es_AR.UTF-8"
+    "Español (Bolivia) · es_BO.UTF-8"    "Español (Chile) · es_CL.UTF-8"
+    "Español (Colombia) · es_CO.UTF-8"   "Español (Costa Rica) · es_CR.UTF-8"
+    "Español (Cuba) · es_CU.UTF-8"       "Español (Ecuador) · es_EC.UTF-8"
+    "Español (El Salvador) · es_SV.UTF-8" "Español (España) · es_ES.UTF-8"
+    "Español (Estados Unidos) · es_US.UTF-8" "Español (Guatemala) · es_GT.UTF-8"
+    "Español (Honduras) · es_HN.UTF-8"   "Español (México) · es_MX.UTF-8"
+    "Español (Nicaragua) · es_NI.UTF-8"  "Español (Panamá) · es_PA.UTF-8"
+    "Español (Perú) · es_PE.UTF-8"       "Español (Puerto Rico) · es_PR.UTF-8"
+    "Español (Rep. Dominicana) · es_DO.UTF-8" "Español (Uruguay) · es_UY.UTF-8"
+    "Español (Venezuela) · es_VE.UTF-8"  "Português (Brasil) · pt_BR.UTF-8"
+    "Português (Portugal) · pt_PT.UTF-8" "English (United States) · en_US.UTF-8"
+    "English (United Kingdom) · en_GB.UTF-8" "Français (France) · fr_FR.UTF-8"
+    "Deutsch (Deutschland) · de_DE.UTF-8" "Italiano (Italia) · it_IT.UTF-8"
+    "Otro idioma…"
+)
+SEL=$(gum choose --height 16 --header "Idioma del sistema (flechas y Enter)" --selected "${IDIOMAS[0]}" "${IDIOMAS[@]}") || cancelar
+if [[ $SEL == "Otro idioma…" ]]; then
+    IDIOMA=$(awk '$2=="UTF-8" {print $1}' /usr/share/i18n/SUPPORTED | \
+             gum filter --height 14 --header "Escribe para buscar (por ejemplo: es_, pt_, fr_)") || cancelar
+else
+    IDIOMA=${SEL##* }
+fi
+[[ -n $IDIOMA ]] || IDIOMA=es_PY.UTF-8
+
+titulo "Paso 1 de $PASOS · Teclado"
+# Nombre | mapa de consola | distribución XKB (Hyprland) | variante XKB
+TECLADOS=(
+    "Latinoamericano|la-latin1|latam|"
+    "Español (España)|es|es|"
+    "Inglés EE. UU.|us|us|"
+    "Inglés EE. UU. internacional (tildes con ' y \")|us-acentos|us|intl"
+    "Inglés (Reino Unido)|uk|gb|"
+    "Portugués (Brasil)|br-abnt2|br|"
+    "Portugués (Portugal)|pt-latin1|pt|"
+    "Francés (Francia)|fr-latin1|fr|"
+    "Francés (Canadá)|cf|ca|"
+    "Alemán|de-latin1|de|"
+    "Suizo (alemán)|de_CH-latin1|ch|"
+    "Suizo (francés)|fr_CH-latin1|ch|fr"
+    "Italiano|it|it|"
+    "Belga|be-latin1|be|"
+    "Neerlandés|nl|nl|"
+    "Sueco|sv-latin1|se|"
+    "Noruego|no-latin1|no|"
+    "Danés|dk-latin1|dk|"
+    "Finés|fi|fi|"
+    "Polaco|pl2|pl|"
+    "Turco|trq|tr|"
+    "Ruso|ru|ru|"
+    "Japonés|jp106|jp|"
+)
+NOMBRES=(); for t in "${TECLADOS[@]}"; do NOMBRES+=("${t%%|*}"); done
+TEC=$(gum choose --height 16 --header "Distribución del teclado" --selected "Latinoamericano" "${NOMBRES[@]}") || cancelar
+for t in "${TECLADOS[@]}"; do
+    if [[ ${t%%|*} == "$TEC" ]]; then IFS='|' read -r _ KEYMAP XKB VARIANTE <<<"$t"; fi
+done
+loadkeys "$KEYMAP" 2>/dev/null || true   # para escribir la contraseña con el teclado elegido
+
+# ---------------------------------------------------------------- 2. Zona horaria
+titulo "Paso 2 de $PASOS · Zona horaria"
+REGION=$(gum choose --header "Región" --selected "América" \
+    "América" "Europa" "África" "Asia" "Oceanía y Pacífico" "Atlántico" "Índico" "Antártida" "UTC (sin zona)") || cancelar
+case $REGION in
+    América)   PATRON='^America/' ;;
+    Europa)    PATRON='^Europe/' ;;
+    África)    PATRON='^Africa/' ;;
+    Asia)      PATRON='^Asia/' ;;
+    Oceanía*)  PATRON='^(Australia|Pacific)/' ;;
+    Atlántico) PATRON='^Atlantic/' ;;
+    Índico)    PATRON='^Indian/' ;;
+    Antártida) PATRON='^Antarctica/' ;;
+    *)         PATRON='' ;;
+esac
+if [[ -z $PATRON ]]; then
+    ZONA=UTC
+else
+    # En América, Asunción primero (es la predeterminada)
+    # La lista sale del USB: si falla una lectura se reintenta; si no hay lista, se usan las zonas de los archivos.
+    ZONAS=""
+    for intento in 1 2 3; do
+        ZONAS=$(timedatectl list-timezones 2>/dev/null) && [[ -n $ZONAS ]] && break
+        sleep 2
+    done
+    [[ -n $ZONAS ]] || ZONAS=$(cd /usr/share/zoneinfo 2>/dev/null && find . -type f -path './*/*' ! -path './posix/*' ! -path './right/*' | sed 's|^\./||' | sort)
+    if [[ -z $ZONAS ]]; then
+        aviso "No se pudo leer la lista de zonas horarias: puede haber un problema leyendo el USB." \
+              "Se usará America/Asuncion. Si ves más errores, prueba otro puerto USB o vuelve a copiar la ISO."
+        sleep 4
+    fi
+    ZONA=$({ [[ $REGION == América ]] && echo America/Asuncion
+             grep -E "$PATRON" <<<"$ZONAS" | grep -vx America/Asuncion; } | \
+           gum filter --height 14 --header "Ciudad (escribe para buscar, Enter para elegir)") || cancelar
+fi
+[[ -n $ZONA ]] || ZONA=America/Asuncion
+
+# ---------------------------------------------------------------- 3. Red (opcional)
+titulo "Paso 3 de $PASOS · Red (opcional)"
+nota "La instalación no necesita internet." \
+     "Si te conectas ahora, el sistema instalado recordará la red Wi-Fi."
+echo
+conectar_wifi() {
+    local lista linea ssid senal seg clave
+    nmcli radio wifi on >/dev/null 2>&1
+    mapfile -t lista < <(gum spin --spinner "$SPINNER" --title "Buscando redes Wi-Fi…" -- \
+        nmcli -t -e yes -f SSID,SIGNAL,SECURITY device wifi list --rescan yes 2>/dev/null)
+    local opciones=() ssids=() segs=()
+    for linea in "${lista[@]}"; do
+        # Los ":" dentro del nombre vienen escapados como "\:"
+        linea=${linea//\\:/$'\x01'}
+        IFS=: read -r ssid senal seg <<<"$linea"
+        ssid=${ssid//$'\x01'/:}
+        [[ -n $ssid ]] || continue
+        [[ " ${ssids[*]} " == *" $ssid "* ]] && continue
+        ssids+=("$ssid"); segs+=("$seg")
+        opciones+=("$(printf '%-32s señal %3s%%  %s' "$ssid" "$senal" "${seg:-abierta}")")
+    done
+    opciones+=("Red oculta (escribir el nombre)" "Volver")
+    local elegido
+    elegido=$(gum choose --height 14 --header "Elige tu red Wi-Fi" "${opciones[@]}") || return 1
+    case $elegido in
+        Volver) return 1 ;;
+        "Red oculta"*)
+            ssid=$(gum input --header "Nombre de la red oculta") || return 1
+            seg=WPA ;;
+        *)
+            local i
+            for i in "${!opciones[@]}"; do [[ ${opciones[$i]} == "$elegido" ]] && { ssid=${ssids[$i]}; seg=${segs[$i]}; }; done ;;
+    esac
+    local args=(device wifi connect "$ssid")
+    if [[ -n $seg && $seg != "--" ]]; then
+        clave=$(gum input --password --header "Contraseña de \"$ssid\"") || return 1
+        args+=(password "$clave")
+    fi
+    [[ $elegido == "Red oculta"* ]] && args+=(hidden yes)
+    if ! gum spin --spinner "$SPINNER" --title "Conectando a $ssid…" -- nmcli "${args[@]}"; then
+        aviso "No se pudo conectar a \"$ssid\" (¿contraseña correcta?)."; sleep 3; return 1
+    fi
+}
+while ! hay_internet; do
+    OPC=();
+    nmcli -t -f TYPE device 2>/dev/null | grep -qx wifi && OPC+=("Conectar a una red Wi-Fi")
+    OPC+=("Reintentar (cable de red)" "Seguir sin internet")
+    R=$(gum choose --header "No hay conexión a internet. ¿Qué hacer?" "${OPC[@]}") || cancelar
+    case $R in
+        Conectar*) conectar_wifi && sleep 2 ;;
+        Reintentar*) gum spin --spinner "$SPINNER" --title "Comprobando…" -- sleep 4 ;;
+        Seguir*) break ;;
+    esac
+    hay_internet || { titulo "Paso 3 de $PASOS · Red (opcional)"; aviso "Sin conexión todavía."; echo; }
+done
+hay_internet && bien "Conectado a internet ✓"
+
+# ---------------------------------------------------------------- 4. Disco
+# Disco(s) de donde arrancó la ISO, para no ofrecerlos. lsblk -s sigue la cadena hacia abajo,
+# así que también funciona con Ventoy (/dev/mapper/ventoy → partición → disco del USB).
+ISO_SRC=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null)
+ISO_DISCOS=" $( [[ -n $ISO_SRC ]] && lsblk -lnspo NAME,TYPE "$ISO_SRC" 2>/dev/null | awk '$2=="disk"{print $1}' | tr '\n' ' ') "
+mapfile -t DISCOS < <(lsblk -dnpo NAME,TYPE,SIZE,MODEL | awk -v iso="$ISO_DISCOS" '$2=="disk" && index(iso, " "$1" ")==0 {$2=""; print}' | grep -v -E '^/dev/(zram|loop|sr)' | tr -s ' ')
+if [[ ${#DISCOS[@]} -eq 0 ]]; then
+    titulo "No hay discos disponibles"; aviso "No se encontró ningún disco donde instalar."; exit 1
+fi
+titulo "Paso 4 de $PASOS · Disco"
+SEL=$(gum choose --header "Elige el disco donde instalar (se BORRARÁ entero):" "${DISCOS[@]}") || cancelar
+DISCO=${SEL%% *}
+
+# ---------------------------------------------------------------- 5. Usuario
+titulo "Paso 5 de $PASOS · Tu cuenta"
+while :; do
+    USUARIO=$(gum input --header "Nombre de usuario (minúsculas, sin espacios)" --placeholder "maospy") || cancelar
+    [[ "$USUARIO" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && break
+    aviso "Nombre no válido: usa minúsculas, números, - o _, empezando por una letra."
+done
+while :; do
+    CLAVE=$(gum input --password --header "Contraseña (también para sudo)") || cancelar
+    [[ -n "$CLAVE" ]] || { aviso "La contraseña no puede estar vacía."; continue; }
+    CLAVE2=$(gum input --password --header "Repite la contraseña") || cancelar
+    [[ "$CLAVE" == "$CLAVE2" ]] && break
+    aviso "Las contraseñas no coinciden."
+done
+EQUIPO=$(gum input --header "Nombre del equipo" --value "maospix") || cancelar
+[[ "$EQUIPO" =~ ^[a-zA-Z0-9-]{1,63}$ ]] || EQUIPO=maospix
+
+# ---------------------------------------------------------------- 6. Gestor de arranque
+titulo "Paso 6 de $PASOS · Arranque"
+nota "Limine: rápido, con el fondo MaosPix y las instantáneas (snapshots) en el menú." \
+     "GRUB: para PCs antiguas o tarjetas NVIDIA viejas donde Limine dé problemas."
+echo
+ARR=$(gum choose --header "Gestor de arranque" "Limine (recomendado)" "GRUB (equipos antiguos)") || cancelar
+[[ $ARR == Limine* ]] && CARGADOR=limine || CARGADOR=grub
+
+# ---------------------------------------------------------------- 7. Resumen
+titulo "Paso 7 de $PASOS · Confirmar"
+gum style --border rounded --border-foreground "$VIOLETA" --padding "1 2" --margin "0 2" --foreground "$TEXTO" \
+    "Disco:      $SEL" "Usuario:    $USUARIO" "Equipo:     $EQUIPO" "Idioma:     $IDIOMA" \
+    "Teclado:    $TEC" "Zona:       $ZONA" "Arranque:   $ARR" "" \
+    "Btrfs con instantáneas (Snapper), kernels linux y linux-lts."
+echo
+aviso "Se BORRARÁ TODO el contenido de $DISCO."
+gum confirm --default=false --affirmative "Sí, borrar e instalar" --negative "Cancelar" "¿Instalar ahora?" || cancelar
+
+# ---------------------------------------------------------------- Instalación
+titulo "Instalando… (unos minutos; no apagues el equipo)"
+rm -rf "$DIR_CONF"; mkdir -p "$DIR_CONF"; chmod 700 "$DIR_CONF"
+if ! MAOSPIX_CLAVE="$CLAVE" python3 "$GENERAR" --disco "$DISCO" --usuario "$USUARIO" --equipo "$EQUIPO" \
+        --zona "$ZONA" --teclado "$KEYMAP" --xkb "$XKB" --variante "$VARIANTE" --idioma "$IDIOMA" \
+        --cargador "$CARGADOR" --salida "$DIR_CONF"; then
+    aviso "No se pudo preparar la configuración."; exit 1
+fi
+unset CLAVE CLAVE2
+
+# Si hay internet, el sistema instalado se lleva una lista de servidores rápida para actualizar después
+if hay_internet; then
+    gum spin --spinner "$SPINNER" --title "Eligiendo servidores de descarga para futuras actualizaciones…" -- \
+        timeout 60 reflector --save /etc/pacman.d/mirrorlist --protocol https --latest 20 --sort rate || true
+fi
+
+# Sin internet: --offline (no comprueba la conexión), --skip-ntp y --skip-wkd (no espera la hora ni el llavero).
+# archinstall escribe en un registro y aquí se muestra solo una barra de progreso con el logo.
+REGISTRO=/var/log/maospix-instalacion.log
+archinstall --config "$DIR_CONF/user_configuration.json" --creds "$DIR_CONF/user_credentials.json" \
+    --silent --skip-version-check --offline --skip-ntp --skip-wkd >"$REGISTRO" 2>&1 </dev/null &
+PID=$!
+# Paquetes que se van a instalar (aprox.): los del repo de la ISO
+TOTAL=$(ls /opt/maospix/repo/*.pkg.tar.zst 2>/dev/null | wc -l); (( TOTAL > 20 )) || TOTAL=650
+printf '\e[?25l\e7'                       # sin cursor; recordar esta posición de la pantalla
+while kill -0 "$PID" 2>/dev/null; do
+    TXT=$(tr '\r' '\n' <"$REGISTRO" 2>/dev/null)
+    N=$(grep -oE 'installing [A-Za-z0-9@_+.-]+' <<<"$TXT" | sed 's/\.*$//' | sort -u | wc -l)
+    PASO=$(grep -o '==> MaosPix: .*' <<<"$TXT" | tail -1)
+    if [[ -n $PASO ]]; then
+        PCT=95; ACCION="Configurando MaosPix: ${PASO#==> MaosPix: }"
+    elif (( N == 0 )); then
+        PCT=2; ACCION="Preparando el disco…"
+    else
+        PCT=$(( 3 + 90 * N / TOTAL )); (( PCT > 93 )) && PCT=93
+        ULT=$(grep -oE 'installing [A-Za-z0-9@_+.-]+' <<<"$TXT" | tail -1 | sed 's/^installing //; s/\.*$//')
+        ACCION="Instalando paquetes: $N de unos $TOTAL ($ULT)"
+    fi
+    LLENO=$(( PCT * 50 / 100 ))
+    BARRA=$(printf '%*s' "$LLENO" '' | sed 's/ /█/g')$(printf '%*s' $(( 50 - LLENO )) '' | sed 's/ /░/g')
+    # Se arma la pantalla nueva y se escribe de una sola vez encima de la anterior (sin borrar antes):
+    # así no parpadea. \e[K limpia solo el resto de cada línea.
+    PANTALLA="$(gum style --foreground "$CIAN" --margin "0 2" "$BARRA  $PCT%")"$'\n'"$(gum style --foreground "$GRIS" --margin "0 2" "$(printf '%-90.90s' "$ACCION")")"
+    if [[ $PANTALLA != "${ANTERIOR:-}" ]]; then
+        printf '\e8%s\e[K\e[J' "${PANTALLA//$'\n'/$'\e[K\n'}"
+        ANTERIOR=$PANTALLA
+    fi
+    sleep 1
+done
+wait "$PID"; RES=$?
+printf '\e8\e[J\e[?25h'
+rm -f "$DIR_CONF/user_credentials.json"
+
+if [[ $RES -ne 0 ]]; then
+    titulo "La instalación falló"
+    aviso "archinstall terminó con error ($RES)."
+    tail -n 25 "$REGISTRO"
+    nota "Registro completo: $REGISTRO y /var/log/archinstall/install.log" "Saca una foto de esta pantalla."
+    exit 1
+fi
+
+# La red Wi-Fi usada aquí pasa al sistema instalado
+if mountpoint -q /mnt && compgen -G '/etc/NetworkManager/system-connections/*' >/dev/null; then
+    install -d -m700 /mnt/etc/NetworkManager/system-connections
+    install -m600 /etc/NetworkManager/system-connections/* /mnt/etc/NetworkManager/system-connections/
+fi
+
+titulo "¡Instalación terminada!"
+nota "Retira el USB o la ISO y reinicia." \
+     "Cuando tengas internet, el comando  actualizar  pone el sistema al día."
+echo
+if gum confirm --affirmative "Reiniciar ahora" --negative "Más tarde" "¿Reiniciar?"; then
+    umount -R /mnt 2>/dev/null
+    systemctl reboot
+fi

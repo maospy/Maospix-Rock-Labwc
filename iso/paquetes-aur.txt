@@ -1,0 +1,9 @@
+# Recetas de AUR que se compilan al construir la ISO (una por línea: el nombre de la receta,
+# su "pkgbase"). Se descargan de aur.archlinux.org en cada construcción, así siempre va la
+# última versión; lo ya compilado se reutiliza (~/.cache/maospix-aur).
+# Qué paquetes de cada receta se instalan lo dice instalador/paquetes.txt.
+# Antes de agregar una receta, leer su PKGBUILD: AUR lo publica la comunidad, no Arch.
+yay-bin         # ayudante de AUR (binario oficial de github.com/Jguer/yay)
+walker-bin      # lanzador (binario oficial de github.com/abenz1267/walker)
+elephant-bin    # motor de Walker y sus proveedores (github.com/abenz1267/elephant)
+brave-origin-bin # navegador (binario oficial de Brave, MPL2): el de serie de MaosPix

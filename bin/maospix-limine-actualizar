@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# maospix-limine-actualizar: rehace el limine.conf de MAOSPIX-ROCK-LABWC.
+#
+# Escribe las entradas de los kernels instalados (linux y linux-lts) y, en el submenú
+# "Instantáneas", las últimas instantáneas de Snapper para volver a un estado anterior.
+# Lo llaman: un hook de pacman tras cada instalación/actualización, una unidad de systemd
+# cuando Snapper crea o borra instantáneas, y maospix-post-instalacion al instalar.
+#
+# El kernel no está dentro de las instantáneas (vive en /boot, que es FAT32), así que antes
+# de cada actualización del kernel se guarda una copia del actual en /boot/maospix/kernels/
+# (opción --guardar-kernel, desde otro hook): así las instantáneas viejas arrancan con el
+# kernel que les corresponde. Las copias que ya no usa ninguna instantánea se borran.
+#
+# Ajustes en /etc/default/maospix-limine (si no existe, el sistema usa GRUB y no se hace nada).
+set -u
+
+AJUSTES=/etc/default/maospix-limine
+[[ -r $AJUSTES ]] || exit 0
+# shellcheck source=/dev/null
+. "$AJUSTES"
+: "${LIMINE_CONF:?falta LIMINE_CONF en $AJUSTES}" "${CMDLINE:?falta CMDLINE en $AJUSTES}"
+: "${TIMEOUT:=5}" "${MAX_INSTANTANEAS:=10}"
+KERNELS=/boot/maospix/kernels
+
+# Versión del kernel "linux" instalado bajo la raíz $1 (según /usr/lib/modules/*/pkgbase)
+version_linux() {
+    local d
+    for d in "$1"/usr/lib/modules/*/; do
+        if [[ $(cat "$d/pkgbase" 2>/dev/null) == linux ]]; then basename "$d"; return; fi
+    done
+}
+
+guardar_kernel() {
+    local v
+    v=$(version_linux /)
+    [[ -n $v && -f /boot/vmlinuz-linux && -f /boot/initramfs-linux.img ]] || return 0
+    [[ -f $KERNELS/$v/vmlinuz-linux ]] && return 0
+    install -d "$KERNELS/$v"
+    cp /boot/vmlinuz-linux /boot/initramfs-linux.img "$KERNELS/$v/"
+}
+
+if [[ ${1:-} == --guardar-kernel ]]; then
+    guardar_kernel
+    exit 0
+fi
+
+# entrada TÍTULO KERNEL INITRAMFS CMDLINE NIVEL ("/" principal, "//" dentro de un submenú)
+entrada() {
+    printf '%s%s\n    protocol: linux\n    path: boot():%s\n    module_path: boot():%s\n    cmdline: %s\n' \
+        "$5" "$1" "$2" "$3" "$4"
+}
+
+ACTUAL=$(version_linux /)
+USADAS=" $ACTUAL "
+
+instantaneas() {
+    [[ -d /.snapshots ]] || return 0
+    local n=0 num dir v k i id fecha desc cmd salida=""
+    for num in $(ls -1 /.snapshots 2>/dev/null | grep -E '^[0-9]+$' | sort -rn); do
+        dir=/.snapshots/$num/snapshot
+        [[ -d $dir && $num != 0 ]] || continue
+        v=$(version_linux "$dir")
+        [[ -n $v ]] || continue
+        if [[ $v == "$ACTUAL" ]]; then
+            k=/vmlinuz-linux; i=/initramfs-linux.img
+        elif [[ -f $KERNELS/$v/vmlinuz-linux ]]; then
+            k=/maospix/kernels/$v/vmlinuz-linux; i=/maospix/kernels/$v/initramfs-linux.img
+        else
+            continue    # su kernel ya no existe en ninguna parte: no arrancaría
+        fi
+        id=$(btrfs inspect-internal rootid "$dir" 2>/dev/null) || continue
+        fecha=$(sed -n 's:.*<date>\(.*\)</date>.*:\1:p' "/.snapshots/$num/info.xml" 2>/dev/null | head -1)
+        fecha=$(date -d "$fecha UTC" '+%Y-%m-%d %H:%M' 2>/dev/null || echo "$fecha")
+        desc=$(sed -n 's:.*<description>\(.*\)</description>.*:\1:p' "/.snapshots/$num/info.xml" 2>/dev/null | head -1)
+        desc=${desc:-instantánea}; desc=${desc:0:48}
+        # Raíz = la instantánea (por id de subvolumen), con capa temporal en RAM (maospix.instantanea)
+        cmd=$(sed -E "s/(rootflags=([^ ]*,)?)subvol=[^ ,]*/\1subvolid=$id/" <<<"$CMDLINE")
+        [[ $cmd == *"subvolid=$id"* ]] || cmd+=" rootflags=subvolid=$id"
+        cmd+=" maospix.instantanea systemd.mask=systemd-remount-fs.service"
+        salida+=$(entrada "#$num · $fecha · $desc" "$k" "$i" "$cmd" //)$'\n'
+        USADAS+="$v "
+        n=$((n + 1)); (( n >= MAX_INSTANTANEAS )) && break
+    done
+    if [[ -n $salida ]]; then
+        printf '\n/Instantáneas (volver a un estado anterior)\n'
+        printf '    comment: Arranca el sistema como estaba entonces. Los cambios no se guardan: para quedarte ahí, restaura con Btrfs Assistant.\n'
+        printf '%s' "$salida"
+    fi
+}
+
+TMP=$(mktemp)
+trap 'rm -f "$TMP"' EXIT
+{
+    cat <<EOF
+# Generado por maospix-limine-actualizar: los cambios hechos a mano se pierden.
+# Ajustes (línea de comandos del kernel, espera, cantidad de instantáneas): $AJUSTES
+timeout: $TIMEOUT
+wallpaper: boot():/maospix/fondo.png
+wallpaper_style: stretched
+interface_branding: MAOSPIX-ROCK-LABWC
+interface_branding_colour: 4fd8e8
+interface_help_colour: ff2d95
+term_palette: 0f1524;f2878f;8bd5a0;f5d58a;6fa8ff;ff2d95;4fd8e8;c8d3f5
+term_palette_bright: 3b4a6b;ff9aa2;a6e3b8;ffe1a0;8fbaff;c9b2ff;7fe6f2;e6ecff
+term_background: 400f1524
+term_foreground: e6ecff
+
+EOF
+    [[ -f /boot/vmlinuz-linux ]] && \
+        entrada "MAOSPIX-ROCK-LABWC" /vmlinuz-linux /initramfs-linux.img "$CMDLINE" /
+    [[ -f /boot/vmlinuz-linux-lts ]] && \
+        entrada "MAOSPIX-ROCK-LABWC (kernel LTS, de respaldo)" /vmlinuz-linux-lts /initramfs-linux-lts.img "$CMDLINE" /
+    instantaneas
+} >"$TMP"
+
+if ! cmp -s "$TMP" "$LIMINE_CONF"; then
+    cp "$TMP" "$LIMINE_CONF"
+    sync
+fi
+
+# Borrar las copias de kernels que ya no usa ninguna instantánea del menú
+if [[ -d $KERNELS ]]; then
+    for d in "$KERNELS"/*/; do
+        [[ -d $d ]] || continue
+        [[ $USADAS == *" $(basename "$d") "* ]] || rm -rf -- "$d"
+    done
+fi
+exit 0

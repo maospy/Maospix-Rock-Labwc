@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# maospix-captura: captura de pantalla guardada directamente (sin pasar por el editor).
+# Uso: maospix-captura zona | pantalla
+# Se guarda en Imágenes/Capturas y además queda copiada (lista para pegar con Ctrl+V).
+set -u
+
+dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/Capturas"
+mkdir -p "$dir"
+archivo="$dir/captura-$(date +%Y-%m-%d_%H-%M-%S).png"
+
+case "${1:-pantalla}" in
+    zona)
+        zona=$(slurp -d) || exit 0          # Esc: se cancela sin hacer nada
+        grim -g "$zona" "$archivo" ;;
+    pantalla)
+        # la pantalla donde está el ratón
+        monitor=$(hyprctl -j monitors 2>/dev/null | python3 -c 'import json,sys; print(next((m["name"] for m in json.load(sys.stdin) if m.get("focused")), ""))' 2>/dev/null)
+        if [[ -n $monitor ]]; then grim -o "$monitor" "$archivo"; else grim "$archivo"; fi ;;
+    *) echo "Uso: maospix-captura zona | pantalla" >&2; exit 1 ;;
+esac || { notify-send -u critical "No se pudo hacer la captura"; exit 1; }
+
+wl-copy --type image/png < "$archivo" >/dev/null 2>&1   # wl-copy se queda atendiendo el portapapeles
+notify-send -i "$archivo" "Captura guardada" "${archivo/#$HOME/\~}\nTambién está copiada: pégala con Ctrl+V"

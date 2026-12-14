@@ -1,0 +1,11 @@
+NAME="MAOSPIX-ROCK-LABWC"
+PRETTY_NAME="MAOSPIX-ROCK-LABWC"
+ID=maospix-arch-labwc
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;79;216;232"
+HOME_URL="https://maospy.github.io/maospix-web/"
+DOCUMENTATION_URL="https://wiki.archlinux.org/"
+SUPPORT_URL="https://github.com/maospy"
+BUG_REPORT_URL="https://github.com/maospy"
+LOGO=maospix

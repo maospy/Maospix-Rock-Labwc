@@ -1,0 +1,13 @@
+# Después de cada cambio de paquetes (y de la instantánea "post" de snap-pac),
+# rehace el menú de Limine: kernels e instantáneas.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = *
+
+[Action]
+Description = MaosPix: actualizando el menú de arranque (Limine)...
+When = PostTransaction
+Exec = /usr/bin/maospix-limine-actualizar

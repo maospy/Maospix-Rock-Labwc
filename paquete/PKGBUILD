@@ -1,0 +1,122 @@
+# Maintainer: maospy <https://github.com/maospy>
+# Identidad y configuración de MAOSPIX-ROCK-LABWC (labwc + Waybar sobre Arch Linux).
+# Se construye desde este repo:  cd paquete && makepkg -f
+# Todas las dependencias están en los repos oficiales de Arch (core/extra): nada de AUR.
+
+pkgname=maospix-arch-labwc
+pkgver=2026.12.07
+pkgrel=1
+pkgdesc="MAOSPIX-ROCK-LABWC: identidad y configuración MaosPix para labwc + Waybar sobre Arch Linux"
+arch=('any')
+url="https://github.com/maospy"
+license=('GPL-3.0-only')
+depends=(
+  # Escritorio
+  'hyprland' 'noctalia' 'sddm' 'uwsm'
+  'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
+  'qtile'                                    # sesión de respaldo
+  # Aplicaciones
+  'kitty' 'dolphin' 'kde-cli-tools' 'gnome-text-editor' 'gnome-calculator'
+  'satty' 'hyprpicker' 'grim' 'slurp' 'wl-clipboard' 'libnotify'
+  'fastfetch' 'micro' 'btop' 'fish'
+  # Apariencia
+  'adw-gtk-theme' 'qt6ct' 'nwg-look' 'breeze-icons'
+  'noto-fonts' 'noto-fonts-emoji' 'ttf-meslo-nerd' 'awesome-terminal-fonts'
+  # Sistema
+  'brightnessctl' 'ddcutil' 'gnome-keyring' 'xorg-xhost'
+  'python' 'git' 'curl'
+  'plymouth' 'btrfs-progs'                 # el gestor de arranque (Limine o GRUB) lo pone archinstall
+)
+optdepends=(
+  'intel-ucode: microcódigo Intel'
+  'amd-ucode: microcódigo AMD'
+  'vulkan-intel: Vulkan para gráficas Intel'
+  'vulkan-radeon: Vulkan para gráficas AMD'
+)
+install=maospix-arch-labwc.install
+
+package() {
+  local repo
+  repo="$(realpath "$startdir/..")"
+  cd "$repo"
+
+  # Programas propios
+  install -Dm755 bin/maospix-* -t "$pkgdir/usr/bin/"
+
+  # Configuración de usuario: primero la base (GTK, Qt, kitty, uwsm, fish…) y encima la de MaosPix.
+  # El hook maospix-skel la copia a /etc/skel.
+  local skel="$pkgdir/usr/share/maospix/skel/.config"
+  install -d "$skel"
+  cp -r base/. "$skel/"
+  cp -r config/. "$skel/"
+  rm -f "$skel/noctalia/palettes/.gitignore"
+  # (La carpeta ~/Imágenes/Capturas que usa Satty la crea maospix-post-instalacion:
+  #  bsdtar no admite nombres con tildes si el idioma de compilación no es UTF-8.)
+
+  # Logo, tema MaosPix (formato Omarchy) y fondos
+  install -Dm644 assets/logo/*.png -t "$pkgdir/usr/share/maospix/logo/"
+  install -Dm644 assets/logo/maospix.png "$pkgdir/usr/share/pixmaps/maospix.png"
+  install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/maospix.png"
+  install -Dm644 temas/maospix/colors.toml -t "$pkgdir/usr/share/maospix/themes/maospix/"
+  install -Dm644 config/noctalia/palettes/maospix.json "$pkgdir/usr/share/maospix/themes/maospix/noctalia.json"
+  install -Dm644 assets/wallpapers/* -t "$pkgdir/usr/share/maospix/themes/maospix/backgrounds/"
+  # Tema Paraguay (de maospy, MIT: github.com/maospy/omarchy-paraguay)
+  cp -r temas/paraguay "$pkgdir/usr/share/maospix/themes/paraguay"
+  # Tema Itauguá (de maospy, MIT: github.com/maospy/Itaugua-py)
+  cp -r temas/itaugua-py "$pkgdir/usr/share/maospix/themes/itaugua-py"
+
+  # Cursor Bibata-Modern-Ice (GPL-3.0, github.com/ful1e5/Bibata_Cursor)
+  install -d "$pkgdir/usr/share/icons"
+  cp -r assets/cursors "$pkgdir/usr/share/icons/Bibata-Modern-Ice"
+  # (No se instala /usr/share/icons/default/index.theme: pertenece a default-cursors.
+  #  El cursor se elige con XCURSOR_THEME/HYPRCURSOR_THEME en uwsm/env, en GTK settings.ini
+  #  y en ~/.icons/default del usuario, como en la edición anterior.)
+  printf '[Icon Theme]\nInherits=Bibata-Modern-Ice\n' | \
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/maospix/skel/.icons/default/index.theme"
+
+  # Arranque: temas de GRUB y Plymouth
+  install -d "$pkgdir/usr/share/grub/themes" "$pkgdir/usr/share/plymouth/themes"
+  cp -r assets/boot/grub/maospix "$pkgdir/usr/share/grub/themes/maospix"
+  cp -r assets/boot/plymouth/maospix "$pkgdir/usr/share/plymouth/themes/maospix"
+  # Fondo de Limine: sin logo, porque Limine dibuja su ayuda arriba al centro
+  install -Dm644 assets/boot/limine/fondo.png "$pkgdir/usr/share/maospix/limine/fondo.png"
+
+  # Pantalla de acceso: tema MaosPix de SDDM (fondo de ondas neón y logo) y su ajuste
+  install -d "$pkgdir/usr/share/sddm/themes"
+  cp -r sistema/sddm/maospix "$pkgdir/usr/share/sddm/themes/maospix"
+  install -Dm644 assets/acceso/fondo-acceso.jpg "$pkgdir/usr/share/sddm/themes/maospix/fondo.jpg"
+  install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/sddm/themes/maospix/logo.png"
+  install -Dm644 sistema/sddm/maospix.conf "$pkgdir/usr/lib/sddm/sddm.conf.d/maospix.conf"
+
+  # Selector de temas en Walker (menú de Elephant), como el de Omarchy
+  install -Dm644 sistema/elephant/maospix_temas.lua -t "$pkgdir/etc/xdg/elephant/menus/"
+
+  # Catálogo de apps opcionales (menú MaosPix → Instalar apps, maospix-apps)
+  install -Dm644 sistema/apps/apps.conf -t "$pkgdir/usr/share/maospix/"
+
+
+  # Identidad del sistema, variables para NVIDIA y hooks de pacman
+  install -Dm644 sistema/etc/os-release "$pkgdir/usr/share/maospix/os-release"
+  # Programas predeterminados (visor de imágenes Loupe para fotos y capturas)
+  install -Dm644 sistema/etc/mimeapps.list "$pkgdir/etc/xdg/mimeapps.list"
+  install -Dm644 sistema/etc/profile.d-Hyprland.sh "$pkgdir/etc/profile.d/maospix-hyprland.sh"
+  # Accesos al menú de aplicaciones de las apps de terminal (Claude Code, Codex, OpenCode)
+  install -Dm644 sistema/applications/*.desktop -t "$pkgdir/usr/share/applications/"
+  # Interruptor de SSH: acción de polkit (pide la contraseña) y complemento de la barra de Noctalia
+  install -Dm644 sistema/etc/polkit-org.maospix.ssh.policy "$pkgdir/usr/share/polkit-1/actions/org.maospix.ssh.policy"
+  install -d "$pkgdir/usr/share/maospix/skel/.local/share/noctalia/plugins"
+  cp -r noctalia-plugins/maospix-ssh "$pkgdir/usr/share/maospix/skel/.local/share/noctalia/plugins/"
+  install -Dm755 sistema/maospix-post-instalacion -t "$pkgdir/usr/lib/maospix/"
+  install -Dm644 sistema/etc/pacman.conf "$pkgdir/usr/share/maospix/pacman.conf"
+  install -Dm644 sistema/hooks/*.hook -t "$pkgdir/usr/share/libalpm/hooks/"
+
+  # Limine: unidades que mantienen las instantáneas en el menú, y hook del initramfs
+  # para arrancar instantáneas (de solo lectura) con una capa temporal en RAM
+  install -Dm644 sistema/systemd/*.path sistema/systemd/*.service -t "$pkgdir/usr/lib/systemd/system/"
+  install -Dm644 sistema/initcpio/maospix-instantanea "$pkgdir/usr/lib/initcpio/install/maospix-instantanea"
+  install -Dm755 sistema/initcpio/instantanea-capa -t "$pkgdir/usr/lib/maospix/"
+  install -Dm755 sistema/scripts/* -t "$pkgdir/usr/share/libalpm/scripts/"
+
+  # Documentación y créditos
+  install -Dm644 CREDITOS.md docs/codex.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

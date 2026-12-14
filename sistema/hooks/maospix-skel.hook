@@ -1,0 +1,11 @@
+# Copia la configuración MaosPix a /etc/skel (para los usuarios nuevos).
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = maospix-arch-labwc
+
+[Action]
+Description = Aplicando la configuración MaosPix a /etc/skel...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/maospix-skel

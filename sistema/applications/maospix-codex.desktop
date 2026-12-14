@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Codex
+Comment=Asistente de programación con IA de OpenAI (en la terminal)
+# MaosPix: solo aparece si está instalado (Instalar apps → IA); abre una terminal con el programa
+TryExec=codex
+Exec=kitty --title "Codex" -e codex
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;X-MaosPix-IA;
+Keywords=ia;ai;terminal;programar;

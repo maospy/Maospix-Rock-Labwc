@@ -1,0 +1,12 @@
+# Antes de actualizar o quitar el kernel "linux", guarda una copia del actual para que las
+# instantáneas hechas con él sigan arrancando desde el menú de Limine.
+[Trigger]
+Type = Path
+Operation = Upgrade
+Operation = Remove
+Target = usr/lib/modules/*/vmlinuz
+
+[Action]
+Description = MaosPix: guardando el kernel actual para las instantáneas...
+When = PreTransaction
+Exec = /usr/bin/maospix-limine-actualizar --guardar-kernel

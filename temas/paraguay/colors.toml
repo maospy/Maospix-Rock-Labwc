@@ -1,0 +1,37 @@
+mode = "dark"
+
+# Rosa lapacho (tajy)
+accent = "#f072ae"
+selection = "#26397a"
+muted = "#6172ad"
+
+# Noche de luna sobre el río Paraguay
+background = "#09132c"
+dark_background = "#060e21"
+darker_background = "#040916"
+lighter_background = "#13234e"
+
+foreground = "#e6e9f2"
+dark_foreground = "#8291c2"
+light_foreground = "#f0f2f8"
+bright_foreground = "#fbfcff"
+
+red = "#ea4f5c"
+yellow = "#f0c168"
+orange = "#e8804a"
+green = "#7fbf6a"
+cyan = "#5fc4c9"
+blue = "#6496f2"
+magenta = "#c583e0"
+brown = "#a8583a"
+
+bright_red = "#ff7480"
+bright_yellow = "#ffd88c"
+bright_green = "#9bd885"
+bright_cyan = "#86dde0"
+bright_blue = "#8fb3fa"
+bright_magenta = "#dba4f0"
+
+# Rojo, blanco y azul, como la bandera paraguaya
+hyprland_active_border = "rgba(d52b1eee) rgba(fbfcffee) rgba(2f5fd0ee) 45deg"
+hyprland_inactive_border = "rgba(3a4878aa)"

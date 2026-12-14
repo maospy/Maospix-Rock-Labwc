@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""maospix-categorias: aplicaciones agrupadas por tipo (Desarrollo, Internet, Multimedia…).
+Primero se elige el tipo y después la aplicación, con el mismo selector que el resto (Walker)."""
+import configparser, os, subprocess, sys
+
+DIRS = [
+    os.path.expanduser('~/.local/share/applications'),
+    os.path.expanduser('~/.local/share/flatpak/exports/share/applications'),
+    '/var/lib/flatpak/exports/share/applications',
+    '/usr/local/share/applications',
+    '/usr/share/applications',
+]
+# (nombre del tipo, categorías freedesktop que entran); se usa el primero que coincide
+TIPOS = [
+    ('Inteligencia artificial', {'X-MaosPix-IA'}),
+    ('Desarrollo',  {'Development', 'IDE', 'TextEditor'}),
+    ('Internet',    {'Network', 'WebBrowser', 'Email', 'Chat', 'InstantMessaging', 'FileTransfer'}),
+    ('Multimedia',  {'AudioVideo', 'Audio', 'Video', 'Player', 'Music'}),
+    ('Gráficos',    {'Graphics', 'Photography', '2DGraphics', '3DGraphics'}),
+    ('Oficina',     {'Office', 'Spreadsheet', 'WordProcessor', 'Presentation'}),
+    ('Juegos',      {'Game'}),
+    ('Sistema',     {'System', 'Settings', 'Monitor', 'PackageManager', 'TerminalEmulator', 'FileManager'}),
+    ('Utilidades',  {'Utility', 'Accessories'}),
+]
+OTRAS = 'Otras'
+
+def en_path(prog):
+    if os.path.isabs(prog):
+        return os.access(prog, os.X_OK)
+    return any(os.access(os.path.join(d, prog), os.X_OK) for d in os.environ.get('PATH', '').split(':'))
+
+def leer():
+    apps, vistos = {}, set()
+    escritorio = set(os.environ.get('XDG_CURRENT_DESKTOP', 'Hyprland').split(':'))
+    for d in DIRS:
+        if not os.path.isdir(d):
+            continue
+        for raiz, _, archivos in os.walk(d):
+            for f in sorted(archivos):
+                if not f.endswith('.desktop'):
+                    continue
+                ruta = os.path.join(raiz, f)
+                ident = os.path.relpath(ruta, d).replace('/', '-')
+                if ident in vistos:          # el de más arriba en DIRS manda (como en freedesktop)
+                    continue
+                vistos.add(ident)
+                cp = configparser.ConfigParser(interpolation=None, strict=False)
+                cp.optionxform = str
+                try:
+                    cp.read(ruta, encoding='utf-8')
+                    e = cp['Desktop Entry']
+                except Exception:
+                    continue
+                if e.get('Type', 'Application') != 'Application':
+                    continue
+                if e.get('NoDisplay', 'false') == 'true' or e.get('Hidden', 'false') == 'true':
+                    continue
+                solo = {x for x in e.get('OnlyShowIn', '').split(';') if x}
+                if solo and not solo & escritorio:
+                    continue
+                if {x for x in e.get('NotShowIn', '').split(';') if x} & escritorio:
+                    continue
+                if e.get('TryExec') and not en_path(e['TryExec']):
+                    continue
+                nombre = e.get('Name[es]') or e.get('Name')
+                if not nombre:
+                    continue
+                cats = {x for x in e.get('Categories', '').split(';') if x}
+                tipo = next((t for t, c in TIPOS if cats & c), OTRAS)
+                apps.setdefault(tipo, []).append((nombre, ident))
+    return apps
+
+def elegir(opciones, titulo):
+    r = subprocess.run(['walker', '--dmenu', '--placeholder', titulo],
+                       input='\n'.join(opciones) + '\n', capture_output=True, text=True)
+    return r.stdout.strip()
+
+VOLVER = 10  # Escape en la primera lista: maospix-menu vuelve a mostrar su menú
+
+def main():
+    apps = leer()
+    orden = [t for t, _ in TIPOS] + [OTRAS]
+    filas = {f'{t}  ({len(apps[t])})': t for t in orden if apps.get(t)}
+    BUSCAR = 'Buscar en todas…'
+    while True:
+        tipo = elegir([BUSCAR] + list(filas), 'Aplicaciones por tipo')
+        if not tipo:
+            return VOLVER
+        if tipo == BUSCAR:
+            subprocess.Popen(['walker'])
+            return 0
+        tipo = filas.get(tipo)
+        if not tipo:
+            return 0
+        lista = sorted(apps[tipo], key=lambda a: a[0].lower())
+        nombres = {}
+        for n, i in lista:                       # nombres repetidos: se distinguen por el archivo
+            nombres[n if n not in nombres else f'{n}  ({i})'] = i
+        app = elegir(list(nombres), tipo)
+        if not app:
+            continue                             # Escape: volver a los tipos
+        if app in nombres:
+            subprocess.Popen(['uwsm', 'app', '--', nombres[app]], start_new_session=True)
+        return 0
+
+if __name__ == '__main__':
+    sys.exit(main())

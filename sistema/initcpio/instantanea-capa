@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+# Se ejecuta en el initramfs (maospix-instantanea.service): /sysroot es la instantánea
+# (Btrfs de solo lectura); se monta encima un overlayfs con la parte escribible en RAM.
+set -e
+CAPA=/run/maospix-instantanea
+mkdir -p "$CAPA"
+mount -t tmpfs -o mode=0755 maospix-instantanea "$CAPA"
+mkdir -p "$CAPA/escritura" "$CAPA/trabajo"
+mount -t overlay overlay \
+    -o "lowerdir=/sysroot,upperdir=$CAPA/escritura,workdir=$CAPA/trabajo" /sysroot

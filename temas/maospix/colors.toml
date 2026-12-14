@@ -1,0 +1,36 @@
+# MaosPix: tema en formato Omarchy (colors.toml). Paleta navy, cian y magenta (MAOSPIX-ROCK).
+mode = "dark"
+
+accent = "#4fd8e8"
+selection = "#2a4268"
+muted = "#6c7a99"
+
+background = "#0f1524"
+dark_background = "#0a0f1a"
+darker_background = "#070b14"
+lighter_background = "#182136"
+
+foreground = "#e6ecff"
+dark_foreground = "#b4c0dc"
+light_foreground = "#c9d3ee"
+bright_foreground = "#ffffff"
+
+red = "#f2878f"
+yellow = "#f0d58a"
+orange = "#f5b08a"
+green = "#8fd6a0"
+cyan = "#4fd8e8"
+blue = "#88a8d8"
+magenta = "#ff2d95"
+brown = "#a8583a"
+
+bright_red = "#f2878f"
+bright_yellow = "#f0d58a"
+bright_green = "#8fd6a0"
+bright_cyan = "#8fe6f0"
+bright_blue = "#88a8d8"
+bright_magenta = "#ff6bb5"
+
+# Degradado de la marca: cian, magenta y rojo (como el león)
+hyprland_active_border = "rgba(4fd8e8ee) rgba(ff2d95ee) rgba(ff1f4bee) 45deg"
+hyprland_inactive_border = "rgba(303c58aa)"

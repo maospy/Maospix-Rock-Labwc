@@ -1,0 +1,9 @@
+[Unit]
+Description=MaosPix: vigilar las instantáneas de Snapper para el menú de Limine
+ConditionPathExists=/etc/default/maospix-limine
+
+[Path]
+PathModified=/.snapshots
+
+[Install]
+WantedBy=multi-user.target

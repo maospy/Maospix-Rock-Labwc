@@ -1,0 +1,107 @@
+# Paquetes del sistema instalado (además de base, kernels, gestor de arranque y snapper,
+# que pone archinstall: ver iso/paquetes-extra-instalacion.txt). De los repos oficiales de Arch,
+# salvo maospix-arch-labwc y los de AUR (iso/paquetes-aur.txt: se compilan al construir la
+# ISO). Todos van dentro de la ISO (instalación sin internet).
+
+maospix-arch-labwc      # identidad + escritorio Hyprland/Noctalia (arrastra sus dependencias)
+
+# Firmware, microcódigo y gráficos (Intel y AMD: el disco funciona en cualquier PC)
+linux-firmware
+sof-firmware
+alsa-firmware
+intel-ucode
+amd-ucode
+mesa
+vulkan-intel
+vulkan-radeon
+intel-media-driver
+linux-headers
+linux-lts-headers
+
+# Sonido y Bluetooth
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+alsa-utils
+pavucontrol
+bluez
+bluez-utils
+
+# Red
+networkmanager
+wireless-regdb              # reglas de WiFi por país (canales y potencia permitidos)
+iw                          # herramienta de WiFi (iw dev wlan0 link)
+# Herramientas de red del día a día (todas pequeñas, ~12 MB en total)
+wireless_tools              # iwconfig, iwlist (WiFi, al estilo clásico)
+net-tools                   # ifconfig, netstat, route, arp (comandos clásicos)
+bind                        # dig, nslookup, host (consultas de DNS)
+traceroute                  # ruta hasta un servidor
+mtr                         # ping + traceroute en vivo
+ethtool                     # velocidad y estado del cable de red
+tcpdump                     # ver el tráfico de red
+whois                       # datos de un dominio o IP
+openbsd-netcat              # nc: probar puertos y conexiones
+iperf3                      # medir la velocidad entre dos PCs
+iftop                       # consumo de red por conexión, en vivo
+nethogs                     # consumo de red por programa, en vivo
+speedtest-cli               # prueba de velocidad de internet
+openssh
+inetutils                   # hostname, telnet, ftp…
+htop
+zip
+flatpak                     # apps de Flathub (ya viene configurado)
+bazaar                      # tienda gráfica de Flathub
+ufw
+
+# Arranque y snapshots
+os-prober
+efibootmgr
+btrfs-assistant
+snap-pac
+
+# Discos y archivos
+udisks2
+gvfs
+ntfs-3g
+exfatprogs
+dosfstools
+ark
+ffmpegthumbnailer
+loupe                       # visor de imágenes (predeterminado para fotos y capturas)
+
+# Herramientas
+sudo
+nano
+vim
+man-db
+man-pages
+bash-completion
+wget
+rsync
+unzip
+pacman-contrib
+reflector
+power-profiles-daemon
+xdg-utils
+
+# AUR (compilados al construir la ISO, ver iso/paquetes-aur.txt; después los actualiza yay)
+base-devel                  # para que yay pueda compilar paquetes de AUR
+yay-bin
+walker-bin                  # lanzador (SUPER + Espacio), como en Omarchy
+brave-origin-bin            # navegador de serie (Brave Origin, oficial de Brave)
+elephant-bin                # motor de Walker y sus proveedores:
+elephant-desktopapplications-bin
+elephant-calc-bin
+elephant-files-bin
+elephant-runner-bin
+elephant-symbols-bin
+elephant-unicode-bin
+elephant-websearch-bin
+elephant-providerlist-bin
+elephant-menus-bin
+
+# Recetas propias (paquetes-propios/, compiladas al construir la ISO)
+dkms
+aic8800d80-mcu1-dkms        # WiFi + Bluetooth de adaptadores AIC8800D80 revisión MCU1 (Cudy WU900H)

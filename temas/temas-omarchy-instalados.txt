@@ -1,0 +1,8 @@
+argentina  https://github.com/santiagoei/omarchy-argentina.git
+ghostwire  https://github.com/vispobish01-netizen/omarchy-ghostwire-theme.git
+itaugua-py  https://github.com/maospy/Itaugua-py.git
+japan-night  https://github.com/devgtv/omarchy-japan-night-theme.git
+konaha-naruto  https://github.com/phuclh/omarchy-konaha-naruto-theme.git
+paraguay  https://github.com/maospy/omarchy-paraguay.git
+rio-night  https://github.com/thiagoladeira/omarchy-rio-night-theme.git
+xp-horizon  https://github.com/rogunlimited-hub/omarchy-xp-horizon-theme

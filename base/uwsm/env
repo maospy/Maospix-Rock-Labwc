@@ -1,0 +1,27 @@
+export BROWSER=brave-origin
+export TERM=xterm-kitty
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME="qt6ct"
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export HYPRCURSOR_THEME="Bibata-Modern-Ice"
+export HYPRCURSOR_SIZE=24
+export XCURSOR_THEME="Bibata-Modern-Ice"
+export XCURSOR_SIZE=24
+
+# If you have an NVIDIA GPU uncommment the following lines
+# export GBM_BACKEND=nvidia-drm # force GBM as a backend
+# export __GLX_VENDOR_LIBRARY_NAME=nvidia # force GBM as a backend
+# export LIBVA_DRIVER_NAME=nvidia # Hardware acceleration on NVIDIA GPUs
+# export __GL_GSYNC_ALLOWED=1 # Controls if G-Sync capable monitors should use Variable Refresh Rate (VRR)
+
+# MaosPix: en máquinas virtuales con el driver vmwgfx (VirtualBox VMSVGA, VMware) las aplicaciones
+# con aceleración no pueden compartir búferes con Hyprland y este las desconecta (kitty se cierra,
+# Noctalia no aparece). Ahí las apps dibujan por software; el compositor sigue usando la GPU virtual.
+if [ -d /sys/module/vmwgfx ]; then
+    export LIBGL_ALWAYS_SOFTWARE=1
+    # Brave Origin lee sus opciones de este archivo (sin GPU en la máquina virtual)
+    if [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/brave-origin-flags.conf" ]; then
+        mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
+        echo "--disable-gpu" > "${XDG_CONFIG_HOME:-$HOME/.config}/brave-origin-flags.conf"
+    fi
+fi

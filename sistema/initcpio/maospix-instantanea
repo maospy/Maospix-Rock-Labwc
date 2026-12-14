@@ -1,0 +1,21 @@
+#!/bin/bash
+# Hook de mkinitcpio (para initramfs con systemd): permite arrancar instantáneas de Snapper
+# desde el menú de arranque con una capa temporal en RAM. Ver maospix-instantanea.service.
+
+build() {
+    add_module overlay
+    add_binary bash
+    add_binary mount
+    add_binary mkdir
+    add_systemd_unit maospix-instantanea.service
+    add_symlink /usr/lib/systemd/system/initrd-root-fs.target.wants/maospix-instantanea.service \
+        ../maospix-instantanea.service
+}
+
+help() {
+    cat <<HELPEOF
+MaosPix: al arrancar con "maospix.instantanea" en la línea de comandos, monta la raíz
+(una instantánea de Btrfs, de solo lectura) bajo un overlayfs escribible en RAM.
+Necesita el hook systemd.
+HELPEOF
+}

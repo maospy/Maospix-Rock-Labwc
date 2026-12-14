@@ -1,0 +1,19 @@
+# Paquetes que archinstall instala por su cuenta, además de instalador/paquetes.txt.
+# iso/construir.sh descarga estos y los de paquetes.txt, con todas sus dependencias,
+# al repo de la ISO: así la instalación funciona SIN internet.
+# Si archinstall pidiera algo que no está aquí, la instalación sin conexión fallaría.
+
+# Base (archinstall: base, sudo, linux-firmware, mkinitcpio y los kernels)
+base sudo linux-firmware mkinitcpio linux linux-lts archlinux-keyring
+# Microcódigo (archinstall elige según el procesador)
+amd-ucode intel-ucode
+# Btrfs, instantáneas y swap en RAM
+btrfs-progs snapper zram-generator
+# Red (tipo "nm" de archinstall)
+networkmanager wpa_supplicant network-manager-applet
+# Gestores de arranque: Limine, o GRUB con sus instantáneas (grub-btrfs)
+limine grub efibootmgr grub-btrfs inotify-tools os-prober
+# Otros que archinstall puede pedir
+plymouth terminus-font
+# Solo si se instala dentro de VirtualBox
+virtualbox-guest-utils

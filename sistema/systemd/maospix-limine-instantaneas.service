@@ -1,0 +1,8 @@
+[Unit]
+Description=MaosPix: actualizar las instantáneas del menú de Limine
+
+[Service]
+Type=oneshot
+# Snapper termina de escribir info.xml un momento después de crear la carpeta
+ExecStartPre=/usr/bin/sleep 5
+ExecStart=/usr/bin/maospix-limine-actualizar

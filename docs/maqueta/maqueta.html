@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Maqueta MAOSPIX-ROCK-LABWC</title>
+<style>
+@font-face{font-family:M;src:url(Montserrat-Bold.ttf);font-weight:700}
+@font-face{font-family:M;src:url(Montserrat-Medium.ttf);font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+/* ---------- variantes ---------- */
+body.oscuro{--fondo:#0a0c18;--punto:#1d2340;--panel:#0e1120;--texto:#eef2fb;--tenue:#9099b8;--tinta:#eef2fb;--sombra:#ff2d55;--sombra2:#22e8ff;
+  --cian:#22e8ff;--magenta:#9e1b32;--rojo:#ff2d55;--amarillo:#ffe14d;--sobre:#05060c;--terminal:#05060c}
+body.claro{--fondo:#f3eee4;--punto:#d9d1c1;--panel:#ffffff;--texto:#0b0b0b;--tenue:#555;--tinta:#0b0b0b;--sombra:#0b0b0b;--sombra2:#0b0b0b;
+  --cian:#22e8ff;--magenta:#ff2bd6;--rojo:#ff2d55;--amarillo:#ffe14d;--sobre:#0b0b0b;--terminal:#111320}
+body{font-family:M,sans-serif;font-weight:700;color:var(--texto);background:var(--fondo);
+  background-image:radial-gradient(var(--punto) 2px,transparent 2px);background-size:28px 28px;position:relative}
+.caja{background:var(--panel);border:3px solid var(--tinta);box-shadow:6px 6px 0 var(--sombra)}
+.mono{font-family:"Adwaita Mono",monospace;font-weight:400}
+/* ---------- barra (Waybar) ---------- */
+.barra{position:absolute;top:14px;left:18px;right:18px;height:54px;display:flex;gap:14px;align-items:stretch}
+.isla{display:flex;align-items:center;gap:10px;padding:0 16px;font-size:17px;border:3px solid var(--tinta);background:var(--panel);box-shadow:4px 4px 0 var(--sombra)}
+.isla.logo{background:var(--amarillo);color:#0b0b0b;padding:0 14px 0 8px;letter-spacing:1px}
+.isla.logo img{width:36px;height:36px;border:2px solid #0b0b0b;background:#05060c}
+.ws{display:flex;gap:6px;padding:0 8px}
+.ws b{width:36px;height:36px;display:grid;place-items:center;border:2px solid var(--tinta);font-size:16px}
+.ws b.on{background:var(--cian);color:#0b0b0b;box-shadow:3px 3px 0 var(--tinta)}
+.ws b.ocupado{background:var(--magenta);color:#fff}
+.titulo{color:var(--tenue);font-weight:500}
+.espacio{flex:1}
+.reloj{background:var(--rojo);color:#0b0b0b;font-size:19px;letter-spacing:1px}
+.dato{gap:8px}.dato i{font-style:normal;background:var(--cian);color:#0b0b0b;border:2px solid #0b0b0b;padding:1px 6px;font-size:13px}
+.apagar{background:var(--rojo);color:#0b0b0b;font-size:22px;padding:0 18px}
+/* ---------- ventanas (labwc) ---------- */
+.ventana{position:absolute;border:3px solid var(--tinta);background:var(--panel);box-shadow:10px 10px 0 var(--sombra)}
+.ventana.inactiva{box-shadow:8px 8px 0 var(--sombra2)}
+.tb{height:44px;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-bottom:3px solid var(--tinta);background:var(--cian);color:#0b0b0b;font-size:17px}
+.inactiva .tb{background:var(--panel);color:var(--texto)}
+.tb .t{flex:1}
+.tb .bt{width:30px;height:30px;border:2px solid #0b0b0b;display:grid;place-items:center;font-size:16px;background:#fff;color:#0b0b0b}
+.inactiva .tb .bt{border-color:var(--tinta)}
+.tb .bt.x{background:var(--rojo)}
+.term{background:var(--terminal);color:#eef2fb;padding:22px 26px;font-size:19px;line-height:1.55;height:calc(100% - 44px)}
+.ff{display:flex;gap:30px;margin:14px 0 18px}
+.ff img{width:200px;height:200px;border:3px solid #eef2fb;box-shadow:6px 6px 0 var(--rojo);image-rendering:auto}
+.k{color:#22e8ff}.v{color:#eef2fb}.p{color:#ff2d55}
+.colores{display:flex;gap:0;margin-top:10px}.colores span{width:38px;height:20px;border:2px solid #eef2fb;margin-right:-2px}
+.cursor{display:inline-block;width:11px;height:22px;background:#22e8ff;vertical-align:-4px}
+/* archivos */
+.arch{display:flex;height:calc(100% - 44px)}
+.lado{width:200px;border-right:3px solid var(--tinta);padding:14px 10px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.lado div{padding:7px 10px;border:2px solid transparent}
+.lado .sel{border-color:var(--tinta);background:var(--amarillo);color:#0b0b0b;box-shadow:3px 3px 0 var(--tinta)}
+.grilla{flex:1;padding:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-content:start}
+.ico{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.ico b{width:78px;height:62px;border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta)}
+/* ---------- lanzador (fuzzel) ---------- */
+.lanz{position:absolute;left:720px;top:300px;width:520px;border:4px solid var(--tinta);background:var(--panel);box-shadow:12px 12px 0 var(--sombra2);z-index:5}
+.buscar{margin:16px;border:3px solid var(--tinta);padding:12px 14px;font-size:22px;display:flex;gap:10px;align-items:center;background:var(--fondo)}
+.buscar .p{color:var(--magenta)}
+.item{display:flex;align-items:center;gap:14px;margin:0 16px 10px;padding:9px 12px;font-size:19px;border:3px solid transparent}
+.item b{width:34px;height:34px;border:2px solid var(--tinta);display:grid;place-items:center;font-size:15px;color:#0b0b0b}
+.item.sel{background:var(--magenta);color:#fff;border-color:var(--tinta);box-shadow:5px 5px 0 var(--tinta)}
+.item.sel b{border-color:#0b0b0b}
+.pie{border-top:3px solid var(--tinta);padding:9px 16px;font-size:13px;color:var(--tenue);font-weight:500;display:flex;justify-content:space-between}
+/* ---------- notificación (mako) ---------- */
+.notif{position:absolute;right:30px;top:96px;width:420px;display:flex;border:3px solid var(--tinta);background:var(--panel);box-shadow:7px 7px 0 var(--sombra);z-index:6}
+.notif .franja{width:16px;background:var(--amarillo);border-right:3px solid var(--tinta)}
+.notif .c{padding:14px 16px;flex:1}
+.notif h4{font-size:17px;display:flex;justify-content:space-between}.notif h4 i{font-style:normal;color:var(--tenue);font-weight:500;font-size:13px}
+.notif p{font-size:15px;font-weight:500;color:var(--tenue);margin-top:6px}
+.notif .acc{margin-top:12px;display:flex;gap:10px}
+.notif .acc span{border:2px solid var(--tinta);padding:5px 12px;font-size:14px;box-shadow:3px 3px 0 var(--tinta)}
+.notif .acc span:first-child{background:var(--cian);color:#0b0b0b}
+/* ---------- dock (Waybar inferior) ---------- */
+.dock{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:14px;padding:10px 14px;border:3px solid var(--tinta);background:var(--panel);box-shadow:6px 6px 0 var(--sombra)}
+.dock b{width:52px;height:52px;border:3px solid var(--tinta);display:grid;place-items:center;font-size:20px;color:#0b0b0b;position:relative}
+.dock b.on::after{content:"";position:absolute;bottom:-12px;left:18px;width:12px;height:5px;background:var(--tinta)}
+/* sello del fondo */
+.sello{position:absolute;left:60px;bottom:60px;transform:rotate(-4deg)}
+.sello div{font-size:120px;line-height:.9;letter-spacing:-3px;color:transparent;-webkit-text-stroke:3px var(--tinta)}
+.sello div.lleno{color:var(--rojo);-webkit-text-stroke:3px var(--tinta);text-shadow:8px 8px 0 var(--tinta)}
+.etiqueta{position:absolute;right:30px;bottom:24px;font-size:14px;font-weight:500;color:var(--tenue)}
+</style></head>
+<body class="oscuro">
+<!-- barra -->
+<div class="barra">
+  <div class="isla logo"><img src="leon.png" alt="">ROCK</div>
+  <div class="isla ws"><div class="ws"><b class="on">1</b><b class="ocupado">2</b><b>3</b><b>4</b></div></div>
+  <div class="isla titulo">kitty — ~/proyectos</div>
+  <div class="espacio"></div>
+  <div class="isla reloj">SÁB 13 DIC · 21:45</div>
+  <div class="espacio"></div>
+  <div class="isla dato"><i>CPU</i>12%</div>
+  <div class="isla dato"><i>RAM</i>3,1 GB</div>
+  <div class="isla dato"><i>WIFI</i>Casa</div>
+  <div class="isla dato"><i>VOL</i>70%</div>
+  <div class="isla dato"><i>BAT</i>88%</div>
+  <div class="isla apagar">⏻</div>
+</div>
+
+<div class="sello"><div class="lleno">MAOSPIX</div><div>ROCK</div></div>
+
+<!-- archivos (inactiva) -->
+<div class="ventana inactiva" style="left:1000px;top:520px;width:820px;height:420px">
+  <div class="tb"><span class="t">Archivos — Inicio</span><span class="bt">–</span><span class="bt">□</span><span class="bt x">✕</span></div>
+  <div class="arch">
+    <div class="lado"><div class="sel">Inicio</div><div>Documentos</div><div>Descargas</div><div>Imágenes</div><div>Música</div><div>Papelera</div></div>
+    <div class="grilla">
+      <div class="ico"><b style="background:var(--cian)"></b>Documentos</div>
+      <div class="ico"><b style="background:var(--magenta)"></b>Descargas</div>
+      <div class="ico"><b style="background:var(--amarillo)"></b>Imágenes</div>
+      <div class="ico"><b style="background:var(--rojo)"></b>Música</div>
+      <div class="ico"><b style="background:var(--amarillo)"></b>Videos</div>
+      <div class="ico"><b style="background:var(--cian)"></b>proyectos</div>
+      <div class="ico"><b style="background:var(--panel)"></b>notas.txt</div>
+      <div class="ico"><b style="background:var(--magenta)"></b>Escritorio</div>
+    </div>
+  </div>
+</div>
+
+<!-- terminal (activa) -->
+<div class="ventana" style="left:90px;top:120px;width:860px;height:560px">
+  <div class="tb"><span class="t">kitty — ~/proyectos</span><span class="bt">–</span><span class="bt">□</span><span class="bt x">✕</span></div>
+  <div class="term mono">
+    <div><span class="p">❯</span> fastfetch</div>
+    <div class="ff"><img src="leon.png" alt="">
+      <div>
+        <div><span class="k">maospy</span>@<span class="k">maospix-rock</span></div>
+        <div>────────────────────</div>
+        <div><span class="k">SO      </span> MAOSPIX-ROCK-LABWC (Arch)</div>
+        <div><span class="k">Kernel  </span> 7.3.8-arch1-1</div>
+        <div><span class="k">Escrit. </span> labwc (Wayland)</div>
+        <div><span class="k">Barra   </span> Waybar</div>
+        <div><span class="k">Menú    </span> fuzzel · Notif. mako</div>
+        <div><span class="k">Tema    </span> ROCK Brutal</div>
+      </div></div>
+    <div class="colores"><span style="background:#05060c"></span><span style="background:#ff2d55"></span><span style="background:#ffe14d"></span><span style="background:#22e8ff"></span><span style="background:#9e1b32"></span><span style="background:#9099b8"></span><span style="background:#eef2fb"></span></div>
+    <div style="margin-top:18px"><span class="p">❯</span> <span class="cursor"></span></div>
+  </div>
+</div>
+
+<!-- lanzador -->
+<div class="lanz">
+  <div class="buscar mono"><span class="p">❯</span> bra<span class="cursor"></span></div>
+  <div class="item sel"><b style="background:#ff7a2f">B</b>Brave Origin</div>
+  <div class="item"><b style="background:var(--cian)">Bz</b>Bazaar</div>
+  <div class="item"><b style="background:var(--amarillo)">K</b>kitty</div>
+  <div class="item"><b style="background:var(--magenta);color:#fff">A</b>Archivos</div>
+  <div class="item"><b style="background:var(--rojo)">⚙</b>Ajustes</div>
+  <div class="pie"><span>SÚPER + ESPACIO</span><span>5 resultados</span></div>
+</div>
+
+<!-- notificación -->
+<div class="notif"><div class="franja"></div><div class="c">
+  <h4>Actualizaciones <i>ahora</i></h4>
+  <p>Hay 12 paquetes listos para actualizar.</p>
+  <div class="acc"><span>Actualizar</span><span>Después</span></div>
+</div></div>
+
+<!-- dock -->
+<div class="dock">
+  <b class="on" style="background:var(--amarillo)">K</b>
+  <b class="on" style="background:#ff7a2f">B</b>
+  <b style="background:var(--magenta);color:#fff">A</b>
+  <b style="background:var(--cian)">Bz</b>
+  <b style="background:var(--rojo)">⚙</b>
+</div>
+<div class="etiqueta">Maqueta · MAOSPIX-ROCK-LABWC</div>
+<script>if(location.hash==="#claro")document.body.className="claro";</script>
+</body></html>

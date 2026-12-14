@@ -1,0 +1,14 @@
+[Unit]
+Description=MaosPix: teclado numérico encendido en las consolas de texto
+DefaultDependencies=no
+After=systemd-vconsole-setup.service
+Before=getty.target display-manager.service
+
+[Service]
+Type=oneshot
+# Bloq Num encendido (y como estado por defecto) en las consolas tty1 a tty6
+ExecStart=/bin/sh -c 'for t in /dev/tty1 /dev/tty2 /dev/tty3 /dev/tty4 /dev/tty5 /dev/tty6; do [ -e "$t" ] && setleds -D +num < "$t" || true; done'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=getty.target

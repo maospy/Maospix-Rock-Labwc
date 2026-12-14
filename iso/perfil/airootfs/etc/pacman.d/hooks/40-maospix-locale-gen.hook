@@ -1,0 +1,13 @@
+# remove from airootfs!
+# Genera los idiomas de la sesión en vivo (español) al armar la ISO.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = glibc
+
+[Action]
+Description = Generando idiomas (es_PY, es_ES, en_US)...
+When = PostTransaction
+Depends = glibc
+Exec = /usr/bin/locale-gen

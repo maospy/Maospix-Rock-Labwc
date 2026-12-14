@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Comment=Asistente de programación con IA de Anthropic (en la terminal)
+# MaosPix: solo aparece si está instalado (Instalar apps → IA); abre una terminal con el programa
+TryExec=claude
+Exec=kitty --title "Claude Code" -e claude
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;X-MaosPix-IA;
+Keywords=ia;ai;terminal;programar;

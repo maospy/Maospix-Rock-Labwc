@@ -1,0 +1,36 @@
+mode = "dark"
+
+# Itauguá: hilos de ñandutí sobre la noche del lago Ypacaraí
+accent = "#e8578c"
+selection = "#3a2440"
+muted = "#6a5878"
+
+background = "#14111f"
+dark_background = "#0e0b17"
+darker_background = "#08060e"
+lighter_background = "#221c33"
+
+foreground = "#f4ede4"
+dark_foreground = "#7a6c88"
+light_foreground = "#d9cfdf"
+bright_foreground = "#fffaf3"
+
+red = "#e2504c"
+yellow = "#f2b33d"
+orange = "#f08a3c"
+green = "#7cc576"
+cyan = "#3fc1c9"
+blue = "#5b8fe0"
+magenta = "#b36ae0"
+brown = "#a0764e"
+
+bright_red = "#f0716d"
+bright_yellow = "#ffc95e"
+bright_green = "#9ad993"
+bright_cyan = "#66d6dc"
+bright_blue = "#7eaaf0"
+bright_magenta = "#c98ceb"
+
+# Rosa, oro y celeste, como los hilos de un ñandutí
+hyprland_active_border = "rgba(e8578cee) rgba(f2b33dee) rgba(3fc1c9ee) 45deg"
+hyprland_inactive_border = "rgba(4a3d5caa)"
