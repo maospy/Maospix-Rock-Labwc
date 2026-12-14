@@ -24,10 +24,16 @@ if [[ -d "$TRABAJO" ]]; then sudo rm -rf -- "$TRABAJO"; fi
 mkdir -p "$TRABAJO"/{paquete,repo} "$SALIDA"
 
 echo "==> 1/5 Construyendo el paquete maospix-arch-labwc"
-# makepkg toma los archivos del repo ($startdir/..): se copia el repo entero a un lugar temporal
+# makepkg toma los archivos del repo ($startdir/..): se copia a un lugar temporal el ÚLTIMO COMMIT
+# (git archive), no la carpeta tal cual. En modo desarrollo cambiar de tema o de dock reescribe
+# archivos del repo (config/*/tema*, dock.jsonc): así no se cuelan en la ISO.
 mkdir -p "$TRABAJO/fuente"
-tar -C "$REPO" --exclude=./.git --exclude=./referencia-kit --exclude=./paquete/pkg --exclude=./paquete/src \
-    --exclude='*.pkg.tar.*' -cf - . | tar -C "$TRABAJO/fuente" -xf -
+if [[ -n $(git -C "$REPO" status --porcelain) ]]; then
+    echo "    Aviso: estos cambios sin commit NO van a la ISO:"
+    git -C "$REPO" status --short | sed 's/^/      /'
+fi
+echo "    Commit: $(git -C "$REPO" log -1 --format='%h %s')"
+git -C "$REPO" archive --format=tar HEAD | tar -C "$TRABAJO/fuente" -xf -
 ( cd "$TRABAJO/fuente/paquete" && PKGDEST="$TRABAJO/repo" makepkg -f --nodeps --noconfirm >/dev/null )
 
 echo "==> 1/5 (AUR) Compilando los paquetes de AUR (iso/paquetes-aur.txt)"

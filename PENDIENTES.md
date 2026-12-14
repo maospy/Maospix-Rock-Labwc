@@ -30,8 +30,9 @@ pisar las de HyprNoct.
 - [x] Fondos nuevos de ROCK Brutal: voxel de Paraguay hechos con ChatGPT, en 4K (02–07).
 - [x] swaylock con los colores del tema: maospix-theme reescribe `config/swaylock/config` entero; la imagen es el fondo elegido (`~/.config/maospix/fondo`).
 - [x] Vista previa (preview.png) de ROCK Brutal.
-- [ ] Nota: en modo desarrollo (~/.config enlazado al repo) cambiar de tema modifica los archivos
-      `tema*` del repo; antes de un commit, volver a `maospix-theme set rock-brutal`.
+- [x] Nota: en modo desarrollo cambiar de tema modifica los archivos `tema*` del repo. La ISO se
+      construye desde el último commit (git archive), así que esos cambios no se cuelan; al hacer
+      commit, no incluirlos.
 
 ## Paso 4: Centro ROCK (hecho el 2026-12-14, falta probarlo a fondo)
 - [x] `bin/maospix-menu` con fuzzel: apps, instalar apps, audio, red, Bluetooth, pantallas, fondos,
