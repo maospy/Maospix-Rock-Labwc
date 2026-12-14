@@ -29,9 +29,9 @@ instalada() {  # todos sus paquetes instalados
     for p in $(campo "$1" 4); do pacman -Qq "$p" >/dev/null 2>&1 || return 1; done
 }
 
-# Abre un comando en una terminal: si sale bien se cierra sola a los 10 s; si falla, espera Enter.
+# Abre un comando en una terminal: si sale bien se cierra al terminar; si falla, espera Enter.
 en_terminal() {
-    $TERMINAL --title "MaosPix: apps" -e bash -c "$1; r=\$?; echo; if [ \$r = 0 ]; then read -t 10 -rp 'Listo. La ventana se cierra sola en 10 s (Enter para cerrar ya).'; else read -rp 'Hubo un error: revisa los mensajes. Pulsa Enter para cerrar.'; fi" &
+    $TERMINAL -o close_on_child_death=yes --title "MaosPix: apps" -e bash -c "$1 || { echo; read -rp 'Hubo un error: revisa los mensajes. Pulsa Enter para cerrar.'; }" &
 }
 
 aviso() { notify-send -a "MAOSPIX-ROCK" "MAOSPIX-ROCK" "$1" >/dev/null 2>&1 || true; }

@@ -30,7 +30,7 @@ aplicar() {
     local f="$ENLACE"
     [ -e "$f" ] || f="$SERIE"
     pkill -x swaybg
-    setsid -f swaybg -i "$f" -m fill >/dev/null 2>&1
+    setsid -f swaybg -i "$f" -m fill </dev/null >/dev/null 2>&1
 }
 
 poner() {

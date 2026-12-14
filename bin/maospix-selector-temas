@@ -98,10 +98,10 @@ if [ "$elegido" = "$INSTALAR" ]; then
           --placeholder "https://github.com/autor/tema  (cópiala del navegador y pulsa Enter)" </dev/null) || exit 0
     url=$(printf '%s' "$url" | tr -d '[:space:]')
     [ -n "$url" ] || exit 0
-    # La instalación en una terminal, para ver el progreso; si sale bien se cierra sola a los 10 s
-    setsid -f kitty --title "MAOSPIX-ROCK" -e bash -c 'maospix-theme install "$1"; r=$?; echo
-        if [ $r = 0 ]; then read -t 10 -rp "Listo. La ventana se cierra sola en 10 s (Enter para cerrar ya)."
-        else read -rp "Hubo un error: revisa los mensajes. Pulsa Enter para cerrar."; fi' _ "$url" >/dev/null 2>&1
+    # La instalación en una terminal, para ver el progreso; si sale bien se cierra al terminar
+    setsid -f kitty -o close_on_child_death=yes --title "MAOSPIX-ROCK" -e bash -c \
+        'maospix-theme install "$1" || { echo; read -rp "Hubo un error: revisa los mensajes. Pulsa Enter para cerrar."; }' \
+        _ "$url" </dev/null >/dev/null 2>&1
 elif [ -n "$elegido" ] && [ "$elegido" != "$actual" ]; then
     maospix-theme set "$elegido"
 fi

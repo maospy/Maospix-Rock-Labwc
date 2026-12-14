@@ -39,7 +39,7 @@ fi
 # (labwc deja que otro programa tome el bloqueo abandonado).
 setsid -f bash -c '
     quickshell -p "$1" >/dev/null 2>&1 || swaylock
-' _ "$DIR"
+' _ "$DIR" </dev/null >/dev/null 2>&1
 
 # Dar tiempo a que el bloqueo se active (swayidle espera a este comando antes de suspender)
 sleep 1

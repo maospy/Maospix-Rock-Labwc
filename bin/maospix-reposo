@@ -16,7 +16,7 @@ arrancar() {
         timeout 600 'maospix-bloquear' \
         timeout 900 'wlopm --off \*' \
         resume 'wlopm --on \*' \
-        before-sleep 'maospix-bloquear' >/dev/null 2>&1
+        before-sleep 'maospix-bloquear' </dev/null >/dev/null 2>&1
 }
 
 case "${1:-}" in
