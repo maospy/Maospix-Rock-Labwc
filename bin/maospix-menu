@@ -56,9 +56,9 @@ elegir() {
     printf '%s\n' "$r"
 }
 
-# Abre un comando en una terminal y espera Enter antes de cerrarla.
+# Abre un comando en una terminal: si sale bien se cierra sola a los 10 s; si falla, espera Enter.
 en_terminal() {
-    setsid -f $TERMINAL --title "MAOSPIX-ROCK" -e bash -c "$1; echo; read -rp 'Listo. Pulsa Enter para cerrar.'" >/dev/null 2>&1
+    setsid -f $TERMINAL --title "MAOSPIX-ROCK" -e bash -c "$1; r=\$?; echo; if [ \$r = 0 ]; then read -t 10 -rp 'Listo. La ventana se cierra sola en 10 s (Enter para cerrar ya).'; else read -rp 'Hubo un error: revisa los mensajes. Pulsa Enter para cerrar.'; fi" >/dev/null 2>&1
 }
 
 # Lanza una app gráfica separada del menú.
@@ -89,7 +89,7 @@ menu_principal() {
             "Portapapeles")          maospix-portapapeles ;;
             "Utilidades")            menu_utilidades ;;
             "Configuración")         menu_configuracion ;;
-            "Actualizar el sistema") en_terminal "yay -Syu; hay flatpak && flatpak update" ;;
+            "Actualizar el sistema") en_terminal "maospix-actualizar" ;;
             "Sistema")               menu_sistema ;;
             *)                       return 0 ;;
         esac

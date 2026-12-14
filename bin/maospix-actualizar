@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# maospix-actualizar: pone al día todo el sistema sin parar a preguntar:
+# repos de Arch y AUR (yay) y apps de Flathub. Solo pide la contraseña una vez, al principio.
+# Lo usan el Centro ROCK ("Actualizar el sistema") y el comando  actualizar  de la terminal.
+set -u
+
+aviso() { command -v notify-send >/dev/null && notify-send -a "MAOSPIX-ROCK" "$@"; }
+
+echo "==> Actualizando MAOSPIX-ROCK: repos de Arch, AUR y apps de Flathub"
+echo "    Te pedirá tu contraseña una vez. Después sigue sola: no hace falta tocar nada."
+echo
+
+fallo=0
+# --noconfirm y --answer*: sin preguntas a mitad de camino.
+# --sudoloop: mantiene sudo activo mientras compila AUR, para que no vuelva a pedir la contraseña.
+yay -Syu --noconfirm --sudoloop --removemake \
+    --answerdiff None --answerclean None --answeredit None || fallo=1
+
+if command -v flatpak >/dev/null; then
+    echo
+    echo "==> Apps de Flathub"
+    flatpak update -y --noninteractive || fallo=1
+fi
+
+echo
+if [ "$fallo" = 0 ]; then
+    echo "==> Sistema al día."
+    aviso "✅ Sistema al día" "Repos de Arch, AUR y Flathub actualizados."
+else
+    echo "==> Hubo un problema. Revisa los mensajes de arriba (¿hay internet?)."
+    aviso -u critical "Actualización con errores" "Revisa la ventana de la terminal."
+fi
+exit "$fallo"
