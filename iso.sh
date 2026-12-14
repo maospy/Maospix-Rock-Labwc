@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compila la ISO de MaosPix dentro de tmux (sesión "iso-labwc"), o vuelve a ella si ya está corriendo.
-# Uso:  bash iso.sh   (desde la carpeta maospix-hyprNoct)
+# Uso:  bash iso.sh   (desde la carpeta maospix-labwc)
 # ISO pública, sin la llave de depuración:  MAOSPIX_DEPURACION=0 bash iso.sh
 # Dentro de tmux: Ctrl + B, soltar, D  -> la deja trabajando sola y vuelves a la terminal.
 # El avance queda también en ~/maospix-labwc-iso.log

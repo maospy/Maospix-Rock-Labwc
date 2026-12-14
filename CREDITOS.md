@@ -3,11 +3,13 @@
 **MAOSPIX-ROCK-LABWC** existe gracias a estos proyectos. Muchas gracias.
 
 - **[Arch Linux](https://archlinux.org)**: la base del sistema, sus repositorios, su kernel, `archiso` y `archinstall`.
-- **[CachyOS](https://cachyos.org)**: la configuración de Hyprland + Noctalia (`cachyos-hypr-noctalia`, GPL) sobre la que se construyó MaosPix, y la edición anterior Maospix-CACHY-HYPR.
-- **[Hyprland](https://hypr.land)**: el compositor.
-- **[Noctalia](https://noctalia.dev)**: la barra, el dock y los paneles.
+- **[MAOSPIX-ROCK-HYPRNOCT](https://github.com/maospy/Maospix-Rock-HyprNoct)**: la edición hermana de la que viene el instalador y la base del sistema (que a su vez se construyó sobre la configuración `cachyos-hypr-noctalia` de [CachyOS](https://cachyos.org), GPL).
+- **[labwc](https://labwc.github.io)** (GPL-2.0): el compositor.
+- **[Waybar](https://github.com/Alexays/Waybar)** (MIT): la barra y el dock.
+- **[fuzzel](https://codeberg.org/dnkl/fuzzel)** (MIT): el lanzador. **[mako](https://github.com/emersion/mako)** (MIT): las notificaciones.
+- **[Chakra Petch](https://github.com/m4rc1e/Chakra-Petch)** (SIL OFL 1.1): la letra de MAOSPIX-ROCK.
+- **[Bruteon](https://github.com/Darkkal44/Bruteon)**: la inspiración del estilo neo brutalista (no se usó su código).
 - **[SDDM](https://github.com/sddm/sddm)**: la pantalla de inicio de sesión (con tema propio de MaosPix).
-- **[Walker](https://github.com/abenz1267/walker)** y **[Elephant](https://github.com/abenz1267/elephant)** (GPL-3.0): el lanzador de aplicaciones.
 - **[yay](https://github.com/Jguer/yay)** (GPL-3.0) y **[AUR](https://aur.archlinux.org)**: los paquetes de la comunidad.
 - **[Omarchy](https://omarchy.org)**: la idea del menú único, el formato de temas (`colors.toml`) y el estilo del instalador.
 - **[Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor)** (GPL-3.0): el cursor.

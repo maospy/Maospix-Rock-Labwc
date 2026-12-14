@@ -25,11 +25,11 @@
     <cornerRadius>0</cornerRadius>
     <keepBorder>yes</keepBorder>
     <dropShadows>no</dropShadows>
-    <font place="ActiveWindow"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
-    <font place="InactiveWindow"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
-    <font place="MenuHeader"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
-    <font place="MenuItem"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
-    <font place="OnScreenDisplay"><name>Montserrat</name><size>11</size><weight>bold</weight></font>
+    <font place="ActiveWindow"><name>Chakra Petch</name><size>11</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>Chakra Petch</name><size>11</size><weight>bold</weight></font>
+    <font place="MenuHeader"><name>Chakra Petch</name><size>11</size><weight>bold</weight></font>
+    <font place="MenuItem"><name>Chakra Petch</name><size>11</size><weight>bold</weight></font>
+    <font place="OnScreenDisplay"><name>Chakra Petch</name><size>11</size><weight>bold</weight></font>
   </theme>
 
   <windowSwitcher preview="yes" outlines="yes">

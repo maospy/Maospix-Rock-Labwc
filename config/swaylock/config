@@ -1,7 +1,7 @@
 # swaylock de MAOSPIX-ROCK-LABWC (SUPER + L). Opciones: man swaylock
 image=/usr/share/maospix/fondos/rock-brutal.png
 scaling=fill
-font=Montserrat
+font=Chakra Petch
 indicator-radius=110
 indicator-thickness=14
 show-failed-attempts

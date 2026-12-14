@@ -115,7 +115,7 @@ fi
 [[ -n $IDIOMA ]] || IDIOMA=es_PY.UTF-8
 
 titulo "Paso 1 de $PASOS · Teclado"
-# Nombre | mapa de consola | distribución XKB (Hyprland) | variante XKB
+# Nombre | mapa de consola | distribución XKB (labwc) | variante XKB
 TECLADOS=(
     "Latinoamericano|la-latin1|latam|"
     "Español (España)|es|es|"

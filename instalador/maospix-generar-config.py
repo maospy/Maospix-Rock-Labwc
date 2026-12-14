@@ -84,7 +84,7 @@ def main() -> None:
     p.add_argument('--equipo', default='maospix')
     p.add_argument('--zona', default='America/Asuncion')
     p.add_argument('--teclado', default='la-latin1', help='mapa de teclado de consola')
-    p.add_argument('--xkb', default='', help='distribución XKB para Hyprland (latam, es, us…)')
+    p.add_argument('--xkb', default='', help='distribución XKB para labwc (latam, es, us…)')
     p.add_argument('--variante', default='', help='variante XKB (intl…), opcional')
     p.add_argument('--idioma', default='es_PY.UTF-8')
     p.add_argument('--cargador', choices=['limine', 'grub'], default='limine')

@@ -4,7 +4,7 @@
    cian #22e8ff, amarillo #ffe14d. */
 
 * {
-    font-family: "Montserrat", "JetBrainsMono Nerd Font", sans-serif;
+    font-family: "Chakra Petch", "JetBrainsMono Nerd Font", sans-serif;
     font-weight: bold;
     font-size: 15px;
     min-height: 0;
@@ -45,6 +45,7 @@ tooltip label { color: #eef2fb; }
     background: #ffe14d url("/usr/share/maospix/logo/maospix-128.png") no-repeat 8px center;
     background-size: 30px 30px;
     color: #05060c;
+    font-style: italic;
     padding-left: 46px;
     letter-spacing: 1px;
 }
@@ -52,7 +53,8 @@ tooltip label { color: #eef2fb; }
 #clock {
     background: #ff2d55;
     color: #05060c;
-    font-size: 16px;
+    font-style: italic;
+    font-size: 17px;
     letter-spacing: 1px;
 }
 

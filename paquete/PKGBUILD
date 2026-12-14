@@ -24,7 +24,7 @@ depends=(
   'fastfetch' 'micro' 'btop' 'fish'
   # Apariencia
   'adw-gtk-theme' 'qt6ct' 'papirus-icon-theme' 'breeze-icons'
-  'ttf-montserrat' 'ttf-jetbrains-mono-nerd'
+  'ttf-jetbrains-mono-nerd'
   'noto-fonts' 'noto-fonts-emoji' 'ttf-meslo-nerd' 'awesome-terminal-fonts'
   # Sistema
   'brightnessctl' 'ddcutil' 'gnome-keyring' 'xorg-xhost'
@@ -90,6 +90,10 @@ package() {
   install -Dm644 assets/acceso/fondo-acceso.jpg "$pkgdir/usr/share/sddm/themes/maospix/fondo.jpg"
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/sddm/themes/maospix/logo.png"
   install -Dm644 sistema/sddm/maospix.conf "$pkgdir/usr/lib/sddm/sddm.conf.d/maospix.conf"
+
+  # Letra de MAOSPIX-ROCK: Chakra Petch (SIL OFL 1.1, github.com/m4rc1e/Chakra-Petch)
+  install -Dm644 assets/fuentes/chakra-petch/*.ttf -t "$pkgdir/usr/share/fonts/chakra-petch/"
+  install -Dm644 assets/fuentes/chakra-petch/OFL.txt "$pkgdir/usr/share/licenses/$pkgname/ChakraPetch-OFL.txt"
 
   # labwc: tema de ventanas ROCK-Brutal, sesión de la pantalla de acceso, fondo de serie y atajos
   install -Dm644 sistema/labwc-tema/ROCK-Brutal/labwc/themerc "$pkgdir/usr/share/themes/ROCK-Brutal/labwc/themerc"
