@@ -7,6 +7,7 @@
   maospix-theme install <url-git>    instala un tema de Omarchy (y lo aplica)
   maospix-theme remove <nombre>      borra un tema instalado
   maospix-theme backgrounds          carpeta de fondos del tema activo
+  maospix-theme preview <nombre>     imagen de muestra del tema (preview.png o su primer fondo)
   maospix-theme init                 aplica ROCK Brutal si todavía no hay tema (primer inicio)
 
 Qué aplica de un tema:
@@ -498,6 +499,12 @@ def main(argv):
         install(" ".join(args))
     elif cmd == "remove" and len(args) == 1:
         remove(args[0])
+    elif cmd == "preview" and len(args) == 1:
+        # Imagen de muestra del tema (selector de temas): preview.png o, si no tiene, su primer fondo
+        d = theme_dir(args[0])
+        prev = [d / f for f in ("preview.png", "preview.jpg") if (d / f).is_file()]
+        bgs = backgrounds(args[0]) if d.is_dir() else []
+        print(prev[0] if prev else (bgs[0] if bgs else ""))
     elif cmd == "backgrounds":
         bgs = backgrounds(current()) if current() else []
         print(bgs[0].parent if bgs else "")

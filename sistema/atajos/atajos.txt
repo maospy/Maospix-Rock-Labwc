@@ -1,6 +1,7 @@
 SUPER + Espacio            Aplicaciones (fuzzel)
 SUPER + ALT + Espacio      Centro ROCK (menú MAOSPIX)
 SUPER + CTRL + Espacio     Siguiente fondo de pantalla
+SUPER + SHIFT + ALT + Esp. Selector de temas (con vista previa)
 SUPER + F1                 Esta lista de atajos
 SUPER + Enter              Terminal (kitty)
 SUPER + E                  Archivos (Dolphin)

@@ -15,6 +15,7 @@ depends=(
   'labwc' 'xorg-xwayland' 'sddm'
   'waybar' 'fuzzel' 'mako' 'swaybg' 'swayidle' 'swaylock' 'wlopm'
   'quickshell'                             # pantalla de bloqueo ROCK (swaylock queda de reserva)
+  'rofi'                                   # selector de temas con vista previa (Wayland nativo)
   'xdg-desktop-portal-wlr' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
   'kanshi' 'wlr-randr' 'nwg-displays' 'nwg-look'
   'network-manager-applet' 'blueman' 'polkit-gnome'

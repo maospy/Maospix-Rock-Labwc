@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# maospix-selector-temas: elegir tema viendo su vista previa (SUPER + SHIFT + ALT + Espacio).
+# Una cuadrícula de rofi (Wayland) con estilo ROCK y los colores del tema activo.
+# Sin rofi, abre la lista de temas del Centro ROCK (fuzzel).
+set -u
+
+command -v rofi >/dev/null || exec maospix-menu temas
+# Si ya está abierto, esta tecla lo cierra
+pkill -x rofi && exit 0
+
+# Colores del tema activo (los escribe maospix-theme para la pantalla de bloqueo)
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/maospix"
+[ -f "$CONF/bloqueo-colores" ] && . "$CONF/bloqueo-colores"
+: "${ROCK_FONDO:=#0a0c18}" "${ROCK_ISLA:=#161b2e}" "${ROCK_CONTORNO:=#05060c}" "${ROCK_TEXTO:=#eef2fb}"
+: "${ROCK_TENUE:=#7d869f}" "${ROCK_ACENTO:=#22e8ff}" "${ROCK_AMARILLO:=#ffe14d}"
+: "${ROCK_SOBRE_ACENTO:=#05060c}" "${ROCK_SOBRE_AMARILLO:=#05060c}"
+
+ESTILO="
+* {
+    font: \"Chakra Petch Bold 12\";
+    background-color: transparent;
+    text-color: $ROCK_TEXTO;
+}
+window {
+    width: 960px;
+    background-color: $ROCK_ISLA;
+    border: 4px;
+    border-color: $ROCK_TEXTO;
+    border-radius: 14px;
+    padding: 20px;
+}
+mainbox { spacing: 18px; children: [ inputbar, listview ]; }
+inputbar { spacing: 12px; children: [ prompt, entry ]; }
+prompt {
+    background-color: $ROCK_ACENTO;
+    text-color: $ROCK_SOBRE_ACENTO;
+    border: 3px; border-color: $ROCK_CONTORNO; border-radius: 9px;
+    padding: 8px 14px;
+}
+entry {
+    background-color: $ROCK_FONDO;
+    border: 3px; border-color: $ROCK_TENUE; border-radius: 9px;
+    padding: 8px 14px;
+    placeholder: \"Buscar tema…\";
+    placeholder-color: $ROCK_TENUE;
+}
+listview {
+    columns: 3; lines: 2;
+    spacing: 16px;
+    fixed-height: true; fixed-columns: true;
+    scrollbar: false; cycle: true;
+}
+element {
+    orientation: vertical;
+    spacing: 8px;
+    padding: 10px;
+    background-color: $ROCK_FONDO;
+    border: 3px; border-color: $ROCK_CONTORNO; border-radius: 11px;
+}
+element selected {
+    background-color: $ROCK_AMARILLO;
+    border-color: $ROCK_TEXTO;
+}
+element-icon { size: 160px; horizontal-align: 0.5; }
+element-text {
+    horizontal-align: 0.5;
+    text-color: inherit;
+}
+element selected element-text { text-color: $ROCK_SOBRE_AMARILLO; }
+"
+
+actual=$(maospix-theme current)
+elegido=$(
+    maospix-theme list | sed -E 's/^[* ]+//' | while IFS= read -r t; do
+        etiqueta="$t"; [ "$t" = "$actual" ] && etiqueta="$t (actual)"
+        printf '%s\0icon\x1f%s\n' "$etiqueta" "$(maospix-theme preview "$t")"
+    done | rofi -dmenu -i -show-icons -p "🎨 Temas" -theme-str "$ESTILO" \
+                -selected-row "$(maospix-theme list | grep -n '^\*' | cut -d: -f1 | awk '{print $1-1}')"
+) || exit 0
+
+elegido="${elegido% (actual)}"
+[ -n "$elegido" ] && [ "$elegido" != "$actual" ] && maospix-theme set "$elegido"

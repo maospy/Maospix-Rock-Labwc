@@ -64,6 +64,7 @@
     <keybind key="W-space"><action name="Execute" command="fuzzel" /></keybind>
     <keybind key="W-A-space"><action name="Execute" command="maospix-menu" /></keybind>
     <keybind key="W-C-space"><action name="Execute" command="maospix-fondo --siguiente" /></keybind>
+    <keybind key="W-S-A-space"><action name="Execute" command="maospix-selector-temas" /></keybind>
     <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
     <keybind key="W-e"><action name="Execute" command="dolphin" /></keybind>
     <keybind key="W-w"><action name="Execute" command="brave-origin" /></keybind>
