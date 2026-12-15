@@ -108,7 +108,8 @@ package() {
   install -Dm644 assets/fuentes/chakra-petch/OFL.txt "$pkgdir/usr/share/licenses/$pkgname/ChakraPetch-OFL.txt"
 
   # labwc: tema de ventanas ROCK-Brutal, sesión de la pantalla de acceso, fondo de serie y atajos
-  install -Dm644 sistema/labwc-tema/ROCK-Brutal/labwc/themerc "$pkgdir/usr/share/themes/ROCK-Brutal/labwc/themerc"
+  # themerc y los dibujos de los botones (10 px, más grandes que los de serie de labwc)
+  install -Dm644 sistema/labwc-tema/ROCK-Brutal/labwc/{themerc,*.xbm} -t "$pkgdir/usr/share/themes/ROCK-Brutal/labwc/"
   install -Dm644 sistema/wayland-sessions/maospix.desktop -t "$pkgdir/usr/share/wayland-sessions/"
   install -Dm644 assets/fondos-labwc/rock-brutal.png -t "$pkgdir/usr/share/maospix/fondos/"
   install -Dm644 sistema/atajos/atajos.txt -t "$pkgdir/usr/share/maospix/"

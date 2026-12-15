@@ -15,16 +15,11 @@
     <cascadeOffset x="40" y="34" />
   </placement>
 
-  <!-- Las ventanas principales se abren maximizadas. Los diálogos (Guardar, Abrir, contraseña…)
-       no: tienen otro tipo. Las herramientas pequeñas de abajo vuelven a su tamaño normal. -->
+  <!-- Las ventanas principales se abren maximizadas. Los diálogos (Guardar, Abrir, avisos…) no:
+       tienen otro tipo. (UnMaximize en otra regla no sirve de excepción: corre antes de que se
+       aplique el maximizado.) -->
   <windowRules>
     <windowRule identifier="*" type="normal"><action name="Maximize" /></windowRule>
-    <windowRule identifier="org.gnome.Calculator"><action name="UnMaximize" /></windowRule>
-    <windowRule identifier="org.pulseaudio.pavucontrol"><action name="UnMaximize" /></windowRule>
-    <windowRule identifier="blueman-manager"><action name="UnMaximize" /></windowRule>
-    <windowRule identifier="nm-connection-editor"><action name="UnMaximize" /></windowRule>
-    <windowRule identifier="polkit-gnome-authentication-agent-1"><action name="UnMaximize" /></windowRule>
-    <windowRule identifier="com.gabm.satty"><action name="UnMaximize" /></windowRule>
   </windowRules>
 
   <theme>
