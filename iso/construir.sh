@@ -149,7 +149,7 @@ echo "==> 3/5 y 4/5: repo sin internet y mkarchiso (pide sudo una sola vez; tard
 U_ID=$(id -u); G_ID=$(id -g)
 sudo sh -c '
     set -e
-    T=$1 P=$2 U=$3 G=$4 CACHE=$5 LISTA=$6
+    T=$1 P=$2 U=$3 G=$4 CACHE=$5 LISTA=$6 S=$7
     OFF="$P/airootfs/opt/maospix/repo"
     DB="$T/pacman-db"
     mkdir -p "$DB" "$CACHE" "$OFF"
@@ -170,11 +170,34 @@ sudo sh -c '
     # En la caché se queda solo la última versión de cada paquete
     paccache -q -r -k1 -c "$CACHE" || true
 
+    # Driver del Cudy WU900H en el sistema EN VIVO (para instalar con ese Wi-Fi). Se compila como el
+    # usuario, para el kernel que va a llevar la ISO (el de los headers recién descargados).
+    H=$(grep "^linux-headers-[0-9]" "$T/archivos.txt" | head -1)
+    K=$(grep "^linux-[0-9]" "$T/archivos.txt" | head -1)
+    AIC=$(ls "$T"/repo/aic8800d80-mcu1-dkms-*.pkg.tar.zst 2>/dev/null | head -1)
+    CUDY_OK=0
+    if [ -n "$H" ] && [ -n "$AIC" ] && [ "${H#linux-headers-}" = "${K#linux-}" ] && \
+       setpriv --reuid="$U" --regid="$G" --clear-groups bash "$S" "$CACHE/$H" "$AIC" "$P/airootfs" "$T"; then
+        CUDY_OK=1
+    else
+        echo "    AVISO: la ISO irá SIN el driver del Cudy en el sistema en vivo (el sistema instalado sí lo tendrá)" >&2
+    fi
+
     echo "==> 4/5 mkarchiso"
     unshare --mount --propagation private -- mkarchiso -v -w "$T/work" -o "$T/iso" "$P"
+    # Comprobación: el kernel de la ISO tiene que ser el mismo para el que se compiló el driver
+    if [ "$CUDY_OK" = 1 ]; then
+        KV=$(cat "$T/cudy-vivo/kernel")
+        if [ -d "$T/work/x86_64/airootfs/usr/lib/modules/$KV/kernel" ] && \
+           grep -q "aic8800_fdrv" "$T/work/x86_64/airootfs/usr/lib/modules/$KV/modules.dep"; then
+            echo "    driver del Cudy en el sistema en vivo: OK (kernel $KV)"
+        else
+            echo "    AVISO: el driver del Cudy NO quedó registrado en el kernel de la ISO" >&2
+        fi
+    fi
     chown -R "$U:$G" "$T/iso"
     rm -rf -- "$T/work" "$DB"
-' maospix "$TRABAJO" "$PERFIL" "$U_ID" "$G_ID" "$CACHE" "$LISTA"
+' maospix "$TRABAJO" "$PERFIL" "$U_ID" "$G_ID" "$CACHE" "$LISTA" "$REPO/iso/driver-cudy-vivo.sh"
 
 echo "==> 5/5 Resultado"
 # Las ISOs anteriores pasan a anteriores/ para que en la carpeta quede solo la nueva
