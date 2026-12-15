@@ -83,7 +83,7 @@ menu_principal() {
             "Audio")                 menu_audio ;;
             "Red y wifi")            abrir nm-connection-editor ;;
             "Bluetooth")             abrir blueman-manager ;;
-            "Pantallas")             abrir nwg-displays ;;
+            "Pantallas")             maospix-pantallas panel ;;
             "Temas")                 menu_temas ;;
             "Fondos")                menu_fondos ;;
             "Capturas")              menu_capturas ;;

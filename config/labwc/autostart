@@ -11,6 +11,9 @@ gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1
 # Tema: en el primer inicio aplica ROCK Brutal (colores de barra, lanzador, avisos, terminal y ventanas)
 maospix-theme init >/dev/null 2>&1
 
+# Pantallas: la escala y la resolución elegidas en el panel (maospix-pantallas panel)
+maospix-pantallas restaurar >/dev/null 2>&1
+
 # Fondo de pantalla: el elegido (~/.config/maospix/fondo) o el de serie.
 # --aplicar deja siempre un solo swaybg (en el primer inicio el tema ya lanzó uno)
 maospix-fondo --aplicar

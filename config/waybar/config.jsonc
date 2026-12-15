@@ -22,6 +22,7 @@
     "modules-right": [
       "custom/ssh",
       "custom/luz",
+      "custom/pantalla",
       "custom/cafeina",
       "cpu",
       "memory",
@@ -54,6 +55,14 @@
       "interval": 60,
       "signal": 10,
       "on-click": "maospix-luz-nocturna alternar"
+    },
+    "custom/pantalla": {
+      "exec": "maospix-pantallas barra",
+      "return-type": "json",
+      "interval": 30,
+      "signal": 11,
+      "on-click": "maospix-pantallas panel",
+      "on-click-right": "maospix-pantallas avanzado"
     },
     "custom/cafeina": {
       "exec": "maospix-reposo estado",

@@ -102,6 +102,8 @@ package() {
 
   # Pantalla de bloqueo ROCK (Quickshell): la lanza maospix-bloquear
   install -Dm644 sistema/bloqueo/*.qml -t "$pkgdir/usr/share/maospix/bloqueo/"
+  # Panel de pantallas ROCK (Quickshell): escala y resolución; lo abre maospix-pantallas panel
+  install -Dm644 sistema/pantallas/*.qml -t "$pkgdir/usr/share/maospix/pantallas/"
 
   # Letra de MAOSPIX-ROCK: Chakra Petch (SIL OFL 1.1, github.com/m4rc1e/Chakra-Petch)
   install -Dm644 assets/fuentes/chakra-petch/*.ttf -t "$pkgdir/usr/share/fonts/chakra-petch/"
