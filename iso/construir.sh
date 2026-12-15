@@ -112,6 +112,14 @@ install -Dm644 /usr/lib/grub/x86_64-efi/smbios.mod "$PERFIL/grub/x86_64-efi/smbi
 install -Dm755 "$REPO/instalador/maospix-instalar" "$PERFIL/airootfs/usr/local/bin/maospix-instalar"
 install -Dm644 "$REPO/instalador/maospix-generar-config.py" "$REPO/instalador/paquetes.txt" \
                -t "$PERFIL/airootfs/usr/share/maospix/instalador/"
+# Identidad MAOSPIX-ROCK (del último commit): el logo en Braille y la fuente de consola que lo
+# puede dibujar (la carga /etc/vconsole.conf). Las herramientas de assets/branding/herramientas no van.
+MARCA="$TRABAJO/fuente/assets/branding"
+install -Dm644 "$MARCA/maospix-rock-tty.ansi" "$MARCA/maospix-rock.ansi" -t "$PERFIL/airootfs/usr/share/maospix/branding/"
+install -Dm644 "$MARCA/maospix-rock16.psfu.gz" -t "$PERFIL/airootfs/usr/share/kbd/consolefonts/"
+# Bienvenida de la consola: el logo (16 colores) encima del texto de /etc/motd
+{ echo; sed 's/^/  /' "$MARCA/maospix-rock-tty.ansi"; cat "$PERFIL/airootfs/etc/motd"; } > "$PERFIL/motd.nuevo"
+mv "$PERFIL/motd.nuevo" "$PERFIL/airootfs/etc/motd"
 # Lista de lo que hay que meter en el repo de la ISO: paquetes del sistema + los que pone archinstall
 LISTA="$TRABAJO/paquetes-instalacion.txt"
 # Los paquetes propios (MaosPix y los de AUR) no se "descargan" (pacman no copia paquetes de

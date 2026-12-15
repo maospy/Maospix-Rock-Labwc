@@ -16,11 +16,22 @@ dmesg -n 1 2>/dev/null
 
 # En la consola de texto (tty) se usa la paleta MaosPix: fondo azul marino y acentos cian/magenta.
 # Orden de setvtrgb: negro rojo verde amarillo azul magenta cian blanco, y sus versiones brillantes.
+# Los colores 1 (rojo granate), 5 (magenta oscuro) y 9 (rojo neón) son los del logo MAOSPIX-ROCK.
+# Logo (Braille): en la ISO está en /usr/share/maospix/branding; si no, se busca en el repositorio.
+BRANDING=/usr/share/maospix/branding
+[[ -d $BRANDING ]] || BRANDING=$(dirname -- "$(realpath -- "$0")")/../assets/branding
 if [[ $(tty) == /dev/tty* ]]; then
+    # Fuente de consola con los caracteres Braille del logo (vconsole.conf ya la carga al arrancar).
+    # Sin ella o sin UTF-8 en la consola, se muestran las letras de bloque de siempre.
+    BRAILLE=0
+    if setfont maospix-rock16 2>/dev/null && [[ $(cat /sys/module/vt/parameters/default_utf8 2>/dev/null) == 1 ]]; then
+        BRAILLE=1
+    fi
+    LOGO_ANSI=$BRANDING/maospix-rock-tty.ansi       # 16 colores
     setvtrgb - 2>/dev/null <<'PALETA'
-15,242,139,245,111,204,79,200,59,255,166,255,143,255,127,230
-21,135,213,213,168,36,216,211,74,154,227,225,186,45,230,236
-36,143,160,138,255,120,232,245,107,162,184,160,255,149,242,255
+15,160,139,245,111,140,79,200,59,255,166,255,143,255,127,230
+21,15,213,213,168,30,216,211,74,65,227,225,186,45,230,236
+36,45,160,138,255,150,232,245,107,75,184,160,255,149,242,255
 PALETA
     clear                       # repinta la pantalla con el fondo nuevo
     SPINNER=line                # la consola no tiene los caracteres braille de "dot"
@@ -28,6 +39,12 @@ PALETA
     CIAN=6; VIOLETA=13; ROJO=9; TEXTO=15; GRIS=12; VERDE=10; FONDO=0
 else
     SPINNER=dot
+    # Terminal gráfica o SSH: el logo a todo color si la terminal lo admite
+    BRAILLE=0; [[ $(locale charmap 2>/dev/null) == UTF-8 ]] && BRAILLE=1
+    case ${COLORTERM:-} in
+        truecolor|24bit) LOGO_ANSI=$BRANDING/maospix-rock.ansi ;;
+        *)               LOGO_ANSI=$BRANDING/maospix-rock-tty.ansi ;;
+    esac
     CIAN="#4fd8e8"; VIOLETA="#ff2d95"; ROJO="#f2878f"; TEXTO="#e6ecff"; GRIS="#88a8d8"; VERDE="#8bd5a0"; FONDO="#0f1524"
 fi
 export GUM_CHOOSE_CURSOR_FOREGROUND="$CIAN" GUM_CHOOSE_HEADER_FOREGROUND="$VIOLETA" \
@@ -56,9 +73,21 @@ ROCK='       ██████╗  ██████╗  ██████╗
        ██║  ██║╚██████╔╝╚██████╗██║  ██╗
        ╚═╝  ╚═╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝'
 
+LOGO_ANCHO=47; LOGO_ALTO=24
+# Cabecera de cada pantalla. titulo "Texto" [LÍNEAS]: LÍNEAS es lo que ocupa lo que viene debajo
+# (24 por defecto, lo de los menús más largos). Si entra, va el logo MAOSPIX-ROCK centrado;
+# si no (pantalla chica), las letras de bloque, que ocupan 7 líneas.
 titulo() {
+    local cols filas pad linea lema="LABWC  ·  Arch  ·  labwc  ·  Waybar"
     clear
-    if (( $(tput cols 2>/dev/null || echo 80) >= 104 )); then
+    cols=$(tput cols 2>/dev/null || echo 80); filas=$(tput lines 2>/dev/null || echo 24)
+    if (( BRAILLE && cols >= LOGO_ANCHO + 4 && filas >= LOGO_ALTO + 7 + ${2:-24} )) && [[ -r $LOGO_ANSI ]]; then
+        pad=$(( (cols - LOGO_ANCHO) / 2 ))
+        echo
+        while IFS= read -r linea; do printf '%*s%s\e[0m\n' "$pad" '' "$linea"; done < "$LOGO_ANSI"
+        printf '\e[0m'               # colores normales antes de los menús
+        gum style --foreground "$VIOLETA" --margin "0 $(( (cols - ${#lema}) / 2 ))" "$lema"
+    elif (( $(tput cols 2>/dev/null || echo 80) >= 104 )); then
         gum join --horizontal "$(gum style --foreground "$CIAN" --margin "1 0 0 2" "$LOGO")" \
                               "$(gum style --foreground "$ROJO" --margin "1 0 0 0" "$ROCK")"
         gum style --foreground "$VIOLETA" --margin "0 2" "LABWC   ·   Arch  ·  labwc  ·  Waybar"
@@ -73,7 +102,7 @@ aviso() { gum style --foreground "$ROJO" --margin "0 2" "$@"; }
 nota()  { gum style --foreground "$GRIS" --margin "0 2" "$@"; }
 bien()  { gum style --foreground "$VERDE" --margin "0 2" "$@"; }
 cancelar() {
-    titulo "Instalación cancelada"
+    titulo "Instalación cancelada" 4
     nota "No se tocó ningún disco." "Para volver a empezar escribe:  maospix-instalar"
     echo; exit 1
 }
@@ -86,7 +115,7 @@ hay_internet() {
 }
 
 # ---------------------------------------------------------------- Bienvenida
-titulo "Asistente de instalación"
+titulo "Asistente de instalación" 10
 nota "Bienvenido. En 7 pasos cortos dejamos MaosPix instalado en tu equipo." \
      "No hace falta internet: todo lo necesario viene dentro de la ISO." \
      "En cada paso, Esc vuelve al anterior. Antes de instalar verás un resumen" \
@@ -446,7 +475,7 @@ while (( i < ${#RECORRIDO[@]} )); do
 done
 
 # ---------------------------------------------------------------- Instalación
-titulo "Instalando… (unos minutos; no apagues el equipo)"
+titulo "Instalando… (unos minutos; no apagues el equipo)" 4
 rm -rf "$DIR_CONF"; mkdir -p "$DIR_CONF"; chmod 700 "$DIR_CONF"
 if ! MAOSPIX_CLAVE="$CLAVE" python3 "$GENERAR" --disco "$DISCO" --usuario "$USUARIO" --equipo "$EQUIPO" \
         --zona "$ZONA" --teclado "$KEYMAP" --xkb "$XKB" --variante "$VARIANTE" --idioma "$IDIOMA" \
@@ -499,7 +528,7 @@ printf '\e8\e[J\e[?25h'
 rm -f "$DIR_CONF/user_credentials.json"
 
 if [[ $RES -ne 0 ]]; then
-    titulo "La instalación falló"
+    titulo "La instalación falló" 32
     aviso "archinstall terminó con error ($RES)."
     tail -n 25 "$REGISTRO"
     nota "Registro completo: $REGISTRO y /var/log/archinstall/install.log" "Saca una foto de esta pantalla."
@@ -512,7 +541,7 @@ if mountpoint -q /mnt && compgen -G '/etc/NetworkManager/system-connections/*' >
     install -m600 /etc/NetworkManager/system-connections/* /mnt/etc/NetworkManager/system-connections/
 fi
 
-titulo "¡Instalación terminada!"
+titulo "¡Instalación terminada!" 6
 nota "Retira el USB o la ISO y reinicia." \
      "Cuando tengas internet, el comando  actualizar  pone el sistema al día."
 echo
