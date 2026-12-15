@@ -96,6 +96,10 @@ package() {
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/sddm/themes/maospix/logo.png"
   install -Dm644 sistema/sddm/maospix.conf "$pkgdir/usr/lib/sddm/sddm.conf.d/maospix.conf"
 
+  # Brave: abre maospix.org al iniciar y en el botón de inicio (política "recomendada": el usuario
+  # la puede cambiar en los ajustes del navegador)
+  install -Dm644 sistema/brave/maospix.json "$pkgdir/etc/brave/policies/recommended/maospix.json"
+
   # Pantalla de bloqueo ROCK (Quickshell): la lanza maospix-bloquear
   install -Dm644 sistema/bloqueo/*.qml -t "$pkgdir/usr/share/maospix/bloqueo/"
 

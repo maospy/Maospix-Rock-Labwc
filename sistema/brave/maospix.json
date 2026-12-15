@@ -1,0 +1,7 @@
+{
+  "RestoreOnStartup": 4,
+  "RestoreOnStartupURLs": ["https://maospix.org"],
+  "HomepageLocation": "https://maospix.org",
+  "HomepageIsNewTabPage": false,
+  "ShowHomeButton": true
+}
