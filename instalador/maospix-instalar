@@ -77,7 +77,13 @@ cancelar() {
     nota "No se tocó ningún disco." "Para volver a empezar escribe:  maospix-instalar"
     echo; exit 1
 }
-hay_internet() { [[ $(nmcli -t networking connectivity check 2>/dev/null) == full ]]; }
+# MODO_RED: "" (aún no se eligió), sin, cable o wifi. Con "sin" no se comprueba nada (no se pierde tiempo).
+# La comprobación tiene un tope de 6 s: sin red, la consulta a NetworkManager puede tardar mucho más.
+MODO_RED=""
+hay_internet() {
+    [[ $MODO_RED == sin ]] && return 1
+    [[ $(timeout 6 nmcli -t networking connectivity check 2>/dev/null) == full ]]
+}
 
 # ---------------------------------------------------------------- Bienvenida
 titulo "Asistente de instalación"
@@ -260,38 +266,56 @@ conectar_wifi() {
     fi
 }
 hay_wifi() { nmcli -t -f TYPE device 2>/dev/null | grep -qx wifi; }
+# Espera hasta 15 s a que llegue internet (por ejemplo, el cable recién conectado pide su dirección).
+esperar_internet() {
+    gum spin --spinner "$SPINNER" --title "$1" -- bash -c '
+        for _ in 1 2 3 4 5; do
+            [[ $(timeout 3 nmcli -t networking connectivity check 2>/dev/null) == full ]] && exit 0
+            sleep 1
+        done; exit 1'
+}
 paso_red() {
     local opc r
-    if hay_internet; then
-        # Con conexión, al avanzar no se pregunta nada; al retroceder, el paso se salta.
-        # Desde el resumen ("Cambiar algo…") se puede elegir otra red Wi-Fi.
-        [[ ${CAMBIANDO:-0} == 1 ]] || { (( YENDO_ATRAS )) && return 1; return 0; }
-        titulo "Paso 3 de $PASOS · Red (opcional)"
-        bien "Conectado a internet ✓"; echo
-        opc=("Seguir con esta conexión")
-        hay_wifi && opc+=("Conectar a otra red Wi-Fi")
-        r=$(gum choose --header "¿Qué hacer?" "${opc[@]}") || return 1
-        [[ $r == Conectar* ]] && { conectar_wifi && sleep 2; }
+    # Si ya hay internet (cable conectado) se sigue sin preguntar; al retroceder, el paso se salta.
+    # Desde el resumen ("Cambiar algo…") siempre se muestra.
+    if [[ ${CAMBIANDO:-0} != 1 && $MODO_RED != sin ]] && hay_internet; then
+        [[ -n $MODO_RED ]] || MODO_RED=cable
+        (( YENDO_ATRAS )) && return 1
         return 0
     fi
-    titulo "Paso 3 de $PASOS · Red (opcional)"
-    nota "La instalación no necesita internet." \
-         "Si te conectas ahora, el sistema instalado recordará la red Wi-Fi."
-    echo
-    volver_nota
-    while ! hay_internet; do
-        opc=()
-        hay_wifi && opc+=("Conectar a una red Wi-Fi")
-        opc+=("Reintentar (cable de red)" "Seguir sin internet")
-        r=$(gum choose --header "No hay conexión a internet. ¿Qué hacer?" "${opc[@]}") || return 1
+    while :; do
+        titulo "Paso 3 de $PASOS · Red (opcional)"
+        nota "La instalación NO necesita internet: todo viene dentro de la ISO." \
+             "Con internet, el sistema instalado recordará tu Wi-Fi y elegirá servidores rápidos" \
+             "para las actualizaciones."
+        echo
+        if hay_wifi; then
+            opc=("Sin red (lo más rápido)" "Cable de red (Ethernet)" "Wi-Fi")
+        else
+            opc=("Sin red (lo más rápido)" "Cable de red (Ethernet)")
+            nota "No se detectó ningún adaptador Wi-Fi en este equipo."; echo
+        fi
+        volver_nota
+        r=$(gum choose --header "¿Cómo quieres instalar?" "${opc[@]}") || return 1
         case $r in
-            Conectar*) conectar_wifi && sleep 2 ;;
-            Reintentar*) gum spin --spinner "$SPINNER" --title "Comprobando…" -- sleep 4 ;;
-            Seguir*) return 0 ;;
+            Sin*)
+                MODO_RED=sin; return 0 ;;
+            Cable*)
+                MODO_RED=cable
+                if esperar_internet "Comprobando la conexión por cable…"; then
+                    bien "Conectado a internet ✓"; sleep 1; return 0
+                fi
+                aviso "No hay internet por cable. Revisa que el cable esté conectado, o elige otra opción."
+                sleep 3 ;;
+            Wi-Fi)
+                MODO_RED=wifi
+                if conectar_wifi && esperar_internet "Comprobando la conexión…"; then
+                    bien "Conectado a internet ✓"; sleep 1; return 0
+                fi
+                aviso "Sin conexión todavía. Prueba de nuevo o elige otra opción."
+                sleep 2 ;;
         esac
-        hay_internet || { titulo "Paso 3 de $PASOS · Red (opcional)"; aviso "Sin conexión todavía."; echo; volver_nota; }
     done
-    bien "Conectado a internet ✓"; sleep 1
 }
 
 # ---------------------------------------------------------------- 4. Disco
@@ -364,7 +388,10 @@ paso_resumen() {
     local r cambio red
     while :; do
         titulo "Paso 7 de $PASOS · Confirmar"
-        hay_internet && red="conectado" || red="sin internet (no hace falta)"
+        case $MODO_RED in
+            sin) red="sin red (no hace falta)" ;;
+            *)   hay_internet && red="conectado ($MODO_RED)" || red="sin internet (no hace falta)" ;;
+        esac
         gum style --border rounded --border-foreground "$VIOLETA" --padding "1 2" --margin "0 2" --foreground "$TEXTO" \
             "Idioma:     $IDIOMA" "Teclado:    $TEC" "Zona:       $ZONA" "Red:        $red" \
             "Disco:      $SEL_DISCO" "Usuario:    $USUARIO" "Equipo:     $EQUIPO" "Arranque:   $ARR" "" \
@@ -382,7 +409,7 @@ paso_resumen() {
                     "¿Cancelar la instalación? No se tocará ningún disco." && cancelar ;;
             Cambiar*)
                 cambio=$(gum choose --header "¿Qué quieres cambiar? (Esc: volver al resumen)" \
-                    "Idioma" "Teclado" "Zona horaria" "Red (Wi-Fi)" "Disco" \
+                    "Idioma" "Teclado" "Zona horaria" "Red" "Disco" \
                     "Usuario y contraseña" "Nombre del equipo" "Arranque") || continue
                 CAMBIANDO=1
                 case $cambio in
