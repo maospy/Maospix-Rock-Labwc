@@ -400,10 +400,14 @@ def backgrounds(name):
 def modo_gtk(modo):
     """Apps GTK en modo oscuro ("dark") o claro ("light")."""
     oscuro = modo != "light"
+    # adw-gtk3 (paquete adw-gtk-theme): GTK3 con el aspecto de las apps GTK4/libadwaita.
+    # Si no está instalado, el Adwaita que trae GTK.
+    temas = [Path("/usr/share/themes"), HOME / ".local/share/themes", HOME / ".themes"]
+    base = "adw-gtk3" if any((t / "adw-gtk3-dark").is_dir() for t in temas) else "Adwaita"
     run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme",
         "prefer-dark" if oscuro else "prefer-light", check=False)
     run("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme",
-        "Adwaita-dark" if oscuro else "Adwaita", check=False)
+        base + "-dark" if oscuro else base, check=False)
 
 
 def set_theme(name, fondo=True):

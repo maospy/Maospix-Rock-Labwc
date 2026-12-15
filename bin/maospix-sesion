@@ -55,7 +55,8 @@ gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize
 #    después según el tema sea claro u oscuro). GTK3 en Wayland toma el tema de gsettings.
 if [ "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)" = "'default'" ]; then
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null
-    gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark 2>/dev/null
+    if [ -d /usr/share/themes/adw-gtk3-dark ]; then tema_gtk=adw-gtk3-dark; else tema_gtk=Adwaita-dark; fi
+    gsettings set org.gnome.desktop.interface gtk-theme "$tema_gtk" 2>/dev/null
 fi
 
 exec labwc "$@"
