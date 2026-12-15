@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # maospix-ssh: activa o desactiva el acceso remoto por SSH (servicio sshd + regla del cortafuegos).
 # Uso: maospix-ssh estado | sudo maospix-ssh activar | sudo maospix-ssh desactivar
-# (el interruptor de la barra usa pkexec, con la acción de polkit org.maospix.ssh)
+#      maospix-ssh barra       estado en JSON para el botón de la barra (Waybar)
+#      maospix-ssh alternar    lo que hace el clic en la barra: activa o desactiva con pkexec
+#                              (acción de polkit org.maospix.ssh: pide la contraseña en una ventana)
 set -u
 
 ip_local() { ip -4 -o addr show scope global 2>/dev/null | awk '{sub(/\/.*/, "", $4); print $4}' | paste -sd ' '; }
@@ -33,5 +35,19 @@ case "${1:-estado}" in
         systemctl disable --now sshd
         if command -v ufw >/dev/null; then ufw delete allow 22/tcp >/dev/null 2>&1 || true; fi
         estado ;;
-    *) echo "Uso: maospix-ssh estado | activar | desactivar" >&2; exit 1 ;;
+    barra)
+        if systemctl is-active --quiet sshd; then
+            printf '{"text": "<span font=\\"JetBrainsMono Nerd Font 13\\">󰒍</span> SSH", "class": "activo", "tooltip": "SSH activado: ssh %s@%s\\nClic: desactivar"}\n' "$(usuario)" "$(ip_local)"
+        else
+            echo '{"text": "󰒍", "class": "apagado", "tooltip": "SSH desactivado\nClic: activar el acceso remoto"}'
+        fi ;;
+    alternar)
+        if systemctl is-active --quiet sshd; then orden=desactivar; else orden=activar; fi
+        if msg=$(pkexec "$(readlink -f "$0")" "$orden" 2>&1); then
+            notify-send -a "MAOSPIX-ROCK" "🔌 Acceso remoto" "$msg"
+        else
+            notify-send -a "MAOSPIX-ROCK" "Acceso remoto" "No se cambió (contraseña cancelada o incorrecta)."
+        fi
+        pkill -RTMIN+9 waybar ;;   # actualizar el botón de la barra
+    *) echo "Uso: maospix-ssh estado | activar | desactivar | barra | alternar" >&2; exit 1 ;;
 esac

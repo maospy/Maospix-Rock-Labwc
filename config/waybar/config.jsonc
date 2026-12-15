@@ -20,6 +20,7 @@
       "clock"
     ],
     "modules-right": [
+      "custom/ssh",
       "custom/cafeina",
       "cpu",
       "memory",
@@ -38,6 +39,13 @@
       "on-click": "activate",
       "sort-by-id": true,
       "ignore-hidden": true
+    },
+    "custom/ssh": {
+      "exec": "maospix-ssh barra",
+      "return-type": "json",
+      "interval": 30,
+      "signal": 9,
+      "on-click": "maospix-ssh alternar"
     },
     "custom/cafeina": {
       "exec": "maospix-reposo estado",
