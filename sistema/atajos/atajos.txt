@@ -36,6 +36,7 @@ Impr Pant                  Captura de una zona (con editor)
 SUPER + Impr Pant          Captura de la pantalla (con editor)
 SHIFT + Impr Pant          Captura de una zona, guardada directo
 SUPER + SHIFT + Impr Pant  Captura de la pantalla, guardada directo
+SUPER + SHIFT + S          Captura de la pantalla (con editor), sin cerrar el menú abierto
 SUPER + L                  Bloquear
 SUPER + Esc                Menú de apagado (apagar, reiniciar, bloquear…)
 SUPER + SHIFT + R          Recargar labwc (tras editar su configuración)

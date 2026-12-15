@@ -16,45 +16,53 @@ VOLVER=10
 hay() { command -v "$1" >/dev/null 2>&1; }
 aviso() { notify-send -a "MAOSPIX-ROCK" "$@" >/dev/null 2>&1 || true; }
 
-# Pone un emoji delante de cada opción conocida (las demás quedan igual).
+# Pone un ícono del tema (Papirus) a cada opción conocida; las demás quedan alineadas igual.
+# Íconos en vez de emojis: no hay emoji de Bluetooth, y fuzzel pone los íconos en su propia columna
+# (mezclar emojis e íconos dejaba esa opción corrida).
 con_iconos() {
     local l i
     while IFS= read -r l; do
         case "$l" in
-            "Aplicaciones") i="🚀" ;;            "Instalar apps") i="📦" ;;
-            "Audio") i="🔊" ;;                   "Red y wifi") i="📶" ;;
-            "Bluetooth") i="🦷" ;;               "Pantallas") i="🖥️" ;;
-            "Temas") i="🎨" ;;                   "Instalar un tema de Omarchy…") i="⬇️" ;;
-            "Fondos") i="🖼️" ;;                  "Fondo al azar") i="🎲" ;;
-            "Capturas") i="📸" ;;                "Zona") i="✂️" ;;
-            "Pantalla completa") i="🖥️" ;;      "Zona (guardar directo)") i="💾" ;;
-            "Pantalla completa en 5 s") i="⏱️" ;;
-            "Portapapeles") i="📋" ;;            "Utilidades") i="🧰" ;;
-            "Calculadora") i="🧮" ;;             "Selector de color") i="🎯" ;;
-            "Monitor del sistema") i="📊" ;;     "No molestar") i="🔕" ;;
-            "No suspender (cafeína)") i="☕" ;;  "Configuración") i="⚙️" ;;
-            "Luz nocturna (pantalla cálida)") i="🌙" ;;
-            "Apariencia (GTK, iconos, cursor)") i="🎨" ;;
-            "Dock: añadir una app") i="➕" ;;   "Dock: quitar una app") i="➖" ;;
-            "Editar labwc") i="📝" ;;            "Editar la barra") i="📝" ;;
-            "Atajos de teclado") i="⌨️" ;;       "Recargar el escritorio") i="♻️" ;;
-            "Bienvenida al iniciar"*) i="👋" ;;  "Acceso remoto (SSH)"*) i="🔌" ;;
-            "Actualizar el sistema") i="🔄" ;;   "Sistema") i="💻" ;;
-            "Bloquear") i="🔒" ;;                "Suspender") i="💤" ;;
-            "Cerrar sesión") i="🚪" ;;           "Reiniciar") i="🔁" ;;
-            "Apagar") i="⏻" ;;
+            "Aplicaciones") i=applications-all ;;          "Instalar apps") i=system-software-install ;;
+            "Audio") i=multimedia-volume-control ;;        "Red y wifi") i=network-wireless ;;
+            "Bluetooth") i=bluetooth ;;                    "Pantallas") i=preferences-desktop-display ;;
+            "Temas") i=preferences-desktop-theme ;;        "Instalar un tema de Omarchy…") i=download ;;
+            "Fondos") i=preferences-desktop-wallpaper ;;   "Fondo al azar") i=org.ubuntubudgie.shuffler-control ;;
+            "Capturas") i=applets-screenshooter ;;         "Zona") i=accessories-screenshot ;;
+            "Pantalla completa") i=video-display ;;        "Zona (guardar directo)") i=media-floppy ;;
+            "Pantalla completa en 5 s") i=alarm-clock ;;
+            "Portapapeles") i=diodon ;;                    "Utilidades") i=applications-utilities ;;
+            "Calculadora") i=accessories-calculator ;;     "Selector de color") i=gcolor3 ;;
+            "Monitor del sistema") i=utilities-system-monitor ;;
+            "No molestar") i=preferences-desktop-notification-bell ;;
+            "No suspender (cafeína)") i=caffeine ;;        "Configuración") i=preferences-system ;;
+            "Luz nocturna (pantalla cálida)") i=redshift ;;
+            "Apariencia (GTK, iconos, cursor)") i=nwg-look ;;
+            "Dock: añadir una app"|"Dock: quitar una app") i=plank ;;
+            "Editar labwc"|"Editar la barra") i=accessories-text-editor ;;
+            "Atajos de teclado") i=preferences-desktop-keyboard-shortcuts ;;
+            "Recargar el escritorio") i=system-restart ;;
+            "Bienvenida al iniciar"*) i=welcome-screen ;;  "Acceso remoto (SSH)"*) i=preferences-desktop-remote-desktop ;;
+            "Actualizar el sistema") i=system-software-update ;;
+            "Sistema") i=computer ;;
+            "Bloquear") i=system-lock-screen ;;            "Suspender") i=system-suspend ;;
+            "Cerrar sesión") i=system-log-out ;;           "Reiniciar") i=system-reboot ;;
+            "Apagar") i=system-shutdown ;;
             *) i="" ;;
         esac
-        # entre el emoji y el texto va un espacio "en" (U+2002) que elegir() reconoce para quitarlo
-        if [[ -n $i ]]; then printf '%s  %s\n' "$i" "$l"; else printf '%s\n' "$l"; fi
+        # Formato de fuzzel (dmenu): texto\0icon\x1fnombre-del-ícono
+        if [[ -n $i ]]; then printf '%s\0icon\x1f%s\n' "$l" "$i"; else printf '%s\n' "$l"; fi
     done
 }
 
-# Muestra las opciones (una por línea en stdin) y devuelve la elegida, sin el emoji; vacío si se cancela.
+# Muestra las opciones (una por línea en stdin) y devuelve la elegida; vacío si se cancela.
 elegir() {
-    local r
-    r=$(con_iconos | fuzzel --dmenu --prompt "❯ " --placeholder "$1" --width 34 --lines 13) || r=""
-    [[ $r == *"  "* ]] && r=${r#*"  "}
+    local r opciones n
+    opciones=$(cat)
+    # Tan alto como opciones haya (máximo 13): con espacio libre, fuzzel dibujaría ahí el ícono
+    # de la opción marcada en grande
+    n=$(grep -c . <<<"$opciones"); (( n > 13 )) && n=13; (( n < 1 )) && n=1
+    r=$(con_iconos <<<"$opciones" | fuzzel --dmenu --prompt "❯ " --placeholder "$1" --width 34 --lines "$n") || r=""
     printf '%s\n' "$r"
 }
 
