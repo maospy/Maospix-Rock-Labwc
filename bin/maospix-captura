@@ -3,8 +3,9 @@
 # Uso: maospix-captura zona | pantalla            (abre el editor Satty para anotar)
 #      maospix-captura zona-directo | pantalla-directo   (se guarda directo, sin editor)
 #      maospix-captura retraso [N]   pantalla completa dentro de N s (5 por defecto), con cuenta
-#                                    regresiva: da tiempo a abrir un menú para fotografiarlo
-# El botón 󰄀 de la barra: clic = zona, clic derecho = en 5 s, clic del medio = pantalla completa.
+#                                    regresiva, guardada directo: da tiempo a abrir un menú
+# El botón 󰄀 de la barra: clic = pantalla completa guardada directo, clic derecho = lo mismo en 5 s
+# (para fotografiar el menú: un clic en la barra lo cerraría), clic del medio = zona con editor.
 # Se guarda en Imágenes/Capturas y además queda copiada (lista para pegar con Ctrl+V).
 set -u
 
@@ -34,7 +35,7 @@ if [[ $modo == retraso ]]; then
     sleep 1
     makoctl dismiss -n "$id" 2>/dev/null
     sleep 0.3                                   # que la pantalla se redibuje sin la notificación
-    modo=pantalla
+    modo=pantalla-directo
 fi
 
 case "$modo" in
