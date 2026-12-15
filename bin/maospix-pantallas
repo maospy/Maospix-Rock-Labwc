@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
-# maospix-pantallas: escala y resolución de las pantallas (labwc, con wlr-randr), recordadas entre sesiones.
+# maospix-pantallas: escala, resolución, giro, posición y encendido de las pantallas (labwc, con
+# wlr-randr), recordados entre sesiones.
 #
 # Uso:  maospix-pantallas panel             abre/cierra el panel ROCK (botón de la barra, SUPER + SHIFT + P)
 #       maospix-pantallas barra             estado en JSON para el botón de la barra (Waybar)
 #       maospix-pantallas escala SALIDA N   p. ej. escala HDMI-A-1 1.5
 #       maospix-pantallas modo SALIDA WxH@R p. ej. modo HDMI-A-1 1920x1080@60.000
+#       maospix-pantallas giro SALIDA G     G: normal, 90, 180 o 270
+#       maospix-pantallas posicion SALIDA LADO OTRA   LADO: izquierda, derecha, arriba o abajo de OTRA
+#       maospix-pantallas encender SALIDA / apagar SALIDA   (la última encendida no se apaga)
 #       maospix-pantallas restaurar         vuelve a aplicar lo guardado (lo llama el autostart de labwc)
-#       maospix-pantallas avanzado          nwg-displays (varias pantallas, posición, giro)
+#       maospix-pantallas avanzado          wdisplays: ventana para acomodar las pantallas arrastrándolas
 #
 # Lo elegido se guarda en ~/.config/maospix/pantallas: una línea por pantalla con su nombre
 # y su descripción (marca, modelo y serie), así una pantalla distinta en el mismo conector no lo hereda.
+# Campos (TAB): nombre, descripción, WxH@R, escala, giro, x,y, on/off (los 3 últimos pueden faltar
+# en archivos guardados por versiones anteriores).
+# (nwg-displays no sirve: solo funciona en sway, Hyprland, niri y Mango.)
 set -u
 
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/maospix"
@@ -23,26 +30,41 @@ done
 
 json() { wlr-randr --json 2>/dev/null; }
 
-# Escribe lo actual de todas las pantallas encendidas:  nombre<TAB>descripción<TAB>WxH@R<TAB>escala
+# Escribe lo actual de todas las pantallas. Las apagadas conservan lo que tenían guardado
+# (modo y escala), porque apagadas wlr-randr no informa su modo actual.
 guardar() {
     mkdir -p "$CONF"
     json | python3 -c '
 import json, sys
+viejo = {}
+try:
+    for l in open(sys.argv[1], encoding="utf-8"):
+        c = l.rstrip("\n").split("\t")
+        if len(c) >= 4: viejo[(c[0], c[1])] = c
+except OSError:
+    pass
 for s in json.load(sys.stdin):
-    if not s.get("enabled"): continue
+    clave = (s["name"], s.get("description", ""))
+    pos = s.get("position", {})
+    xy = "%d,%d" % (pos.get("x", 0), pos.get("y", 0))
     m = next((m for m in s["modes"] if m.get("current")), None)
-    if not m: continue
-    print("\t".join([s["name"], s.get("description", ""),
-                     "%dx%d@%.3f" % (m["width"], m["height"], m["refresh"]),
-                     "%g" % s.get("scale", 1)]))
-' > "$GUARDADO.tmp" && mv "$GUARDADO.tmp" "$GUARDADO"
+    if s.get("enabled") and m:
+        print("\t".join([*clave, "%dx%d@%.3f" % (m["width"], m["height"], m["refresh"]),
+                         "%g" % s.get("scale", 1), s.get("transform", "normal"), xy, "on"]))
+    elif not s.get("enabled"):
+        c = viejo.get(clave)
+        if c: print("\t".join([*clave, c[2], c[3], c[4] if len(c) > 4 else "normal", xy, "off"]))
+        else: print("\t".join([*clave, "", "1", "normal", xy, "off"]))
+' "$GUARDADO" > "$GUARDADO.tmp" && mv "$GUARDADO.tmp" "$GUARDADO"
 }
+
+encendidas() { json | python3 -c 'import json,sys; print(sum(1 for s in json.load(sys.stdin) if s.get("enabled")))'; }
 
 avisar_barra() { pkill -RTMIN+11 waybar 2>/dev/null || true; }
 
 case "${1:-}" in
     panel)
-        [ -n "$DIR" ] && command -v quickshell >/dev/null || { exec nwg-displays; }
+        [ -n "$DIR" ] && command -v quickshell >/dev/null || { exec wdisplays; }
         # Si ya está abierto, se cierra (el botón funciona como interruptor)
         if pkill -f "quickshell.*-p $DIR" 2>/dev/null; then exit 0; fi
         [ -f "$CONF/bloqueo-colores" ] && . "$CONF/bloqueo-colores"
@@ -62,7 +84,7 @@ for s in salidas:
     lineas.append("%s: %sx%s, escala %gx" % (s.get("model") or s["name"], m.get("width", "?"), m.get("height", "?"), s.get("scale", 1)))
 escala = "%gx" % salidas[0].get("scale", 1)
 print(json.dumps({"text": "<span font=\"JetBrainsMono Nerd Font 13\">󰍹 </span> " + escala,
-                  "tooltip": "\n".join(lineas) + "\nClic: escala y resolución\nClic derecho: más opciones",
+                  "tooltip": "\n".join(lineas) + "\nClic: escala, resolución y giro\nClic derecho: acomodar pantallas (wdisplays)",
                   "class": "normal" if escala == "1x" else "escalada"}, ensure_ascii=False))
 ' ;;
     escala)
@@ -71,21 +93,53 @@ print(json.dumps({"text": "<span font=\"JetBrainsMono Nerd Font 13\">󰍹 </span
     modo)
         [ $# -eq 3 ] || { echo "Uso: maospix-pantallas modo SALIDA WxH@R" >&2; exit 1; }
         wlr-randr --output "$2" --mode "${3}Hz" && guardar && avisar_barra ;;
+    giro)
+        [ $# -eq 3 ] || { echo "Uso: maospix-pantallas giro SALIDA normal|90|180|270" >&2; exit 1; }
+        wlr-randr --output "$2" --transform "$3" && guardar && avisar_barra ;;
+    posicion)
+        [ $# -eq 4 ] || { echo "Uso: maospix-pantallas posicion SALIDA izquierda|derecha|arriba|abajo OTRA" >&2; exit 1; }
+        case $3 in
+            izquierda) lado=--left-of ;; derecha) lado=--right-of ;;
+            arriba) lado=--above ;; abajo) lado=--below ;;
+            *) echo "Lado desconocido: $3" >&2; exit 1 ;;
+        esac
+        wlr-randr --output "$2" "$lado" "$4" && guardar ;;
+    encender)
+        [ $# -eq 2 ] || { echo "Uso: maospix-pantallas encender SALIDA" >&2; exit 1; }
+        wlr-randr --output "$2" --on && guardar && avisar_barra ;;
+    apagar)
+        [ $# -eq 2 ] || { echo "Uso: maospix-pantallas apagar SALIDA" >&2; exit 1; }
+        if [ "$(encendidas)" -le 1 ]; then echo "Es la única pantalla encendida: no se apaga." >&2; exit 1; fi
+        wlr-randr --output "$2" --off && guardar && avisar_barra ;;
     restaurar)
         [ -f "$GUARDADO" ] || exit 0
         actuales=$(json | python3 -c '
 import json, sys
 for s in json.load(sys.stdin): print(s["name"] + "\t" + s.get("description", ""))')
-        while IFS=$'\t' read -r nombre desc modo escala; do
+        # Primero se encienden y ajustan las que van encendidas; al final se apagan las otras
+        # (así nunca quedan todas apagadas).
+        apagar=()
+        while IFS=$'\t' read -r nombre desc modo escala giro pos estado; do
             [ -n "$nombre" ] || continue
             # Solo si es la misma pantalla (mismo conector y misma descripción)
             grep -qxF -- "$nombre"$'\t'"$desc" <<<"$actuales" || continue
-            wlr-randr --output "$nombre" --mode "${modo}Hz" --scale "$escala" 2>/dev/null ||
-                wlr-randr --output "$nombre" --scale "$escala" 2>/dev/null
-        done < "$GUARDADO" ;;
+            if [ "${estado:-on}" = off ]; then apagar+=("$nombre"); continue; fi
+            extra=(--scale "$escala" --transform "${giro:-normal}")
+            [ -n "${pos:-}" ] && extra+=(--pos "$pos")
+            wlr-randr --output "$nombre" --on --mode "${modo}Hz" "${extra[@]}" 2>/dev/null ||
+                wlr-randr --output "$nombre" --on "${extra[@]}" 2>/dev/null
+        done < "$GUARDADO"
+        for nombre in "${apagar[@]}"; do
+            [ "$(encendidas)" -gt 1 ] && wlr-randr --output "$nombre" --off 2>/dev/null
+        done ;;
     avanzado)
         pkill -f "quickshell.*-p ${DIR:-/nada}" 2>/dev/null
-        exec nwg-displays ;;
+        command -v wdisplays >/dev/null || { notify-send "Pantallas" "Falta wdisplays: sudo pacman -S wdisplays" 2>/dev/null; exit 1; }
+        # wdisplays no guarda nada: al cerrarlo se guarda lo que quedó, para el próximo inicio.
+        # Va aparte (setsid) para no cerrarse junto con el panel que lo abrió.
+        setsid -f "$0" _wdisplays </dev/null >/dev/null 2>&1 ;;
+    _wdisplays)
+        wdisplays; guardar; avisar_barra ;;
     *)
         sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

@@ -26,7 +26,8 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 - **Cafeína:** un botón en la barra que evita el bloqueo y el apagado de pantalla, y se recuerda
   entre sesiones.
 - **Pantalla de acceso (SDDM) y de bloqueo (swaylock)** con el mismo estilo ROCK.
-- **Varias pantallas:** kanshi (perfiles automáticos) y nwg-displays.
+- **Pantallas:** panel ROCK (escala, resolución, giro, posición y encendido; se recuerda) y
+  wdisplays para acomodarlas arrastrándolas; kanshi para perfiles automáticos.
 - **Apps:** kitty, Brave Origin, Dolphin y Bazaar (Flathub).
 - **Sistema:** Btrfs con Snapper, zram, Limine o GRUB e instalador sin internet (gum + archinstall).
 

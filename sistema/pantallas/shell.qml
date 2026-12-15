@@ -1,7 +1,8 @@
-// Panel de pantallas de MAOSPIX-ROCK-LABWC (Quickshell): escala (1x, 1.25x… 2x) y resolución.
+// Panel de pantallas de MAOSPIX-ROCK-LABWC (Quickshell): escala (1x, 1.25x… 2x), resolución y giro;
+// con varias pantallas, también posición y encender/apagar.
 // Lo abre maospix-pantallas panel (botón de la barra o SUPER + SHIFT + P). Esc o un clic fuera lo cierran.
-// Los cambios los aplica y los guarda maospix-pantallas (wlr-randr); al cambiar la resolución
-// hay 15 s para confirmar: si no, vuelve a la anterior (por si la pantalla queda en negro).
+// Los cambios los aplica y los guarda maospix-pantallas (wlr-randr); al cambiar la resolución, el giro
+// o al apagar una pantalla hay 15 s para confirmar: si no, se deshace (por si algo queda en negro).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -9,11 +10,14 @@ import Quickshell.Wayland
 
 ShellRoot {
     id: raiz
-    property var salidas: []
-    property string pendienteSalida: ""   // resolución recién cambiada, esperando confirmación
-    property string pendienteAnterior: ""
+    property var salidas: []              // todas, también las apagadas
+    readonly property var encendidas: salidas.filter(function(s) { return s.enabled })
+    property var deshacer: []             // orden para volver atrás si no se confirma el cambio
+    readonly property bool pendiente: deshacer.length > 0
     property int cuenta: 0
     readonly property var escalas: [1, 1.25, 1.5, 1.75, 2]
+    readonly property var giros: [["normal", "Normal"], ["90", "90°"], ["180", "180°"], ["270", "270°"]]
+    readonly property var lados: [["izquierda", "Izquierda"], ["derecha", "Derecha"], ["arriba", "Arriba"], ["abajo", "Abajo"]]
 
     function leer() { lector.running = true }
     function ejecutar(args) {
@@ -38,19 +42,47 @@ ShellRoot {
         for (var i = 0; i < s.modes.length; i++) if (s.modes[i].current) return s.modes[i]
         return null
     }
+    // Cambio que hay que confirmar: se aplica y, si en 15 s no se pulsa Mantener, se deshace
+    function conConfirmacion(orden, ordenDeshacer) {
+        deshacer = ordenDeshacer
+        cuenta = 15
+        ejecutar(orden)
+    }
     function cambiarModo(s, m) {
         var ant = actual(s)
-        if (ant && ant.width === m.width && ant.height === m.height) return
-        pendienteSalida = s.name
-        pendienteAnterior = ant ? textoModo(ant) : ""
-        cuenta = 15
-        ejecutar(["modo", s.name, textoModo(m)])
+        if (!ant || (ant.width === m.width && ant.height === m.height)) return
+        conConfirmacion(["modo", s.name, textoModo(m)], ["modo", s.name, textoModo(ant)])
     }
-    function mantener() { pendienteSalida = ""; reloj.stop() }
+    function cambiarGiro(s, g) {
+        if ((s.transform || "normal") === g) return
+        conConfirmacion(["giro", s.name, g], ["giro", s.name, s.transform || "normal"])
+    }
+    function apagar(s) { conConfirmacion(["apagar", s.name], ["encender", s.name]) }
+    // La otra pantalla encendida (referencia para la posición)
+    function otra(s) {
+        for (var i = 0; i < encendidas.length; i++) if (encendidas[i].name !== s.name) return encendidas[i]
+        return null
+    }
+    // Tamaño en el escritorio: el modo dividido por la escala, y girado si va a 90° o 270°
+    function tam(s) {
+        var m = actual(s) || { width: 0, height: 0 }
+        var w = m.width / (s.scale || 1), h = m.height / (s.scale || 1)
+        var t = s.transform || "normal"
+        return (t.indexOf("90") >= 0 || t.indexOf("270") >= 0) ? [h, w] : [w, h]
+    }
+    function lado(s, o) {
+        if (!o || !s.position || !o.position) return ""
+        var a = tam(s), b = tam(o)
+        if (s.position.x + a[0] <= o.position.x) return "izquierda"
+        if (s.position.x >= o.position.x + b[0]) return "derecha"
+        if (s.position.y + a[1] <= o.position.y) return "arriba"
+        if (s.position.y >= o.position.y + b[1]) return "abajo"
+        return ""
+    }
+    function mantener() { deshacer = []; reloj.stop() }
     function volver() {
-        if (pendienteSalida !== "" && pendienteAnterior !== "")
-            ejecutar(["modo", pendienteSalida, pendienteAnterior])
-        pendienteSalida = ""; reloj.stop()
+        if (pendiente) ejecutar(deshacer)
+        deshacer = []; reloj.stop()
     }
 
     Process {
@@ -60,7 +92,7 @@ ShellRoot {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    raiz.salidas = JSON.parse(this.text).filter(function(s) { return s.enabled })
+                    raiz.salidas = JSON.parse(this.text)
                 } catch (e) { raiz.salidas = [] }
             }
         }
@@ -69,7 +101,7 @@ ShellRoot {
         id: accion
         onExited: {
             raiz.leer()
-            if (raiz.pendienteSalida !== "") reloj.restart()
+            if (raiz.pendiente) reloj.restart()
         }
     }
     Timer {
@@ -126,21 +158,33 @@ ShellRoot {
                         width: columna.width
                         spacing: 8
 
+                        readonly property bool encendida: modelData.enabled === true
+                        readonly property var otraSalida: raiz.otra(modelData)
+
                         Text {
                             width: parent.width
                             elide: Text.ElideRight
                             text: (bloqueSalida.modelData.make ? bloqueSalida.modelData.make + " " : "")
                                   + (bloqueSalida.modelData.model || "") + "  ·  " + bloqueSalida.modelData.name
-                            color: Rock.texto
+                                  + (bloqueSalida.encendida ? "" : "  ·  APAGADA")
+                            color: bloqueSalida.encendida ? Rock.texto : Rock.tenue
                             font { family: Rock.fuente; pixelSize: 14; bold: true }
+                        }
+                        Boton {
+                            visible: !bloqueSalida.encendida
+                            texto: "Encender esta pantalla"
+                            ancho: parent.width
+                            onPulsado: raiz.ejecutar(["encender", bloqueSalida.modelData.name])
                         }
 
                         Text {
+                            visible: bloqueSalida.encendida
                             text: "ESCALA"
                             color: Rock.tenue
                             font { family: Rock.fuente; pixelSize: 12; bold: true }
                         }
                         Row {
+                            visible: bloqueSalida.encendida
                             spacing: 8
                             Repeater {
                                 model: raiz.escalas
@@ -155,11 +199,13 @@ ShellRoot {
                         }
 
                         Text {
+                            visible: bloqueSalida.encendida
                             text: "RESOLUCIÓN"
                             color: Rock.tenue
                             font { family: Rock.fuente; pixelSize: 12; bold: true }
                         }
                         Flow {
+                            visible: bloqueSalida.encendida
                             width: parent.width
                             spacing: 8
                             Repeater {
@@ -174,12 +220,64 @@ ShellRoot {
                                 }
                             }
                         }
+
+                        Text {
+                            visible: bloqueSalida.encendida
+                            text: "GIRO"
+                            color: Rock.tenue
+                            font { family: Rock.fuente; pixelSize: 12; bold: true }
+                        }
+                        Row {
+                            visible: bloqueSalida.encendida
+                            spacing: 8
+                            Repeater {
+                                model: raiz.giros
+                                delegate: Boton {
+                                    required property var modelData
+                                    texto: modelData[1]
+                                    ancho: 92
+                                    activo: (bloqueSalida.modelData.transform || "normal") === modelData[0]
+                                    onPulsado: raiz.cambiarGiro(bloqueSalida.modelData, modelData[0])
+                                }
+                            }
+                        }
+
+                        // Con más de una pantalla encendida: dónde va esta respecto de la otra
+                        Text {
+                            visible: bloqueSalida.encendida && bloqueSalida.otraSalida !== null
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: "POSICIÓN (respecto de " + (bloqueSalida.otraSalida ? bloqueSalida.otraSalida.name : "") + ")"
+                            color: Rock.tenue
+                            font { family: Rock.fuente; pixelSize: 12; bold: true }
+                        }
+                        Row {
+                            visible: bloqueSalida.encendida && bloqueSalida.otraSalida !== null
+                            spacing: 8
+                            Repeater {
+                                model: raiz.lados
+                                delegate: Boton {
+                                    required property var modelData
+                                    texto: modelData[1]
+                                    ancho: 92
+                                    activo: raiz.lado(bloqueSalida.modelData, bloqueSalida.otraSalida) === modelData[0]
+                                    onPulsado: raiz.ejecutar(["posicion", bloqueSalida.modelData.name,
+                                                              modelData[0], bloqueSalida.otraSalida.name])
+                                }
+                            }
+                        }
+                        Boton {
+                            visible: bloqueSalida.encendida && raiz.encendidas.length > 1
+                            texto: "Apagar esta pantalla"
+                            ancho: parent.width
+                            onPulsado: raiz.apagar(bloqueSalida.modelData)
+                        }
                     }
                 }
 
                 // Confirmación tras cambiar la resolución
                 Bloque {
-                    visible: raiz.pendienteSalida !== ""
+                    visible: raiz.pendiente
                     width: columna.width
                     height: 92
                     cara: Rock.amarillo
@@ -200,7 +298,7 @@ ShellRoot {
                 }
 
                 Boton {
-                    texto: "Más opciones (varias pantallas, posición, giro)…"
+                    texto: "Acomodar pantallas arrastrándolas (wdisplays)…"
                     ancho: columna.width
                     onPulsado: { raiz.mantener(); raiz.ejecutar(["avanzado"]) }
                 }

@@ -40,7 +40,7 @@ ICONOS = [
     ("libreoffice", "󰈙"), ("onlyoffice", "󰈙"), ("telegram", "󰔁"), ("discord", "󰙯"),
     ("spotify", "󰓇"), ("vlc", "󰕼"), ("mpv", "󰕼"), ("obs", "󰑋"), ("steam", "󰓓"),
     ("thunderbird", "󰇮"), ("btop", "󰍛"), ("bazaar", "󰏗"), ("flatpak", "󰏗"),
-    ("pavucontrol", "󰕾"), ("nwg-look", "󰏘"), ("nwg-displays", "󰍹"), ("blueman", "󰂯"),
+    ("pavucontrol", "󰕾"), ("nwg-look", "󰏘"), ("wdisplays", "󰍹"), ("blueman", "󰂯"),
 ]
 GENERICO = "󰀻"
 

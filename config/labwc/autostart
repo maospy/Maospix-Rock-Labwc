@@ -28,7 +28,8 @@ waybar >/dev/null 2>&1 &
 # Notificaciones
 mako >/dev/null 2>&1 &
 
-# Pantallas: perfiles automáticos si existen (se crean con nwg-displays)
+# Pantallas: perfiles automáticos de kanshi si existen (se escriben a mano: man 5 kanshi).
+# Lo elegido en el panel de pantallas lo aplica antes maospix-pantallas restaurar.
 [ -e "$HOME/.config/kanshi/config" ] && kanshi >/dev/null 2>&1 &
 
 # Red, Bluetooth y contraseñas de administrador

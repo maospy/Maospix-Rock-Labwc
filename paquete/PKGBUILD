@@ -18,7 +18,7 @@ depends=(
   'quickshell'                             # pantalla de bloqueo ROCK (swaylock queda de reserva)
   'rofi'                                   # selector de temas con vista previa (Wayland nativo)
   'xdg-desktop-portal-wlr' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
-  'kanshi' 'wlr-randr' 'nwg-displays' 'nwg-look'
+  'kanshi' 'wlr-randr' 'wdisplays' 'nwg-look'
   'network-manager-applet' 'blueman' 'polkit-gnome'
   'cliphist' 'playerctl'
   # Aplicaciones
