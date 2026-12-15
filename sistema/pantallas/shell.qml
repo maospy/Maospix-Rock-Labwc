@@ -1,4 +1,4 @@
-// Panel de pantallas de MAOSPIX-ROCK-LABWC (Quickshell): escala (1x, 1.25x… 2x), resolución y giro;
+// Panel de pantallas de MAOSPIX-ROCK-LABWC (Quickshell): escala (0.75x, 1x… 2x), resolución y giro;
 // con varias pantallas, también posición y encender/apagar.
 // Lo abre maospix-pantallas panel (botón de la barra o SUPER + SHIFT + P). Esc o un clic fuera lo cierran.
 // Los cambios los aplica y los guarda maospix-pantallas (wlr-randr); al cambiar la resolución, el giro
@@ -15,7 +15,8 @@ ShellRoot {
     property var deshacer: []             // orden para volver atrás si no se confirma el cambio
     readonly property bool pendiente: deshacer.length > 0
     property int cuenta: 0
-    readonly property var escalas: [1, 1.25, 1.5, 1.75, 2]
+    // 0.75x: más espacio en pantallas chicas (p. ej. 1366x768): todo se ve más pequeño
+    readonly property var escalas: [0.75, 1, 1.25, 1.5, 1.75, 2]
     readonly property var giros: [["normal", "Normal"], ["90", "90°"], ["180", "180°"], ["270", "270°"]]
     readonly property var lados: [["izquierda", "Izquierda"], ["derecha", "Derecha"], ["arriba", "Arriba"], ["abajo", "Abajo"]]
 
@@ -191,7 +192,7 @@ ShellRoot {
                                 delegate: Boton {
                                     required property var modelData
                                     texto: modelData + "x"
-                                    ancho: 70
+                                    ancho: 59
                                     activo: Math.abs((bloqueSalida.modelData.scale || 1) - modelData) < 0.01
                                     onPulsado: raiz.ejecutar(["escala", bloqueSalida.modelData.name, String(modelData)])
                                 }
