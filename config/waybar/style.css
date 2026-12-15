@@ -41,6 +41,7 @@ tooltip label { color: @texto; }
 #custom-cafeina,
 #custom-ssh,
 #custom-luz,
+#custom-captura,
 #custom-pantalla,
 #custom-temperatura,
 #custom-clima,
@@ -86,6 +87,7 @@ tooltip label { color: @texto; }
 /* SSH: apagado discreto; activado en cian, para que se note que la PC acepta conexiones */
 /* luz nocturna: luna; encendida en naranja cálido fijo (igual en todos los temas: es "luz cálida") */
 #custom-luz { font-family: "JetBrainsMono Nerd Font"; font-size: 14px; }
+#custom-captura { font-family: "JetBrainsMono Nerd Font"; font-size: 15px; }
 #custom-luz.activa { background: #ff9e3d; color: #1a0f05; }
 /* temperatura: la etiqueta cambia de color sola (naranja desde 70 °C, roja desde 80 °C) */
 #custom-temperatura.oculto { background: transparent; border: none; box-shadow: none; padding: 0; margin: 0; }

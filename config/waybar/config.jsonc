@@ -25,6 +25,7 @@
     ],
     "modules-right": [
       "custom/ssh",
+      "custom/captura",
       "custom/luz",
       "custom/pantalla",
       "custom/cafeina",
@@ -33,6 +34,13 @@
       "tray",
       "custom/apagar"
     ],
+    "custom/captura": {
+      "format": "󰄀",
+      "tooltip-format": "Captura de pantalla\nClic: elegir zona (y anotar)\nClic derecho: pantalla completa en 5 s (para fotografiar menús)\nClic del medio: pantalla completa ya",
+      "on-click": "maospix-captura zona",
+      "on-click-right": "maospix-captura retraso 5",
+      "on-click-middle": "maospix-captura pantalla"
+    },
     "custom/logo": {
       "format": "ROCK",
       "tooltip-format": "Menú MAOSPIX (SUPER + ALT + Espacio)",
