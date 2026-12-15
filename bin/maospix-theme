@@ -146,7 +146,7 @@ def roles(c):
     bg = c.get("background") or c.get("color0") or "#0a0c18"
     fg = c.get("foreground") or c.get("color7") or "#eef2fb"
     claro_modo = c.get("mode") == "light" or luminance(bg) > 0.5
-    r = {}
+    r = {"modo": "light" if claro_modo else "dark"}
     r["fondo"] = bg
     r["texto"] = fg
     r["isla"] = c.get("lighter_background") or mix(bg, fg, 0.07)
@@ -397,6 +397,15 @@ def backgrounds(name):
     return sorted(p for p in d.iterdir() if p.suffix.lower() in IMAGES) if d.is_dir() else []
 
 
+def modo_gtk(modo):
+    """Apps GTK en modo oscuro ("dark") o claro ("light")."""
+    oscuro = modo != "light"
+    run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme",
+        "prefer-dark" if oscuro else "prefer-light", check=False)
+    run("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme",
+        "Adwaita-dark" if oscuro else "Adwaita", check=False)
+
+
 def set_theme(name, fondo=True):
     d = theme_dir(name)
     if not d.is_dir():
@@ -424,7 +433,11 @@ def set_theme(name, fondo=True):
     if fondo and bgs:
         subprocess.run(["maospix-fondo", str(bgs[0])], capture_output=True)
 
-    # 3. Iconos (solo si el tema de iconos está instalado)
+    # 3. Apps GTK (wdisplays, nm-connection-editor, Bazaar…): claras u oscuras según el tema.
+    #    GTK3 en Wayland toma el tema de gsettings (no de settings.ini); GTK4/libadwaita, color-scheme.
+    modo_gtk(r["modo"])
+
+    # 4. Iconos (solo si el tema de iconos está instalado)
     aviso = ""
     if (d / "icons.theme").exists():
         icons = (d / "icons.theme").read_text().strip()

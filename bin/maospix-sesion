@@ -51,5 +51,11 @@ fi
 #  - Las apps GTK/GNOME que dibujan su propia barra (Bazaar, calculadora…): minimizar, maximizar
 #    y cerrar a la derecha, como en las demás (por defecto solo traen cerrar)
 gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close' 2>/dev/null
+#  - Apps GTK oscuras como el tema ROCK de serie, hasta que se elija un tema (maospix-theme lo ajusta
+#    después según el tema sea claro u oscuro). GTK3 en Wayland toma el tema de gsettings.
+if [ "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)" = "'default'" ]; then
+    gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null
+    gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark 2>/dev/null
+fi
 
 exec labwc "$@"
