@@ -82,12 +82,19 @@ hay_internet() { [[ $(nmcli -t networking connectivity check 2>/dev/null) == ful
 # ---------------------------------------------------------------- Bienvenida
 titulo "Asistente de instalación"
 nota "Bienvenido. En 7 pasos cortos dejamos MaosPix instalado en tu equipo." \
-     "No hace falta internet: todo lo necesario viene dentro de la ISO."
+     "No hace falta internet: todo lo necesario viene dentro de la ISO." \
+     "En cada paso, Esc vuelve al anterior. Antes de instalar verás un resumen" \
+     "donde puedes cambiar cualquier elección."
 echo
 gum confirm --affirmative "Empezar" --negative "Salir" "¿Continuar?" || cancelar
 
+# Cada paso es una función: devuelve 0 si se completó y 1 si se pulsó Esc (volver atrás).
+# Al volver a un paso aparece marcado lo que ya se había elegido.
+# YENDO_ATRAS=1 mientras se retrocede (el paso de red se lo salta si ya hay conexión).
+YENDO_ATRAS=0
+volver_nota() { nota "Esc: volver al paso anterior"; echo; }
+
 # ---------------------------------------------------------------- 1. Idioma y teclado
-titulo "Paso 1 de $PASOS · Idioma"
 IDIOMAS=(
     "Español (Paraguay) · es_PY.UTF-8"   "Español (Argentina) · es_AR.UTF-8"
     "Español (Bolivia) · es_BO.UTF-8"    "Español (Chile) · es_CL.UTF-8"
@@ -105,16 +112,25 @@ IDIOMAS=(
     "Deutsch (Deutschland) · de_DE.UTF-8" "Italiano (Italia) · it_IT.UTF-8"
     "Otro idioma…"
 )
-SEL=$(gum choose --height 16 --header "Idioma del sistema (flechas y Enter)" --selected "${IDIOMAS[0]}" "${IDIOMAS[@]}") || cancelar
-if [[ $SEL == "Otro idioma…" ]]; then
-    IDIOMA=$(awk '$2=="UTF-8" {print $1}' /usr/share/i18n/SUPPORTED | \
-             gum filter --height 14 --header "Escribe para buscar (por ejemplo: es_, pt_, fr_)") || cancelar
-else
-    IDIOMA=${SEL##* }
-fi
-[[ -n $IDIOMA ]] || IDIOMA=es_PY.UTF-8
+SEL_IDIOMA=${IDIOMAS[0]}
+IDIOMA=es_PY.UTF-8
+paso_idioma() {
+    local sel
+    titulo "Paso 1 de $PASOS · Idioma"
+    nota "Esc: salir del asistente"; echo
+    sel=$(gum choose --height 16 --header "Idioma del sistema (flechas y Enter)" --selected "$SEL_IDIOMA" "${IDIOMAS[@]}") || return 1
+    if [[ $sel == "Otro idioma…" ]]; then
+        local otro
+        otro=$(awk '$2=="UTF-8" {print $1}' /usr/share/i18n/SUPPORTED | \
+               gum filter --height 14 --header "Escribe para buscar (por ejemplo: es_, pt_, fr_)") || return 1
+        [[ -n $otro ]] || return 1
+        IDIOMA=$otro
+    else
+        IDIOMA=${sel##* }
+    fi
+    SEL_IDIOMA=$sel
+}
 
-titulo "Paso 1 de $PASOS · Teclado"
 # Nombre | mapa de consola | distribución XKB (labwc) | variante XKB
 TECLADOS=(
     "Latinoamericano|la-latin1|latam|"
@@ -142,54 +158,69 @@ TECLADOS=(
     "Japonés|jp106|jp|"
 )
 NOMBRES=(); for t in "${TECLADOS[@]}"; do NOMBRES+=("${t%%|*}"); done
-TEC=$(gum choose --height 16 --header "Distribución del teclado" --selected "Latinoamericano" "${NOMBRES[@]}") || cancelar
-for t in "${TECLADOS[@]}"; do
-    if [[ ${t%%|*} == "$TEC" ]]; then IFS='|' read -r _ KEYMAP XKB VARIANTE <<<"$t"; fi
-done
-loadkeys "$KEYMAP" 2>/dev/null || true   # para escribir la contraseña con el teclado elegido
+TEC="Latinoamericano"; KEYMAP=la-latin1; XKB=latam; VARIANTE=""
+paso_teclado() {
+    local tec t
+    titulo "Paso 1 de $PASOS · Teclado"
+    volver_nota
+    tec=$(gum choose --height 16 --header "Distribución del teclado" --selected "$TEC" "${NOMBRES[@]}") || return 1
+    TEC=$tec
+    for t in "${TECLADOS[@]}"; do
+        if [[ ${t%%|*} == "$TEC" ]]; then IFS='|' read -r _ KEYMAP XKB VARIANTE <<<"$t"; fi
+    done
+    loadkeys "$KEYMAP" 2>/dev/null || true   # para escribir la contraseña con el teclado elegido
+}
 
 # ---------------------------------------------------------------- 2. Zona horaria
-titulo "Paso 2 de $PASOS · Zona horaria"
-REGION=$(gum choose --header "Región" --selected "América" \
-    "América" "Europa" "África" "Asia" "Oceanía y Pacífico" "Atlántico" "Índico" "Antártida" "UTC (sin zona)") || cancelar
-case $REGION in
-    América)   PATRON='^America/' ;;
-    Europa)    PATRON='^Europe/' ;;
-    África)    PATRON='^Africa/' ;;
-    Asia)      PATRON='^Asia/' ;;
-    Oceanía*)  PATRON='^(Australia|Pacific)/' ;;
-    Atlántico) PATRON='^Atlantic/' ;;
-    Índico)    PATRON='^Indian/' ;;
-    Antártida) PATRON='^Antarctica/' ;;
-    *)         PATRON='' ;;
-esac
-if [[ -z $PATRON ]]; then
-    ZONA=UTC
-else
-    # En América, Asunción primero (es la predeterminada)
+REGION="América"
+ZONA=America/Asuncion
+ZONAS=""
+paso_zona() {
+    local region patron zona
+    titulo "Paso 2 de $PASOS · Zona horaria"
+    volver_nota
+    region=$(gum choose --header "Región" --selected "$REGION" \
+        "América" "Europa" "África" "Asia" "Oceanía y Pacífico" "Atlántico" "Índico" "Antártida" "UTC (sin zona)") || return 1
+    case $region in
+        América)   patron='^America/' ;;
+        Europa)    patron='^Europe/' ;;
+        África)    patron='^Africa/' ;;
+        Asia)      patron='^Asia/' ;;
+        Oceanía*)  patron='^(Australia|Pacific)/' ;;
+        Atlántico) patron='^Atlantic/' ;;
+        Índico)    patron='^Indian/' ;;
+        Antártida) patron='^Antarctica/' ;;
+        *)         patron='' ;;
+    esac
+    if [[ -z $patron ]]; then
+        REGION=$region; ZONA=UTC; return 0
+    fi
     # La lista sale del USB: si falla una lectura se reintenta; si no hay lista, se usan las zonas de los archivos.
-    ZONAS=""
-    for intento in 1 2 3; do
-        ZONAS=$(timedatectl list-timezones 2>/dev/null) && [[ -n $ZONAS ]] && break
-        sleep 2
-    done
-    [[ -n $ZONAS ]] || ZONAS=$(cd /usr/share/zoneinfo 2>/dev/null && find . -type f -path './*/*' ! -path './posix/*' ! -path './right/*' | sed 's|^\./||' | sort)
+    if [[ -z $ZONAS ]]; then
+        for intento in 1 2 3; do
+            ZONAS=$(timedatectl list-timezones 2>/dev/null) && [[ -n $ZONAS ]] && break
+            sleep 2
+        done
+        [[ -n $ZONAS ]] || ZONAS=$(cd /usr/share/zoneinfo 2>/dev/null && find . -type f -path './*/*' ! -path './posix/*' ! -path './right/*' | sed 's|^\./||' | sort)
+    fi
     if [[ -z $ZONAS ]]; then
         aviso "No se pudo leer la lista de zonas horarias: puede haber un problema leyendo el USB." \
               "Se usará America/Asuncion. Si ves más errores, prueba otro puerto USB o vuelve a copiar la ISO."
         sleep 4
+        REGION=América; ZONA=America/Asuncion; return 0
     fi
-    ZONA=$({ [[ $REGION == América ]] && echo America/Asuncion
-             grep -E "$PATRON" <<<"$ZONAS" | grep -vx America/Asuncion; } | \
-           gum filter --height 14 --header "Ciudad (escribe para buscar, Enter para elegir)") || cancelar
-fi
-[[ -n $ZONA ]] || ZONA=America/Asuncion
+    # Primero la ciudad ya elegida (si es de esta región); en América, si no, Asunción.
+    local primera=""
+    if [[ $ZONA =~ $patron ]]; then primera=$ZONA
+    elif [[ $region == América ]]; then primera=America/Asuncion; fi
+    zona=$({ [[ -n $primera ]] && echo "$primera"
+             grep -E "$patron" <<<"$ZONAS" | grep -vxF -- "${primera:-@}"; } | \
+           gum filter --height 14 --header "Ciudad (escribe para buscar, Enter para elegir; Esc: volver)") || return 1
+    [[ -n $zona ]] || return 1
+    REGION=$region; ZONA=$zona
+}
 
 # ---------------------------------------------------------------- 3. Red (opcional)
-titulo "Paso 3 de $PASOS · Red (opcional)"
-nota "La instalación no necesita internet." \
-     "Si te conectas ahora, el sistema instalado recordará la red Wi-Fi."
-echo
 conectar_wifi() {
     local lista linea ssid senal seg clave
     nmcli radio wifi on >/dev/null 2>&1
@@ -228,19 +259,40 @@ conectar_wifi() {
         aviso "No se pudo conectar a \"$ssid\" (¿contraseña correcta?)."; sleep 3; return 1
     fi
 }
-while ! hay_internet; do
-    OPC=();
-    nmcli -t -f TYPE device 2>/dev/null | grep -qx wifi && OPC+=("Conectar a una red Wi-Fi")
-    OPC+=("Reintentar (cable de red)" "Seguir sin internet")
-    R=$(gum choose --header "No hay conexión a internet. ¿Qué hacer?" "${OPC[@]}") || cancelar
-    case $R in
-        Conectar*) conectar_wifi && sleep 2 ;;
-        Reintentar*) gum spin --spinner "$SPINNER" --title "Comprobando…" -- sleep 4 ;;
-        Seguir*) break ;;
-    esac
-    hay_internet || { titulo "Paso 3 de $PASOS · Red (opcional)"; aviso "Sin conexión todavía."; echo; }
-done
-hay_internet && bien "Conectado a internet ✓"
+hay_wifi() { nmcli -t -f TYPE device 2>/dev/null | grep -qx wifi; }
+paso_red() {
+    local opc r
+    if hay_internet; then
+        # Con conexión, al avanzar no se pregunta nada; al retroceder, el paso se salta.
+        # Desde el resumen ("Cambiar algo…") se puede elegir otra red Wi-Fi.
+        [[ ${CAMBIANDO:-0} == 1 ]] || { (( YENDO_ATRAS )) && return 1; return 0; }
+        titulo "Paso 3 de $PASOS · Red (opcional)"
+        bien "Conectado a internet ✓"; echo
+        opc=("Seguir con esta conexión")
+        hay_wifi && opc+=("Conectar a otra red Wi-Fi")
+        r=$(gum choose --header "¿Qué hacer?" "${opc[@]}") || return 1
+        [[ $r == Conectar* ]] && { conectar_wifi && sleep 2; }
+        return 0
+    fi
+    titulo "Paso 3 de $PASOS · Red (opcional)"
+    nota "La instalación no necesita internet." \
+         "Si te conectas ahora, el sistema instalado recordará la red Wi-Fi."
+    echo
+    volver_nota
+    while ! hay_internet; do
+        opc=()
+        hay_wifi && opc+=("Conectar a una red Wi-Fi")
+        opc+=("Reintentar (cable de red)" "Seguir sin internet")
+        r=$(gum choose --header "No hay conexión a internet. ¿Qué hacer?" "${opc[@]}") || return 1
+        case $r in
+            Conectar*) conectar_wifi && sleep 2 ;;
+            Reintentar*) gum spin --spinner "$SPINNER" --title "Comprobando…" -- sleep 4 ;;
+            Seguir*) return 0 ;;
+        esac
+        hay_internet || { titulo "Paso 3 de $PASOS · Red (opcional)"; aviso "Sin conexión todavía."; echo; volver_nota; }
+    done
+    bien "Conectado a internet ✓"; sleep 1
+}
 
 # ---------------------------------------------------------------- 4. Disco
 # Disco(s) de donde arrancó la ISO, para no ofrecerlos. lsblk -s sigue la cadena hacia abajo,
@@ -251,44 +303,120 @@ mapfile -t DISCOS < <(lsblk -dnpo NAME,TYPE,SIZE,MODEL | awk -v iso="$ISO_DISCOS
 if [[ ${#DISCOS[@]} -eq 0 ]]; then
     titulo "No hay discos disponibles"; aviso "No se encontró ningún disco donde instalar."; exit 1
 fi
-titulo "Paso 4 de $PASOS · Disco"
-SEL=$(gum choose --header "Elige el disco donde instalar (se BORRARÁ entero):" "${DISCOS[@]}") || cancelar
-DISCO=${SEL%% *}
+SEL_DISCO=${DISCOS[0]}
+DISCO=""
+paso_disco() {
+    local sel
+    titulo "Paso 4 de $PASOS · Disco"
+    volver_nota
+    sel=$(gum choose --header "Elige el disco donde instalar (se BORRARÁ entero):" --selected "$SEL_DISCO" "${DISCOS[@]}") || return 1
+    SEL_DISCO=$sel; DISCO=${sel%% *}
+}
 
-# ---------------------------------------------------------------- 5. Usuario
-titulo "Paso 5 de $PASOS · Tu cuenta"
-while :; do
-    USUARIO=$(gum input --header "Nombre de usuario (minúsculas, sin espacios)" --placeholder "maospy") || cancelar
-    [[ "$USUARIO" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && break
-    aviso "Nombre no válido: usa minúsculas, números, - o _, empezando por una letra."
-done
-while :; do
-    CLAVE=$(gum input --password --header "Contraseña (también para sudo)") || cancelar
-    [[ -n "$CLAVE" ]] || { aviso "La contraseña no puede estar vacía."; continue; }
-    CLAVE2=$(gum input --password --header "Repite la contraseña") || cancelar
-    [[ "$CLAVE" == "$CLAVE2" ]] && break
-    aviso "Las contraseñas no coinciden."
-done
-EQUIPO=$(gum input --header "Nombre del equipo" --value "maospix") || cancelar
-[[ "$EQUIPO" =~ ^[a-zA-Z0-9-]{1,63}$ ]] || EQUIPO=maospix
+# ---------------------------------------------------------------- 5. Usuario y equipo
+USUARIO=""; CLAVE=""; CLAVE2=""
+paso_cuenta() {
+    local usuario clave clave2
+    titulo "Paso 5 de $PASOS · Tu cuenta"
+    volver_nota
+    while :; do
+        usuario=$(gum input --header "Nombre de usuario (minúsculas, sin espacios)" --placeholder "maospy" --value "$USUARIO") || return 1
+        [[ "$usuario" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && break
+        aviso "Nombre no válido: usa minúsculas, números, - o _, empezando por una letra."
+    done
+    while :; do
+        clave=$(gum input --password --header "Contraseña (también para sudo)") || return 1
+        [[ -n "$clave" ]] || { aviso "La contraseña no puede estar vacía."; continue; }
+        clave2=$(gum input --password --header "Repite la contraseña") || return 1
+        [[ "$clave" == "$clave2" ]] && break
+        aviso "Las contraseñas no coinciden."
+    done
+    USUARIO=$usuario; CLAVE=$clave; CLAVE2=$clave2
+}
+EQUIPO=maospix
+paso_equipo() {
+    local equipo
+    titulo "Paso 5 de $PASOS · Nombre del equipo"
+    volver_nota
+    equipo=$(gum input --header "Nombre del equipo (letras, números y guiones)" --value "$EQUIPO") || return 1
+    [[ "$equipo" =~ ^[a-zA-Z0-9-]{1,63}$ ]] || equipo=maospix
+    EQUIPO=$equipo
+}
 
 # ---------------------------------------------------------------- 6. Gestor de arranque
-titulo "Paso 6 de $PASOS · Arranque"
-nota "Limine: rápido, con el fondo MaosPix y las instantáneas (snapshots) en el menú." \
-     "GRUB: para PCs antiguas o tarjetas NVIDIA viejas donde Limine dé problemas."
-echo
-ARR=$(gum choose --header "Gestor de arranque" "Limine (recomendado)" "GRUB (equipos antiguos)") || cancelar
-[[ $ARR == Limine* ]] && CARGADOR=limine || CARGADOR=grub
+ARR="Limine (recomendado)"; CARGADOR=limine
+paso_arranque() {
+    local arr
+    titulo "Paso 6 de $PASOS · Arranque"
+    nota "Limine: rápido, con el fondo MaosPix y las instantáneas (snapshots) en el menú." \
+         "GRUB: para PCs antiguas o tarjetas NVIDIA viejas donde Limine dé problemas."
+    echo
+    volver_nota
+    arr=$(gum choose --header "Gestor de arranque" --selected "$ARR" "Limine (recomendado)" "GRUB (equipos antiguos)") || return 1
+    ARR=$arr
+    [[ $ARR == Limine* ]] && CARGADOR=limine || CARGADOR=grub
+}
 
 # ---------------------------------------------------------------- 7. Resumen
-titulo "Paso 7 de $PASOS · Confirmar"
-gum style --border rounded --border-foreground "$VIOLETA" --padding "1 2" --margin "0 2" --foreground "$TEXTO" \
-    "Disco:      $SEL" "Usuario:    $USUARIO" "Equipo:     $EQUIPO" "Idioma:     $IDIOMA" \
-    "Teclado:    $TEC" "Zona:       $ZONA" "Arranque:   $ARR" "" \
-    "Btrfs con instantáneas (Snapper), kernels linux y linux-lts."
-echo
-aviso "Se BORRARÁ TODO el contenido de $DISCO."
-gum confirm --default=false --affirmative "Sí, borrar e instalar" --negative "Cancelar" "¿Instalar ahora?" || cancelar
+# Devuelve 0 para instalar y 1 para volver al paso anterior.
+# "Cambiar algo…" rehace un solo paso y vuelve aquí con todo lo demás igual.
+paso_resumen() {
+    local r cambio red
+    while :; do
+        titulo "Paso 7 de $PASOS · Confirmar"
+        hay_internet && red="conectado" || red="sin internet (no hace falta)"
+        gum style --border rounded --border-foreground "$VIOLETA" --padding "1 2" --margin "0 2" --foreground "$TEXTO" \
+            "Idioma:     $IDIOMA" "Teclado:    $TEC" "Zona:       $ZONA" "Red:        $red" \
+            "Disco:      $SEL_DISCO" "Usuario:    $USUARIO" "Equipo:     $EQUIPO" "Arranque:   $ARR" "" \
+            "Btrfs con instantáneas (Snapper), kernels linux y linux-lts."
+        echo
+        aviso "Se BORRARÁ TODO el contenido de $DISCO."
+        echo
+        r=$(gum choose --header "¿Qué hacer?" "Instalar ahora" "Cambiar algo…" "Cancelar la instalación") || return 1
+        case $r in
+            Instalar*)
+                gum confirm --default=false --affirmative "Sí, borrar e instalar" --negative "No, volver" \
+                    "¿Seguro? Se borrará todo el disco $DISCO." && return 0 ;;
+            Cancelar*)
+                gum confirm --default=false --affirmative "Sí, cancelar" --negative "No, volver" \
+                    "¿Cancelar la instalación? No se tocará ningún disco." && cancelar ;;
+            Cambiar*)
+                cambio=$(gum choose --header "¿Qué quieres cambiar? (Esc: volver al resumen)" \
+                    "Idioma" "Teclado" "Zona horaria" "Red (Wi-Fi)" "Disco" \
+                    "Usuario y contraseña" "Nombre del equipo" "Arranque") || continue
+                CAMBIANDO=1
+                case $cambio in
+                    Idioma)       paso_idioma ;;
+                    Teclado)      paso_teclado ;;
+                    Zona*)        paso_zona ;;
+                    Red*)         paso_red ;;
+                    Disco)        paso_disco ;;
+                    Usuario*)     paso_cuenta ;;
+                    Nombre*)      paso_equipo ;;
+                    Arranque)     paso_arranque ;;
+                esac
+                CAMBIANDO=0 ;;
+        esac
+    done
+}
+
+# ---------------------------------------------------------------- Recorrido de los pasos
+# Si un paso devuelve 1 (Esc) se vuelve al anterior; en el primero se pregunta si salir.
+RECORRIDO=(idioma teclado zona red disco cuenta equipo arranque resumen)
+CAMBIANDO=0
+i=0
+while (( i < ${#RECORRIDO[@]} )); do
+    if "paso_${RECORRIDO[$i]}"; then
+        YENDO_ATRAS=0
+        (( i++ ))
+    elif (( i == 0 )); then
+        YENDO_ATRAS=0
+        gum confirm --default=false --affirmative "Sí, salir" --negative "No, seguir" "¿Salir del asistente?" && cancelar
+    else
+        YENDO_ATRAS=1
+        (( i-- ))
+    fi
+done
 
 # ---------------------------------------------------------------- Instalación
 titulo "Instalando… (unos minutos; no apagues el equipo)"
