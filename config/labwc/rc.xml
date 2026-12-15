@@ -134,6 +134,8 @@
     <!-- Para teclados sin Impr Pant (como en Windows): pantalla completa al instante, también con
          el menú ROCK abierto (no lo cierra), y en Satty se recorta -->
     <keybind key="W-S-s"><action name="Execute" command="maospix-captura pantalla" /></keybind>
+    <!-- Igual pero sin editor: se guarda directo en Imágenes/Capturas (y queda copiada) -->
+    <keybind key="W-S-f"><action name="Execute" command="maospix-captura pantalla-directo" /></keybind>
     <!-- Teclas multimedia -->
     <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+" /></keybind>
     <keybind key="XF86AudioLowerVolume"><action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" /></keybind>
