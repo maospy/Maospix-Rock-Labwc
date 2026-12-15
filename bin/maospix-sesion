@@ -40,4 +40,16 @@ if [ -d /sys/module/vmwgfx ]; then
     fi
 fi
 
+# Barras de título iguales en todas las ventanas:
+#  - Brave usa la barra del sistema (la dibuja labwc, como en kitty y Dolphin). Solo la primera vez,
+#    cuando todavía no hay perfil: después lo decide el usuario en los ajustes de Brave.
+prefs="${XDG_CONFIG_HOME:-$HOME/.config}/BraveSoftware/Brave-Origin/Default/Preferences"
+if [ ! -e "$prefs" ]; then
+    mkdir -p "${prefs%/*}"
+    echo '{"browser":{"custom_chrome_frame":false}}' > "$prefs"
+fi
+#  - Las apps GTK/GNOME que dibujan su propia barra (Bazaar, calculadora…): minimizar, maximizar
+#    y cerrar a la derecha, como en las demás (por defecto solo traen cerrar)
+gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close' 2>/dev/null
+
 exec labwc "$@"
