@@ -15,6 +15,10 @@ maospix-theme init >/dev/null 2>&1
 # --aplicar deja siempre un solo swaybg (en el primer inicio el tema ya lanzó uno)
 maospix-fondo --aplicar
 
+# Dock: se rehace con la lista de apps de cada usuario (~/.config/maospix/dock.conf; si no existe,
+# se crea con las de serie: Brave, Archivos, Terminal y Bazaar)
+maospix-dock >/dev/null 2>&1
+
 # Barra de arriba y dock de abajo (las dos en ~/.config/waybar)
 waybar >/dev/null 2>&1 &
 
