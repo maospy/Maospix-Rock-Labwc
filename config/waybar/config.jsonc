@@ -14,18 +14,20 @@
     "spacing": 8,
     "modules-left": [
       "custom/logo",
-      "ext/workspaces"
+      "ext/workspaces",
+      "cpu",
+      "memory",
+      "custom/temperatura"
     ],
     "modules-center": [
-      "clock"
+      "clock",
+      "custom/clima"
     ],
     "modules-right": [
       "custom/ssh",
       "custom/luz",
       "custom/pantalla",
       "custom/cafeina",
-      "cpu",
-      "memory",
       "wireplumber",
       "battery",
       "tray",
@@ -55,6 +57,20 @@
       "interval": 60,
       "signal": 10,
       "on-click": "maospix-luz-nocturna alternar"
+    },
+    "custom/temperatura": {
+      "exec": "maospix-sensores temperatura",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "kitty --title btop -e btop"
+    },
+    "custom/clima": {
+      "exec": "maospix-sensores clima",
+      "return-type": "json",
+      "interval": 600,
+      "signal": 12,
+      "on-click": "maospix-sensores ver-clima",
+      "on-click-right": "maospix-sensores ciudad"
     },
     "custom/pantalla": {
       "exec": "maospix-pantallas barra",

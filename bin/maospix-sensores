@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# maospix-sensores: temperatura del procesador y clima, para los botones de la barra (Waybar).
+#
+# Uso:  maospix-sensores temperatura   JSON: temperatura de la CPU (roja si pasa de 80 °C)
+#       maospix-sensores clima         JSON: clima actual y pronóstico de 3 días (wttr.in, en español)
+#       maospix-sensores ver-clima     pronóstico completo en una terminal (clic en el clima)
+#       maospix-sensores ciudad        elegir la ciudad del clima (clic derecho; vacío = automática)
+#
+# La ciudad se guarda en ~/.config/maospix/clima; sin ella, wttr.in la deduce de la conexión.
+# El clima se consulta cada 30 minutos como mucho (copia en ~/.cache/maospix/clima.json).
+set -u
+
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/maospix"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/maospix/clima.json"
+# Colores de la etiqueta (los del tema activo; los escribe maospix-theme)
+[ -f "$CONF/bloqueo-colores" ] && . "$CONF/bloqueo-colores"
+export ROCK_ACENTO="${ROCK_ACENTO:-#22e8ff}" ROCK_SOBRE_ACENTO="${ROCK_SOBRE_ACENTO:-#05060c}"
+
+ciudad() { [ -f "$CONF/clima" ] && head -n1 "$CONF/clima" | tr -d '\r' || true; }
+url_ciudad() { ciudad | sed 's/ /+/g'; }
+
+case "${1:-}" in
+    temperatura)
+        python3 - <<'EOF'
+import glob, json, os
+def leer(p):
+    try: return open(p).read().strip()
+    except OSError: return ""
+# Sensor del procesador: Intel (coretemp), AMD (k10temp, zenpower), ARM (cpu_thermal); si no, la zona 0
+temp = None; todas = []
+for h in sorted(glob.glob("/sys/class/hwmon/hwmon*")):
+    nombre = leer(h + "/name")
+    t = leer(h + "/temp1_input")
+    if not t.lstrip("-").isdigit(): continue
+    c = int(t) / 1000
+    if c <= 0: continue
+    todas.append("%s: %.0f °C" % (nombre, c))
+    if temp is None and nombre in ("coretemp", "k10temp", "zenpower", "cpu_thermal"):
+        temp = c
+if temp is None:
+    t = leer("/sys/class/thermal/thermal_zone0/temp")
+    temp = int(t) / 1000 if t.lstrip("-").isdigit() else None
+if temp is None:
+    print(json.dumps({"text": "", "class": "oculto"})); raise SystemExit
+clase = "caliente" if temp >= 80 else ("tibia" if temp >= 70 else "normal")
+fondo = os.environ["ROCK_ACENTO"] if clase == "normal" else ("#ff9e3d" if clase == "tibia" else "#ff2d55")
+etiqueta = "<span background='%s' foreground='%s'> TEMP </span> %.0f°C" % (fondo, os.environ["ROCK_SOBRE_ACENTO"], temp)
+print(json.dumps({"text": etiqueta, "class": clase,
+                  "tooltip": "Temperatura del procesador\n" + "\n".join(todas) + "\nClic: monitor del sistema"},
+                 ensure_ascii=False))
+EOF
+        ;;
+    clima)
+        mkdir -p "${CACHE%/*}"
+        # Consulta nueva si la copia tiene más de 30 minutos (o no existe)
+        if [ -z "$(find "$CACHE" -mmin -30 2>/dev/null)" ]; then
+            if curl -sf -m 10 "https://wttr.in/$(url_ciudad)?format=j1&lang=es" -o "$CACHE.tmp" && \
+               python3 -c 'import json,sys; json.load(open(sys.argv[1]))["current_condition"]' "$CACHE.tmp" 2>/dev/null; then
+                mv "$CACHE.tmp" "$CACHE"
+            else
+                rm -f "$CACHE.tmp"
+            fi
+        fi
+        python3 - "$CACHE" <<'EOF'
+import json, sys, datetime
+def salir(texto, tip, clase="sin-datos"):
+    print(json.dumps({"text": texto, "tooltip": tip, "class": clase}, ensure_ascii=False)); raise SystemExit
+try:
+    d = json.load(open(sys.argv[1]))
+    ahora = d["current_condition"][0]
+except Exception:
+    salir("󰖐 --", "Clima: sin conexión todavía\nClic derecho: elegir la ciudad")
+hora = datetime.datetime.now().hour
+noche = hora < 6 or hora >= 19
+def icono(codigo):
+    c = int(codigo)
+    if c == 113: return "󰖔" if noche else "󰖙"
+    if c == 116: return "󰼱" if noche else "󰖕"
+    if c in (119, 122): return "󰖐"
+    if c in (143, 248, 260): return "󰖑"
+    if c in (200, 386, 389, 392, 395): return "󰖓"
+    if c in (305, 308, 356, 359): return "󰖖"
+    if c in (179, 182, 185, 227, 230, 281, 284, 311, 314, 317, 320, 323, 326, 329, 332, 335, 338,
+             350, 362, 365, 368, 371, 374, 377): return "󰖘"
+    return "󰖗"
+def desc(x):
+    try: return x["lang_es"][0]["value"].strip()
+    except Exception: return x.get("weatherDesc", [{"value": ""}])[0]["value"].strip()
+lugar = ""
+try:
+    a = d["nearest_area"][0]; lugar = a["areaName"][0]["value"]
+except Exception: pass
+dias = ["Hoy", "Mañana", "Pasado mañana"]
+lineas = ["<b>%s</b>" % (lugar or "Clima"),
+          "%s, %s °C (sensación %s °C)" % (desc(ahora), ahora["temp_C"], ahora["FeelsLikeC"]),
+          "Humedad %s %%  ·  Viento %s km/h" % (ahora["humidity"], ahora["windspeedKmph"]), ""]
+for i, w in enumerate(d.get("weather", [])[:3]):
+    medio = w["hourly"][min(4, len(w["hourly"]) - 1)]
+    lluvia = max(int(h.get("chanceofrain", 0)) for h in w["hourly"])
+    lineas.append("%s  %s°/%s°  %s  (lluvia %d %%)" % (dias[i], w["mintempC"], w["maxtempC"], desc(medio), lluvia))
+lineas += ["", "Clic: pronóstico completo  ·  Clic derecho: cambiar la ciudad"]
+texto = "<span font=\"JetBrainsMono Nerd Font 13\">%s </span> %s°" % (icono(ahora["weatherCode"]), ahora["temp_C"])
+salir(texto, "\n".join(lineas), "normal")
+EOF
+        ;;
+    ver-clima)
+        exec kitty --title "Clima" -o close_on_child_death=yes bash -c \
+            "curl -s -m 15 'https://wttr.in/$(url_ciudad)?lang=es&M' || echo 'Sin conexión.'; echo; read -rp 'Enter para cerrar…'" ;;
+    ciudad)
+        nueva=$(printf '' | fuzzel --dmenu --prompt-only "Ciudad del clima (vacío = automática) ❯ " --search "$(ciudad)") || exit 0
+        mkdir -p "$CONF"
+        if [ -n "$nueva" ]; then printf '%s\n' "$nueva" > "$CONF/clima"; else rm -f "$CONF/clima"; fi
+        rm -f "$CACHE"
+        pkill -RTMIN+12 waybar ;;
+    *)
+        sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

@@ -42,6 +42,8 @@ tooltip label { color: @texto; }
 #custom-ssh,
 #custom-luz,
 #custom-pantalla,
+#custom-temperatura,
+#custom-clima,
 #custom-apagar {
     background: @isla;
     color: @texto;
@@ -85,6 +87,10 @@ tooltip label { color: @texto; }
 /* luz nocturna: luna; encendida en naranja cálido fijo (igual en todos los temas: es "luz cálida") */
 #custom-luz { font-family: "JetBrainsMono Nerd Font"; font-size: 14px; }
 #custom-luz.activa { background: #ff9e3d; color: #1a0f05; }
+/* temperatura: la etiqueta cambia de color sola (naranja desde 70 °C, roja desde 80 °C) */
+#custom-temperatura.oculto { background: transparent; border: none; box-shadow: none; padding: 0; margin: 0; }
+#custom-clima { font-weight: bold; }
+#custom-clima.sin-datos { color: @tenue; }
 /* pantallas: icono y escala; si no es 1x, en amarillo para que se note */
 #custom-pantalla { font-weight: bold; font-size: 12px; }
 #custom-pantalla.escalada { background: @amarillo; color: @sobre_amarillo; }

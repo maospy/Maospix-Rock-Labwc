@@ -61,7 +61,7 @@ for s in salidas:
     m = next((m for m in s["modes"] if m.get("current")), {})
     lineas.append("%s: %sx%s, escala %gx" % (s.get("model") or s["name"], m.get("width", "?"), m.get("height", "?"), s.get("scale", 1)))
 escala = "%gx" % salidas[0].get("scale", 1)
-print(json.dumps({"text": "<span font=\"JetBrainsMono Nerd Font 13\">󰍹</span> " + escala,
+print(json.dumps({"text": "<span font=\"JetBrainsMono Nerd Font 13\">󰍹 </span> " + escala,
                   "tooltip": "\n".join(lineas) + "\nClic: escala y resolución\nClic derecho: más opciones",
                   "class": "normal" if escala == "1x" else "escalada"}, ensure_ascii=False))
 ' ;;
