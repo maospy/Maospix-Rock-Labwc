@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# maospix-luz-nocturna: filtro de luz cálida (menos luz azul) con wlsunset.
+# Se recuerda entre sesiones y reinicios: si existe ~/.config/maospix/luz-nocturna, se enciende al entrar.
+#
+# Uso:  maospix-luz-nocturna            la enciende si estaba activada (lo llama el autostart de labwc)
+#       maospix-luz-nocturna alternar   encender / apagar (botón de la barra, SUPER + SHIFT + N, Centro ROCK)
+#       maospix-luz-nocturna estado     estado en JSON para el botón de la barra (Waybar)
+set -u
+
+MARCA="${XDG_CONFIG_HOME:-$HOME/.config}/maospix/luz-nocturna"
+CALIDA=4000   # temperatura en kelvin: más bajo = más anaranjado
+
+encender() {
+    # Las dos temperaturas casi iguales: el filtro queda fijo, de día y de noche
+    setsid -f wlsunset -t "$CALIDA" -T $((CALIDA + 1)) </dev/null >/dev/null 2>&1
+}
+
+case "${1:-}" in
+    "")
+        [ -e "$MARCA" ] && ! pgrep -x wlsunset >/dev/null && command -v wlsunset >/dev/null && encender
+        exit 0 ;;
+    alternar)
+        command -v wlsunset >/dev/null || {
+            notify-send -a "MAOSPIX-ROCK" "Luz nocturna" "Falta instalar wlsunset."; exit 1; }
+        if pgrep -x wlsunset >/dev/null; then
+            pkill -x wlsunset
+            rm -f "$MARCA"
+            notify-send -a "MAOSPIX-ROCK" "Luz nocturna apagada" "Colores normales."
+        else
+            mkdir -p "${MARCA%/*}" && touch "$MARCA"
+            encender
+            notify-send -a "MAOSPIX-ROCK" "🌙 Luz nocturna encendida" "Pantalla más cálida, también al volver a entrar."
+        fi
+        pkill -RTMIN+10 waybar ;;   # actualizar el botón de la barra
+    estado)
+        if pgrep -x wlsunset >/dev/null; then
+            echo '{"text": "󰖔", "class": "activa", "tooltip": "Luz nocturna encendida\nClic: colores normales"}'
+        else
+            echo '{"text": "󰖔", "class": "apagada", "tooltip": "Luz nocturna apagada\nClic: pantalla más cálida (menos luz azul)"}'
+        fi ;;
+    *) echo "Uso: maospix-luz-nocturna [alternar|estado]" >&2; exit 1 ;;
+esac

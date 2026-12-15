@@ -114,6 +114,7 @@
     <keybind key="W-A-c"><action name="Execute" command="maospix-apagar" /></keybind>
     <keybind key="W-A-n"><action name="Execute" command="makoctl dismiss --all" /></keybind>
     <keybind key="W-n"><action name="Execute" command="makoctl restore" /></keybind>
+    <keybind key="W-S-n"><action name="Execute" command="maospix-luz-nocturna alternar" /></keybind>
     <keybind key="W-plus"><action name="ZoomIn" /></keybind>
     <keybind key="W-minus"><action name="ZoomOut" /></keybind>
     <keybind key="W-S-r"><action name="Reconfigure" /></keybind>

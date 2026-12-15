@@ -32,6 +32,7 @@ con_iconos() {
             "Calculadora") i="🧮" ;;             "Selector de color") i="🎯" ;;
             "Monitor del sistema") i="📊" ;;     "No molestar") i="🔕" ;;
             "No suspender (cafeína)") i="☕" ;;  "Configuración") i="⚙️" ;;
+            "Luz nocturna (pantalla cálida)") i="🌙" ;;
             "Apariencia (GTK, iconos, cursor)") i="🎨" ;;
             "Dock: añadir una app") i="➕" ;;   "Dock: quitar una app") i="➖" ;;
             "Editar labwc") i="📝" ;;            "Editar la barra") i="📝" ;;
@@ -158,7 +159,7 @@ menu_capturas() {
 
 menu_utilidades() {
     local r
-    r=$(printf '%s\n' "Calculadora" "Monitor del sistema" "No molestar" "No suspender (cafeína)" | elegir "Utilidades")
+    r=$(printf '%s\n' "Calculadora" "Monitor del sistema" "No molestar" "No suspender (cafeína)" "Luz nocturna (pantalla cálida)" | elegir "Utilidades")
     case "$r" in
         "")                       return $VOLVER ;;
         "Calculadora")            if hay gnome-calculator; then abrir gnome-calculator
@@ -172,6 +173,7 @@ menu_utilidades() {
                 aviso "No molestar desactivado"
             fi ;;
         "No suspender (cafeína)") maospix-reposo cafeina ;;
+        "Luz nocturna (pantalla cálida)") maospix-luz-nocturna alternar ;;
     esac
 }
 

@@ -30,6 +30,7 @@ SUPER + V                  Historial del portapapeles
 SUPER + P                  Selector de color
 SUPER + N                  Volver a mostrar la última notificación
 SUPER + ALT + N            Cerrar todas las notificaciones
+SUPER + SHIFT + N          Luz nocturna (encender / apagar)
 Impr Pant                  Captura de una zona (con editor)
 SUPER + Impr Pant          Captura de la pantalla (con editor)
 SHIFT + Impr Pant          Captura de una zona, guardada directo

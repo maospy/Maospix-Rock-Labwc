@@ -36,6 +36,8 @@ wl-paste --type image --watch cliphist store >/dev/null 2>&1 &
 
 # Bloquear a los 10 minutos y apagar la pantalla a los 15 (Centro ROCK → Utilidades → cafeína)
 maospix-reposo
+# Luz nocturna, si el usuario la dejó encendida
+maospix-luz-nocturna
 
 # Atajos principales en una notificación (se desactiva en Centro ROCK → Configuración)
 maospix-bienvenida >/dev/null 2>&1 &

@@ -21,6 +21,7 @@
     ],
     "modules-right": [
       "custom/ssh",
+      "custom/luz",
       "custom/cafeina",
       "cpu",
       "memory",
@@ -46,6 +47,13 @@
       "interval": 30,
       "signal": 9,
       "on-click": "maospix-ssh alternar"
+    },
+    "custom/luz": {
+      "exec": "maospix-luz-nocturna estado",
+      "return-type": "json",
+      "interval": 60,
+      "signal": 10,
+      "on-click": "maospix-luz-nocturna alternar"
     },
     "custom/cafeina": {
       "exec": "maospix-reposo estado",

@@ -40,6 +40,7 @@ tooltip label { color: @texto; }
 #tray,
 #custom-cafeina,
 #custom-ssh,
+#custom-luz,
 #custom-apagar {
     background: @isla;
     color: @texto;
@@ -80,6 +81,9 @@ tooltip label { color: @texto; }
 #custom-cafeina { font-family: "JetBrainsMono Nerd Font"; font-size: 14px; }
 #custom-cafeina.activa { background: @amarillo; color: @sobre_amarillo; }
 /* SSH: apagado discreto; activado en cian, para que se note que la PC acepta conexiones */
+/* luz nocturna: luna; encendida en granate (tono cálido) */
+#custom-luz { font-family: "JetBrainsMono Nerd Font"; font-size: 14px; }
+#custom-luz.activa { background: @granate; color: @sobre_granate; }
 #custom-ssh { font-family: "JetBrainsMono Nerd Font"; font-size: 14px; }
 #custom-ssh.apagado { color: @tenue; }
 #custom-ssh.activo { background: @acento; color: @sobre_acento; font-family: "Chakra Petch"; font-weight: bold; font-size: 12px; }

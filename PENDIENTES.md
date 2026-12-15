@@ -40,7 +40,7 @@ pisar las de HyprNoct.
 - [x] `maospix-apps`, `maospix-categorias` (gtk-launch), `maospix-bienvenida` (notify-send) sin walker/uwsm/Noctalia.
 - [x] `maospix-fondo` (swaybg) y `maospix-reposo` (swayidle + cafeína); "No molestar" con un modo de mako.
 - [x] Temas en el Centro ROCK.
-- [ ] Emojis y luz nocturna (wlsunset): decidir si entran.
+- [x] Emojis: no entran (decisión del usuario). Luz nocturna: sí, con wlsunset (`maospix-luz-nocturna`, botón en la barra, SUPER + SHIFT + N).
 
 ## Paso 5: ISO
 - [x] Revisar `sistema/maospix-post-instalacion` y `instalador/`: sin restos de Hyprland; paquetes comprobados; SDDM con estilo ROCK.

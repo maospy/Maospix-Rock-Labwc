@@ -14,6 +14,7 @@ depends=(
   # Escritorio: labwc + Waybar (barra y dock) + fuzzel (lanzador) + mako (notificaciones)
   'labwc' 'xorg-xwayland' 'sddm'
   'waybar' 'fuzzel' 'mako' 'swaybg' 'swayidle' 'swaylock' 'wlopm'
+  'wlsunset'                               # luz nocturna (maospix-luz-nocturna)
   'quickshell'                             # pantalla de bloqueo ROCK (swaylock queda de reserva)
   'rofi'                                   # selector de temas con vista previa (Wayland nativo)
   'xdg-desktop-portal-wlr' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
