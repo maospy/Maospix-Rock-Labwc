@@ -78,16 +78,12 @@ KMS=""
 for d in /sys/bus/pci/devices/*; do
     case "$(cat "$d/class" 2>/dev/null)" in 0x0300*|0x0380*) ;; *) continue ;; esac
     case "$(cat "$d/vendor" 2>/dev/null)" in
-        0x1002)  # AMD: amdgpu (GCN y posteriores) o radeon (más antiguas). Las que reconocen los dos
-                 # (SI y CIK) llevan los dos: cuál la toma lo decide /usr/lib/modprobe.d/maospix-radeon.conf
-                 # (las SI van con radeon).
-            drv=$(modprobe -R "$(cat "$d/modalias")" 2>/dev/null)
-            if grep -qx amdgpu <<<"$drv" && grep -qx radeon <<<"$drv"; then m="radeon amdgpu"
-            elif grep -qx amdgpu <<<"$drv"; then m=amdgpu; else m=radeon; fi ;;
+        0x1002)  # AMD: amdgpu (GCN y posteriores, incluidas SI/CIK) o radeon (más antiguas)
+            if modprobe -R "$(cat "$d/modalias")" 2>/dev/null | grep -qx amdgpu; then m=amdgpu; else m=radeon; fi ;;
         0x8086)  m=i915 ;;
         *)       m="" ;;
     esac
-    for x in $m; do case " $KMS " in *" $x "*) ;; *) KMS="$KMS $x" ;; esac; done
+    [ -n "$m" ] && case " $KMS " in *" $m "*) ;; *) KMS="$KMS $m" ;; esac
 done
 KMS="${KMS# }"
 if [ -n "$KMS" ]; then

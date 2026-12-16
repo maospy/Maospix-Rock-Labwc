@@ -103,9 +103,6 @@ package() {
   # la puede cambiar en los ajustes del navegador)
   install -Dm644 sistema/brave/maospix.json "$pkgdir/etc/brave/policies/recommended/maospix.json"
 
-  # Tarjetas AMD antiguas (Southern Islands): driver radeon en vez de amdgpu (ver el archivo)
-  install -Dm644 sistema/modprobe/maospix-radeon.conf "$pkgdir/usr/lib/modprobe.d/maospix-radeon.conf"
-
   # Pantalla de bloqueo ROCK (Quickshell): la lanza maospix-bloquear
   install -Dm644 sistema/bloqueo/*.qml -t "$pkgdir/usr/share/maospix/bloqueo/"
   # Panel de pantallas ROCK (Quickshell): escala y resolución; lo abre maospix-pantallas panel

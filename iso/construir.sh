@@ -117,8 +117,6 @@ install -Dm644 "$REPO/instalador/maospix-generar-config.py" "$REPO/instalador/pa
 MARCA="$TRABAJO/fuente/assets/branding"
 install -Dm644 "$MARCA/maospix-rock-tty.ansi" "$MARCA/maospix-rock.ansi" -t "$PERFIL/airootfs/usr/share/maospix/branding/"
 install -Dm644 "$MARCA/maospix-rock16.psfu.gz" -t "$PERFIL/airootfs/usr/share/kbd/consolefonts/"
-# Tarjetas AMD antiguas: el sistema en vivo también usa radeon (entra en el initramfs con modconf)
-install -Dm644 "$TRABAJO/fuente/sistema/modprobe/maospix-radeon.conf" -t "$PERFIL/airootfs/etc/modprobe.d/"
 # Bienvenida de la consola: el logo (16 colores) encima del texto de /etc/motd
 { echo; sed 's/^/  /' "$MARCA/maospix-rock-tty.ansi"; cat "$PERFIL/airootfs/etc/motd"; } > "$PERFIL/motd.nuevo"
 mv "$PERFIL/motd.nuevo" "$PERFIL/airootfs/etc/motd"
