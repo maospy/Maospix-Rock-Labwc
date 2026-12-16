@@ -23,6 +23,14 @@ TIPOS = [
     ('Utilidades',  {'Utility', 'Accessories'}),
 ]
 OTRAS = 'Otras'
+# Ícono (tema Papirus) de cada tipo; cada app usa el de su .desktop
+ICONO_TIPO = {
+    'Inteligencia artificial': 'org.gnome.Robots', 'Desarrollo': 'applications-development',
+    'Internet': 'applications-internet', 'Multimedia': 'applications-multimedia',
+    'Gráficos': 'applications-graphics', 'Oficina': 'applications-office',
+    'Juegos': 'applications-games', 'Sistema': 'applications-system',
+    'Utilidades': 'applications-utilities', OTRAS: 'applications-other',
+}
 
 def en_path(prog):
     if os.path.isabs(prog):
@@ -67,13 +75,19 @@ def leer():
                     continue
                 cats = {x for x in e.get('Categories', '').split(';') if x}
                 tipo = next((t for t, c in TIPOS if cats & c), OTRAS)
-                apps.setdefault(tipo, []).append((nombre, ident))
+                apps.setdefault(tipo, []).append((nombre, ident, e.get('Icon', '')))
     return apps
 
 def elegir(opciones, titulo):
+    """opciones: textos o (texto, ícono). Tan alto como opciones haya (máximo 13): con espacio libre,
+    fuzzel dibujaría el ícono de la opción marcada en grande."""
+    lineas = []
+    for o in opciones:
+        texto, icono = o if isinstance(o, tuple) else (o, '')
+        lineas.append(f'{texto}\0icon\x1f{icono}' if icono else texto)
     r = subprocess.run(['fuzzel', '--dmenu', '--prompt', '❯ ', '--placeholder', titulo,
-                        '--width', '40', '--lines', '13'],
-                       input='\n'.join(opciones) + '\n', capture_output=True, text=True)
+                        '--width', '40', '--lines', str(max(1, min(13, len(lineas))))],
+                       input='\n'.join(lineas) + '\n', capture_output=True, text=True)
     return r.stdout.strip()
 
 VOLVER = 10  # Escape en la primera lista: maospix-menu vuelve a mostrar su menú
@@ -84,7 +98,8 @@ def main():
     filas = {f'{t}  ({len(apps[t])})': t for t in orden if apps.get(t)}
     BUSCAR = 'Buscar en todas…'
     while True:
-        tipo = elegir([BUSCAR] + list(filas), 'Aplicaciones por tipo')
+        tipo = elegir([(BUSCAR, 'system-search')] + [(f, ICONO_TIPO.get(t, '')) for f, t in filas.items()],
+                      'Aplicaciones por tipo')
         if not tipo:
             return VOLVER
         if tipo == BUSCAR:
@@ -94,10 +109,11 @@ def main():
         if not tipo:
             return 0
         lista = sorted(apps[tipo], key=lambda a: a[0].lower())
-        nombres = {}
-        for n, i in lista:                       # nombres repetidos: se distinguen por el archivo
-            nombres[n if n not in nombres else f'{n}  ({i})'] = i
-        app = elegir(list(nombres), tipo)
+        nombres, iconos = {}, {}
+        for n, i, ic in lista:                   # nombres repetidos: se distinguen por el archivo
+            k = n if n not in nombres else f'{n}  ({i})'
+            nombres[k], iconos[k] = i, ic
+        app = elegir([(k, iconos[k]) for k in nombres], tipo)
         if not app:
             continue                             # Escape: volver a los tipos
         if app in nombres:

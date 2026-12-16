@@ -12,7 +12,40 @@ set -u
 CATALOGO="${MAOSPIX_APPS:-/usr/share/maospix/apps.conf}"
 TERMINAL="kitty"
 
-elegir() { fuzzel --dmenu --prompt "❯ " --placeholder "$1" --width 44 --lines 13 || true; }
+# Elige una línea de stdin. Las líneas pueden traer ícono (formato de fuzzel: texto\0icon\x1fnombre).
+# Tan alto como opciones haya (máximo 13): con espacio libre fuzzel dibujaría el ícono en grande.
+# (Por un archivo temporal: una variable de bash no puede guardar el \0.)
+elegir() {
+    local tmp n
+    tmp=$(mktemp)
+    cat >"$tmp"
+    n=$(grep -ac '' "$tmp"); (( n > 13 )) && n=13; (( n < 1 )) && n=1
+    fuzzel --dmenu --prompt "❯ " --placeholder "$1" --width 44 --lines "$n" <"$tmp" || true
+    rm -f "$tmp"
+}
+
+# Íconos del tema (Papirus), como en el Centro ROCK. Las apps de IA son de terminal: ícono de terminal.
+icono_seccion() {
+    case "$1" in
+        Desarrollo) echo applications-development ;;   IA)         echo org.gnome.Robots ;;
+        Web)        echo applications-internet ;;      Multimedia) echo applications-multimedia ;;
+        Oficina)    echo applications-office ;;        Redes)      echo preferences-system-network ;;
+        Drivers)    echo jockey ;;                     *)          echo application-x-executable ;;
+    esac
+}
+icono_app() {
+    case "$1" in
+        docker) echo docker-desktop ;;             apache) echo network-server ;;
+        php) echo application-x-php ;;             mariadb) echo mysql-workbench ;;
+        nodejs) echo application-x-javascript ;;   go) echo go ;;
+        rust) echo rust ;;                         vscode) echo visual-studio-code ;;
+        claude|codex|opencode) echo utilities-terminal ;;
+        chrome) echo google-chrome ;;              zen) echo zen-browser ;;
+        spotify) echo spotify ;;                   cliamp) echo audio-player ;;
+        eurooffice) echo applications-office ;;    nmap) echo zenmap ;;
+        aic-*) echo network-wireless ;;            *) echo application-x-executable ;;
+    esac
+}
 
 # Líneas del catálogo como "sección|id|nombre|paquetes|descripción", sin espacios sobrantes
 catalogo() {
@@ -126,15 +159,18 @@ lista() {
 
 panel() {
     # Escape: de la lista de apps vuelve a las secciones; de las secciones, al menú de MaosPix (código 10)
-    local sec elegido id nombre desc
+    local sec elegido id nombre desc t x
     while :; do
-        sec=$(catalogo | cut -d'|' -f1 | awk '!visto[$0]++' | elegir "Instalar apps")
+        sec=$(catalogo | cut -d'|' -f1 | awk '!visto[$0]++' |
+              while IFS= read -r x; do printf '%s\0icon\x1f%s\n' "$x" "$(icono_seccion "$x")"; done |
+              elegir "Instalar apps")
         [[ -n $sec ]] || return 10
         while :; do
             # Una línea por app: "Nombre: descripción", con "✓ instalada" delante si ya está
             elegido=$(
                 while IFS='|' read -r _ id nombre _ desc; do
-                    if instalada "$id"; then echo "✓ $nombre (instalada): $desc"; else echo "$nombre: $desc"; fi
+                    if instalada "$id"; then t="✓ $nombre (instalada): $desc"; else t="$nombre: $desc"; fi
+                    printf '%s\0icon\x1f%s\n' "$t" "$(icono_app "$id")"
                 done < <(catalogo | awk -F'|' -v s="$sec" '$1 == s') | elegir "$sec"
             )
             [[ -n $elegido ]] || break   # Escape: volver a las secciones
