@@ -2,10 +2,8 @@
 # maospix-captura: capturas de pantalla en MAOSPIX-ROCK-LABWC.
 # Uso: maospix-captura zona | pantalla            (abre el editor Satty para anotar)
 #      maospix-captura zona-directo | pantalla-directo   (se guarda directo, sin editor)
-#      maospix-captura retraso [N]   pantalla completa dentro de N s (5 por defecto), con cuenta
-#                                    regresiva, guardada directo: da tiempo a abrir un menú
-# El botón 󰄀 de la barra: clic = pantalla completa guardada directo, clic derecho = lo mismo en 5 s
-# (para fotografiar el menú: un clic en la barra lo cerraría), clic del medio = zona con editor.
+# El botón 󰄀 de la barra: clic = pantalla completa guardada directo (sirve también con el menú
+# ROCK abierto), clic derecho = elegir una zona y anotarla.
 # Se guarda en Imágenes/Capturas y además queda copiada (lista para pegar con Ctrl+V).
 set -u
 
@@ -22,28 +20,13 @@ zona_pantalla() {
 
 modo="${1:-pantalla}"
 
-# Con espera: cuenta regresiva en una sola notificación que se va actualizando, y se quita
-# justo antes de capturar para que no salga en la foto
-if [[ $modo == retraso ]]; then
-    seg=${2:-5}
-    [[ $seg =~ ^[0-9]+$ ]] || { echo "Uso: maospix-captura retraso [SEGUNDOS]" >&2; exit 1; }
-    id=$(notify-send -p -t 2000 "📸 Captura en $seg s" "Abre lo que quieras fotografiar (menú, ventana…)")
-    for (( n = seg - 1; n > 0; n-- )); do
-        sleep 1
-        notify-send -r "$id" -p -t 2000 "📸 Captura en $n s" "Abre lo que quieras fotografiar (menú, ventana…)" >/dev/null
-    done
-    sleep 1
-    makoctl dismiss -n "$id" 2>/dev/null
-    sleep 0.3                                   # que la pantalla se redibuje sin la notificación
-    modo=pantalla-directo
-fi
 
 case "$modo" in
     zona|zona-directo)
         zona=$(slurp -d) || exit 0 ;;          # Esc: se cancela sin hacer nada
     pantalla|pantalla-directo)
         zona=$(zona_pantalla) || exit 0 ;;
-    *) echo "Uso: maospix-captura zona | pantalla | zona-directo | pantalla-directo | retraso [N]" >&2; exit 1 ;;
+    *) echo "Uso: maospix-captura zona | pantalla | zona-directo | pantalla-directo" >&2; exit 1 ;;
 esac
 
 capturar() { if [[ -n $zona ]]; then grim -g "$zona" "$1"; else grim "$1"; fi; }

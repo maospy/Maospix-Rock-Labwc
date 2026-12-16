@@ -36,10 +36,9 @@
     ],
     "custom/captura": {
       "format": "󰄀",
-      "tooltip-format": "Captura de pantalla (se guarda en Imágenes/Capturas)\nClic: pantalla completa\nClic derecho: pantalla completa en 5 s (para fotografiar el menú)\nClic del medio: elegir una zona y anotarla",
+      "tooltip-format": "Captura de pantalla (se guarda en Imágenes/Capturas)\nClic: pantalla completa, al instante (también con el menú abierto)\nClic derecho: elegir una zona y anotarla",
       "on-click": "maospix-captura pantalla-directo",
-      "on-click-right": "maospix-captura retraso 5",
-      "on-click-middle": "maospix-captura zona"
+      "on-click-right": "maospix-captura zona"
     },
     "custom/logo": {
       "format": "ROCK",

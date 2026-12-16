@@ -30,7 +30,6 @@ con_iconos() {
             "Fondos") i=preferences-desktop-wallpaper ;;   "Fondo al azar") i=org.ubuntubudgie.shuffler-control ;;
             "Capturas") i=applets-screenshooter ;;         "Zona") i=accessories-screenshot ;;
             "Pantalla completa") i=video-display ;;        "Zona (guardar directo)") i=media-floppy ;;
-            "Pantalla completa en 5 s") i=alarm-clock ;;
             "Portapapeles") i=diodon ;;                    "Utilidades") i=applications-utilities ;;
             "Calculadora") i=accessories-calculator ;;     "Selector de color") i=gcolor3 ;;
             "Monitor del sistema") i=utilities-system-monitor ;;
@@ -155,12 +154,11 @@ menu_fondos() {
 
 menu_capturas() {
     local r
-    r=$(printf '%s\n' "Zona" "Pantalla completa" "Pantalla completa en 5 s" "Zona (guardar directo)" "Selector de color" | elegir "Capturas")
+    r=$(printf '%s\n' "Zona" "Pantalla completa" "Zona (guardar directo)" "Selector de color" | elegir "Capturas")
     case "$r" in
         "")                       return $VOLVER ;;
         "Zona")                   maospix-captura zona ;;
         "Pantalla completa")      maospix-captura pantalla ;;
-        "Pantalla completa en 5 s") maospix-captura retraso 5 ;;
         "Zona (guardar directo)") maospix-captura zona-directo ;;
         "Selector de color")
             if hay hyprpicker; then hyprpicker -a -n; else aviso "Selector de color" "Falta instalar hyprpicker."; fi ;;
