@@ -24,10 +24,9 @@ elegir() {
     rm -f "$tmp"
 }
 
-# Íconos del tema (Papirus), como en el Centro ROCK. Los de IA (Claude, OpenAI, OpenCode) no están en
-# Papirus: van en /usr/share/maospix/iconos (assets/iconos en el repositorio, en modo desarrollo).
-ICONOS=/usr/share/maospix/iconos
-[[ -d $ICONOS ]] || ICONOS=$(dirname -- "$(realpath -- "$0")")/../assets/iconos
+# Íconos de Papirus, como en el Centro ROCK, del tema MaosPix-menu (en PNG: más rápidos en fuzzel).
+# Al agregar uno, volver a ejecutar assets/iconos-menu/generar.sh. Los de IA (maospix-*) salen de
+# assets/iconos: Claude, OpenAI y OpenCode no están en Papirus.
 icono_seccion() {
     case "$1" in
         Desarrollo) echo applications-development ;;   IA)         echo org.gnome.Robots ;;
@@ -42,8 +41,8 @@ icono_app() {
         php) echo application-x-php ;;             mariadb) echo mysql-workbench ;;
         nodejs) echo application-x-javascript ;;   go) echo go ;;
         rust) echo rust ;;                         vscode) echo visual-studio-code ;;
-        claude) echo "$ICONOS/claude.svg" ;;       codex) echo "$ICONOS/openai.svg" ;;
-        opencode) echo "$ICONOS/opencode.svg" ;;
+        claude) echo maospix-claude ;;             codex) echo maospix-openai ;;
+        opencode) echo maospix-opencode ;;
         chrome) echo google-chrome ;;              zen) echo zen-browser ;;
         spotify) echo spotify ;;                   cliamp) echo audio-player ;;
         eurooffice) echo applications-office ;;    nmap) echo zenmap ;;

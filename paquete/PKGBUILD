@@ -60,8 +60,11 @@ package() {
   # (La carpeta ~/Imágenes/Capturas que usa Satty la crea maospix-post-instalacion:
   #  bsdtar no admite nombres con tildes si el idioma de compilación no es UTF-8.)
 
-  # Íconos de apps que no están en Papirus (los usa maospix-apps)
-  install -Dm644 assets/iconos/*.svg -t "$pkgdir/usr/share/maospix/iconos/"
+  # Íconos de los menús (fuzzel) en PNG: con los SVG de Papirus, moverse con las flechas iba lento en
+  # PCs viejas. Lo genera assets/iconos-menu/generar.sh (incluye Claude, OpenAI y OpenCode).
+  install -d "$pkgdir/usr/share/icons"
+  cp -r assets/iconos-menu/MaosPix-menu "$pkgdir/usr/share/icons/MaosPix-menu"
+  find "$pkgdir/usr/share/icons/MaosPix-menu" -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
 
   # Logo, temas (formato Omarchy) y fondos
   install -Dm644 assets/logo/*.png -t "$pkgdir/usr/share/maospix/logo/"

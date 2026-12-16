@@ -1,0 +1,15 @@
+[Icon Theme]
+Name=MaosPix-menu
+Comment=Íconos de los menús de MaosPix en PNG (generado por assets/iconos-menu/generar.sh)
+Inherits=Papirus-Dark
+Directories=30x30/apps,60x60/apps
+
+[30x30/apps]
+Size=30
+Context=Applications
+Type=Fixed
+
+[60x60/apps]
+Size=60
+Context=Applications
+Type=Fixed
