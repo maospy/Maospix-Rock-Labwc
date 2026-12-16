@@ -154,9 +154,17 @@
       <mousebind direction="W-Up" action="Scroll"><action name="GoToDesktop" to="left" /></mousebind>
       <mousebind direction="W-Down" action="Scroll"><action name="GoToDesktop" to="right" /></mousebind>
     </context>
-    <!-- Clic en el escritorio vacío: cierra el lanzador o el Centro ROCK si están abiertos -->
+    <!-- Clic en el escritorio vacío: cierra el lanzador o el Centro ROCK con todos sus submenús.
+         Primero los scripts de los menús (si no, al cerrarse fuzzel creerían que fue Esc y volverían a
+         mostrar el menú anterior) y después fuzzel. El derecho además abre el menú del escritorio. -->
     <context name="Root">
-      <mousebind button="Left" action="Press"><action name="Execute" command="pkill -x fuzzel" /></mousebind>
+      <mousebind button="Left" action="Press">
+        <action name="Execute" command="sh -c &quot;pkill -f '^(bash|python3?) [^ ]*/maospix-(menu|apps|categorias|selector-temas|atajos|apagar|portapapeles)( |$)'; pkill -x fuzzel&quot;" />
+      </mousebind>
+      <mousebind button="Right" action="Press">
+        <action name="Execute" command="sh -c &quot;pkill -f '^(bash|python3?) [^ ]*/maospix-(menu|apps|categorias|selector-temas|atajos|apagar|portapapeles)( |$)'; pkill -x fuzzel&quot;" />
+        <action name="ShowMenu" menu="root-menu" />
+      </mousebind>
     </context>
   </mouse>
 
