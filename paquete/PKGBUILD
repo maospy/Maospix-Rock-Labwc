@@ -60,6 +60,9 @@ package() {
   # (La carpeta ~/Imágenes/Capturas que usa Satty la crea maospix-post-instalacion:
   #  bsdtar no admite nombres con tildes si el idioma de compilación no es UTF-8.)
 
+  # Íconos de apps que no están en Papirus (los usa maospix-apps)
+  install -Dm644 assets/iconos/*.svg -t "$pkgdir/usr/share/maospix/iconos/"
+
   # Logo, temas (formato Omarchy) y fondos
   install -Dm644 assets/logo/*.png -t "$pkgdir/usr/share/maospix/logo/"
   install -Dm644 assets/logo/maospix.png "$pkgdir/usr/share/pixmaps/maospix.png"
