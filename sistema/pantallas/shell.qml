@@ -12,6 +12,7 @@ ShellRoot {
     id: raiz
     property var salidas: []              // todas, también las apagadas
     readonly property var encendidas: salidas.filter(function(s) { return s.enabled })
+    property bool duplicando: false       // wl-mirror en marcha (maospix-pantallas duplicar)
     property var deshacer: []             // orden para volver atrás si no se confirma el cambio
     readonly property bool pendiente: deshacer.length > 0
     property int cuenta: 0
@@ -20,7 +21,7 @@ ShellRoot {
     readonly property var giros: [["normal", "Normal"], ["90", "90°"], ["180", "180°"], ["270", "270°"]]
     readonly property var lados: [["izquierda", "Izquierda"], ["derecha", "Derecha"], ["arriba", "Arriba"], ["abajo", "Abajo"]]
 
-    function leer() { lector.running = true }
+    function leer() { lector.running = true; espejo.running = true }
     function ejecutar(args) {
         accion.command = ["maospix-pantallas"].concat(args)
         accion.running = true
@@ -97,6 +98,12 @@ ShellRoot {
                 } catch (e) { raiz.salidas = [] }
             }
         }
+    }
+    Process {
+        id: espejo
+        command: ["pgrep", "-x", "wl-mirror"]
+        running: true
+        onExited: function(codigo) { raiz.duplicando = codigo === 0 }
     }
     Process {
         id: accion
@@ -298,6 +305,14 @@ ShellRoot {
                     }
                 }
 
+                // Con dos pantallas: extendida (lo normal) o duplicada (espejo con wl-mirror)
+                Boton {
+                    visible: raiz.encendidas.length > 1 || raiz.duplicando
+                    texto: raiz.duplicando ? "Dejar de duplicar (volver a extendida)" : "Duplicar pantalla (espejo)"
+                    activo: raiz.duplicando
+                    ancho: columna.width
+                    onPulsado: { raiz.mantener(); raiz.ejecutar(["duplicar"]) }
+                }
                 Boton {
                     texto: "Acomodar pantallas arrastrándolas (wdisplays)…"
                     ancho: columna.width

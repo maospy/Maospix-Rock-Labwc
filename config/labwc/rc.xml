@@ -166,6 +166,8 @@
     <keybind key="XF86AudioPlay"><action name="Execute" command="playerctl play-pause" /></keybind>
     <keybind key="XF86AudioNext"><action name="Execute" command="playerctl next" /></keybind>
     <keybind key="XF86AudioPrev"><action name="Execute" command="playerctl previous" /></keybind>
+    <!-- Tecla de pantallas de la laptop (Fn + F4 en muchas): extendida, duplicada o solo una -->
+    <keybind key="XF86Display"><action name="Execute" command="maospix-pantallas cambiar" /></keybind>
     <keybind key="XF86MonBrightnessUp"><action name="Execute" command="brightnessctl set +10%" /></keybind>
     <keybind key="XF86MonBrightnessDown"><action name="Execute" command="brightnessctl set 10%-" /></keybind>
   </keyboard>

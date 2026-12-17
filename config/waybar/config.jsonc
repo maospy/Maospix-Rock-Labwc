@@ -99,8 +99,8 @@
       "return-type": "json",
       "interval": 30,
       "signal": 11,
-      "on-click": "maospix-pantallas panel",
-      "on-click-right": "maospix-pantallas avanzado"
+      "on-click": "maospix-pantallas cambiar",
+      "on-click-right": "maospix-pantallas panel"
     },
     "custom/cafeina": {
       "exec": "maospix-reposo estado",

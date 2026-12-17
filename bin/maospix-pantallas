@@ -11,6 +11,12 @@
 #       maospix-pantallas encender SALIDA / apagar SALIDA   (la última encendida no se apaga)
 #       maospix-pantallas restaurar         vuelve a aplicar lo guardado (lo llama el autostart de labwc)
 #       maospix-pantallas avanzado          wdisplays: ventana para acomodar las pantallas arrastrándolas
+#       maospix-pantallas cambiar           con dos pantallas: extendida, duplicada, solo una u otra
+#                                           (botón de la barra o la tecla de pantalla de la laptop)
+#       maospix-pantallas duplicar          espejo: la pantalla de la laptop (o la primera) también en la
+#                                           otra, con wl-mirror; otra vez: dejar de duplicar
+#       maospix-pantallas tapa              laptops: con la tapa cerrada y otra pantalla (HDMI…) apaga
+#                                           la de la laptop, y la enciende al abrirla (autostart de labwc)
 #
 # Lo elegido se guarda en ~/.config/maospix/pantallas: una línea por pantalla con su nombre
 # y su descripción (marca, modelo y serie), así una pantalla distinta en el mismo conector no lo hereda.
@@ -84,7 +90,7 @@ for s in salidas:
     lineas.append("%s: %sx%s, escala %gx" % (s.get("model") or s["name"], m.get("width", "?"), m.get("height", "?"), s.get("scale", 1)))
 escala = "%gx" % salidas[0].get("scale", 1)
 print(json.dumps({"text": "<span font=\"JetBrainsMono Nerd Font 13\">󰍹 </span> " + escala,
-                  "tooltip": "\n".join(lineas) + "\nClic: escala, resolución y giro\nClic derecho: acomodar pantallas (wdisplays)",
+                  "tooltip": "\n".join(lineas) + "\nClic: extendida, duplicada o solo una\nClic derecho: escala, resolución y giro",
                   "class": "normal" if escala == "1x" else "escalada"}, ensure_ascii=False))
 ' ;;
     escala)
@@ -140,6 +146,94 @@ for s in json.load(sys.stdin): print(s["name"] + "\t" + s.get("description", "")
         setsid -f "$0" _wdisplays </dev/null >/dev/null 2>&1 ;;
     _wdisplays)
         wdisplays; guardar; avisar_barra ;;
+    cambiar)
+        # Como Windows + P: un menú corto para elegir cómo se usan las dos pantallas.
+        pkill -x fuzzel && exit 0          # si ya está abierto, el botón lo cierra
+        # Principal: la de la laptop (o la primera); segunda: otra conectada
+        read -r pri sec pri_on sec_on < <(json | python3 -c '
+import json, re, sys
+s = json.load(sys.stdin)
+s.sort(key=lambda x: 0 if re.match(r"(eDP|LVDS|DSI)-", x["name"]) else 1)
+if len(s) > 1:
+    print(s[0]["name"], s[1]["name"], int(bool(s[0].get("enabled"))), int(bool(s[1].get("enabled"))))')
+        if [ -z "${sec:-}" ]; then exec "$0" panel; fi   # una sola pantalla: el panel de siempre
+        case $pri in eDP-*|LVDS-*|DSI-*) nom_pri="la laptop" ;; *) nom_pri="$pri" ;; esac
+        if pgrep -x wl-mirror >/dev/null; then actual=duplicada
+        elif [ "$pri_on" = 1 ] && [ "$sec_on" = 1 ]; then actual=extendida
+        elif [ "$pri_on" = 1 ]; then actual=pri
+        else actual=sec; fi
+        marca() { [ "$actual" = "$1" ] && printf '● %s\n' "$2" || printf '   %s\n' "$2"; }
+        r=$( { marca extendida "Extendida: un escritorio en las dos"
+               marca duplicada "Duplicada: lo mismo en las dos"
+               marca pri "Solo $nom_pri"
+               marca sec "Solo $sec"
+               printf '   %s\n' "Más ajustes (escala, resolución, posición)…"
+             } | fuzzel --dmenu --prompt "❯ " --placeholder "Pantallas" --width 44 --lines 5 ) || exit 0
+        r=${r#● }; r=${r#   }
+        encender_dos() {
+            [ "$pri_on" = 1 ] || "$0" encender "$pri"
+            [ "$sec_on" = 1 ] || "$0" encender "$sec"
+            # Si quedaron encimadas (p. ej. la segunda estaba apagada), la segunda va a la derecha
+            json | python3 -c '
+import json, sys
+s = {x["name"]: x for x in json.load(sys.stdin)}
+a, b = s[sys.argv[1]], s[sys.argv[2]]
+pa, pb = a.get("position", {}), b.get("position", {})
+sys.exit(0 if pa == pb else 1)' "$pri" "$sec" && "$0" posicion "$sec" derecha "$pri"
+        }
+        case "$r" in
+            Extendida*) pkill -x wl-mirror; encender_dos ;;
+            Duplicada*) encender_dos; pgrep -x wl-mirror >/dev/null || "$0" duplicar ;;
+            "Solo $nom_pri") pkill -x wl-mirror; "$0" apagar "$sec" ;;
+            "Solo $sec") pkill -x wl-mirror; [ "$sec_on" = 1 ] || "$0" encender "$sec"; "$0" apagar "$pri" ;;
+            Más*) exec "$0" panel ;;
+        esac
+        avisar_barra ;;
+    duplicar)
+        # labwc no duplica pantallas: wl-mirror muestra una pantalla a pantalla completa en la otra.
+        if pkill -x wl-mirror; then avisar_barra; exit 0; fi
+        command -v wl-mirror >/dev/null || { notify-send "Pantallas" "Falta wl-mirror: sudo pacman -S wl-mirror" 2>/dev/null; exit 1; }
+        read -r origen destino < <(json | python3 -c '
+import json, re, sys
+s = [x for x in json.load(sys.stdin) if x.get("enabled")]
+s.sort(key=lambda x: 0 if re.match(r"(eDP|LVDS|DSI)-", x["name"]) else 1)  # la de la laptop primero
+if len(s) > 1: print(s[0]["name"], s[1]["name"])')
+        if [ -z "${destino:-}" ]; then
+            notify-send "Pantallas" "Para duplicar hace falta otra pantalla encendida." 2>/dev/null; exit 1
+        fi
+        setsid -f wl-mirror --fullscreen-output "$destino" "$origen" </dev/null >/dev/null 2>&1
+        sleep 0.5; avisar_barra ;;
+    tapa)
+        # Con otra pantalla conectada, systemd-logind no suspende al cerrar la tapa ("docked"),
+        # pero la pantalla de la laptop seguía encendida: ventanas y mouse se iban a una pantalla
+        # que no se ve. Esto no se guarda en ~/.config/maospix/pantallas (es solo mientras está cerrada).
+        LID=$(ls /proc/acpi/button/lid/*/state 2>/dev/null | head -1)
+        [ -n "$LID" ] || exit 0                                   # PC de escritorio: sin tapa
+        exec 9>"${XDG_RUNTIME_DIR:-/tmp}/maospix-tapa.lock"
+        flock -n 9 || exit 0                                      # ya hay uno vigilando
+        antes=""; apagada=""
+        while :; do
+            ahora=$(awk '{print $2}' "$LID")
+            if [ "$ahora" != "$antes" ]; then
+                interna=$(json | python3 -c '
+import json, re, sys
+s = json.load(sys.stdin)
+interna = [x["name"] for x in s if re.match(r"(eDP|LVDS|DSI)-", x["name"])]
+otras = [x for x in s if x["name"] not in interna and x.get("enabled")]
+if interna and otras: print(interna[0])')
+                if [ "$ahora" = closed ] && [ -n "$interna" ]; then
+                    wlr-randr --output "$interna" --off 2>/dev/null && apagada="$interna" && avisar_barra
+                elif [ "$ahora" = open ] && [ -n "$apagada" ]; then
+                    wlr-randr --output "$apagada" --on 2>/dev/null
+                    "$0" restaurar   # su escala, resolución y posición de siempre
+                    apagada=""; avisar_barra
+                fi
+                # Si al cerrar no había otra pantalla, se vuelve a mirar en la próxima vuelta
+                [ "$ahora" = closed ] && [ -z "$apagada" ] && ahora=""
+                antes=$ahora
+            fi
+            sleep 2
+        done ;;
     *)
         sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

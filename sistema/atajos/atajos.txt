@@ -33,6 +33,7 @@ SUPER + N                  Volver a mostrar la última notificación
 SUPER + ALT + N            Cerrar todas las notificaciones
 SUPER + SHIFT + N          Luz nocturna (encender / apagar)
 SUPER + SHIFT + P          Pantallas: escala (1x, 1.5x, 2x…) y resolución
+Tecla de pantalla (Fn)     Pantallas: extendida, duplicada o solo una (también clic en su botón)
 Impr Pant                  Captura de una zona (con editor)
 SUPER + Impr Pant          Captura de la pantalla (con editor)
 SHIFT + Impr Pant          Captura de una zona, guardada directo
