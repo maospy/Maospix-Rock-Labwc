@@ -16,6 +16,7 @@ SUPER + H                  Minimizar
 SUPER + SHIFT + D          Mostrar el escritorio
 SUPER + SHIFT + Espacio    Ventana siempre encima
 SUPER + flechas            Acomodar la ventana a la mitad (o maximizar)
+SUPER + SHIFT + T          Mosaico: la activa a la derecha y las demás a la izquierda (otra vez: deshacer)
 SUPER + SHIFT + flechas    Llevar la ventana al borde
 ALT + Tab                  Siguiente ventana
 SUPER + 1…4                Ir al escritorio 1–4

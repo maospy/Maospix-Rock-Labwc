@@ -90,6 +90,28 @@
     <keybind key="A-Tab"><action name="NextWindow" /></keybind>
     <keybind key="A-S-Tab"><action name="PreviousWindow" /></keybind>
     <keybind key="W-Tab"><action name="NextWindow" /></keybind>
+    <!-- Mosaico (botón de la barra): la ventana activa a la mitad derecha y las demás de este
+         escritorio y pantalla a la izquierda. Si la activa ya estaba en mosaico, todas vuelven a
+         maximizarse. Con una sola ventana, la deja maximizada (rama none). -->
+    <keybind key="W-S-t">
+      <action name="If">
+        <query tiled="left" /><query tiled="right" />
+        <then>
+          <action name="ForEach">
+            <query desktop="current" monitor="current" iconified="no" type="normal" />
+            <then><action name="Maximize" /></then>
+          </action>
+        </then>
+        <else>
+          <action name="SnapToEdge" direction="right" />
+          <action name="ForEach">
+            <query desktop="current" monitor="current" iconified="no" focused="no" type="normal" />
+            <then><action name="SnapToEdge" direction="left" /></then>
+            <none><action name="Maximize" /></none>
+          </action>
+        </else>
+      </action>
+    </keybind>
     <keybind key="W-Left"><action name="SnapToEdge" direction="left" combine="yes" /></keybind>
     <keybind key="W-S-Left"><action name="MoveToEdge" direction="left" /></keybind>
     <keybind key="W-Right"><action name="SnapToEdge" direction="right" combine="yes" /></keybind>

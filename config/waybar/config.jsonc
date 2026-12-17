@@ -25,6 +25,7 @@
     ],
     "modules-right": [
       "custom/ssh",
+      "custom/mosaico",
       "custom/captura",
       "custom/luz",
       "custom/pantalla",
@@ -34,6 +35,11 @@
       "tray",
       "custom/apagar"
     ],
+    "custom/mosaico": {
+      "format": "󰕮",
+      "tooltip-format": "Mosaico (SUPER + SHIFT + T)\nClic: la ventana activa a la derecha y las demás a la izquierda\nOtro clic: todas vuelven a pantalla completa",
+      "on-click": "wtype -M logo -M shift -k t -m shift -m logo"
+    },
     "custom/captura": {
       "format": "󰄀",
       "tooltip-format": "Captura de pantalla (se guarda en Imágenes/Capturas)\nClic: pantalla completa, al instante (también con el menú abierto)\nClic derecho: elegir una zona y anotarla",
