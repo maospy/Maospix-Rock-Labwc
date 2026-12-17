@@ -4,7 +4,7 @@ Arch Linux puro con **labwc** (Wayland, ventanas flotantes) y un tema propio
 **neo brutalista ROCK**: bordes gruesos, sombras duras sin desenfoque y colores
 planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 
-> **Estado:** en desarrollo. Todavía no hay ISO publicada.
+> **Estado:** en pruebas en PCs reales. Todavía no hay ISO publicada.
 > Hermana de [MAOSPIX-ROCK-HYPRNOCT](https://github.com/maospy/Maospix-Rock-HyprNoct),
 > de la que hereda el instalador y la base del sistema.
 
@@ -13,25 +13,77 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 ## Qué trae
 
 - **Escritorio:** labwc con tema de ventanas ROCK y menú propio con clic derecho en el escritorio.
-- **Barra:** Waybar en "islas" tipo pegatina (botón ROCK, escritorios, reloj, cafeína, CPU, RAM,
-  volumen, batería y apagado) y un **dock** abajo que se configura con `maospix-dock`
+- **Barra:** Waybar en "islas" tipo pegatina (botón ROCK, escritorios, CPU, RAM, temperatura,
+  reloj, clima, volumen, batería y apagado) y un **dock** abajo que se configura con `maospix-dock`
   (añadir o quitar apps desde el Centro ROCK o con clic derecho sobre un icono).
+- **Botones de la barra:** aviso de actualizaciones (solo aparece si hay; clic = actualizar todo),
+  acceso remoto por SSH, mosaico, captura de pantalla, luz nocturna, pantallas y cafeína.
+- **Mosaico** (`SUPER + SHIFT + T` o su botón): la ventana activa a la derecha y las demás a la
+  izquierda; otra vez, todas vuelven a pantalla completa.
+- **Primeros pasos:** al entrar por primera vez, un menú para conectarse a internet, elegir tema y
+  fondo, instalar apps y ver los atajos (`SUPER + F1`).
 - **Centro ROCK** (`SUPER + ALT + Espacio` o el botón ROCK): audio, redes, Bluetooth, pantallas,
   temas, fondos, capturas, portapapeles, utilidades, configuración y sistema, con fuzzel.
 - **Lanzador:** fuzzel (`SUPER + Espacio`). **Notificaciones:** mako. **Fondos:** swaybg
   (`SUPER + CTRL + Espacio` pasa al siguiente).
 - **Temas en formato Omarchy** (`colors.toml` + `backgrounds/`): `maospix-theme` pinta barra, dock,
-  lanzador, notificaciones, terminal, ventanas y pantalla de bloqueo. Se pueden instalar temas de
+  lanzador, notificaciones, terminal, ventanas, pantalla de bloqueo, apps GTK y Qt, Dolphin y btop. Se pueden instalar temas de
   Omarchy desde el Centro ROCK. El de serie, **ROCK Brutal**, trae fondos voxel de Paraguay.
 - **Cafeína:** un botón en la barra que evita el bloqueo y el apagado de pantalla, y se recuerda
   entre sesiones.
 - **Pantalla de acceso (SDDM) y de bloqueo (swaylock)** con el mismo estilo ROCK.
 - **Pantallas:** panel ROCK (escala, resolución, giro, posición y encendido; se recuerda) y
   wdisplays para acomodarlas arrastrándolas; kanshi para perfiles automáticos.
-- **Apps:** kitty, Brave Origin, Dolphin y Bazaar (Flathub).
+- **Apps:** kitty, Brave Origin, Dolphin y Bazaar (Flathub). Desde el Centro ROCK se instalan con
+  un clic apps de desarrollo, IA, web, multimedia, oficina, redes y drivers.
+- **Impresoras:** CUPS con búsqueda de impresoras de red (Centro ROCK → Configuración → Impresoras).
 - **Sistema:** Btrfs con Snapper, zram, Limine o GRUB e instalador sin internet (gum + archinstall).
 
 ![Pantalla de acceso](docs/capturas/acceso.png)
+
+## Requisitos
+
+- PC de 64 bits (x86_64), con UEFI o BIOS antigua (Limine o GRUB).
+- 4 GB de RAM recomendados (2 GB como mínimo).
+- 30 GB de disco recomendados. El instalador borra el disco que se elija.
+- Un pendrive de 8 GB o más. No hace falta internet para instalar: todo viene en la ISO.
+- Gráficos Intel y AMD funcionan sin configurar nada (también AMD antiguas, como la Radeon R7 430).
+  NVIDIA todavía no está probada.
+
+## Instalación
+
+1. Descarga la ISO y su archivo `.sha256`, y comprueba que llegó bien:
+   ```
+   sha256sum -c maospix-rock-labwc-*-x86_64.iso.sha256
+   ```
+   Tiene que decir `La suma coincide` (o `OK`). En Windows: `certutil -hashfile archivo.iso SHA256`
+   y compara el resultado con el del archivo `.sha256`.
+2. Graba la ISO en un pendrive. Lo más fácil es [Ventoy](https://www.ventoy.net): se instala una
+   vez en el pendrive y después solo se copia la ISO, como un archivo más. También sirven
+   Rufus (en modo DD) o `dd` en Linux.
+3. Arranca la PC desde el pendrive (tecla F12, F11, F8 o Esc al encender, según la marca) y elige
+   **MAOSPIX-ROCK-LABWC**.
+4. El instalador pregunta idioma, teclado, disco, red, usuario y contraseña, y muestra un resumen
+   antes de empezar. Con Escape se vuelve al paso anterior.
+5. Al terminar, reinicia y saca el pendrive.
+
+## Si algo se rompe: volver a una instantánea
+
+El sistema guarda instantáneas (Snapper) antes y después de cada instalación o actualización,
+cada hora y una del sistema recién instalado.
+
+1. Reinicia. En el menú de arranque entra en **Instantáneas** y elige una de antes del problema.
+   Arranca con una capa temporal en RAM: lo que hagas ahí se pierde al reiniciar.
+2. Si el sistema funciona bien desde esa instantánea, abre **Btrfs Assistant** →
+   **Snapper** → **Browse/Restore**, elige la misma instantánea y pulsa **Restore**.
+3. Reinicia normalmente: el sistema vuelve a como estaba.
+
+Tus archivos personales (`/home`) no cambian al restaurar: solo vuelve el sistema.
+
+## Errores y sugerencias
+
+En [Issues](https://github.com/maospy/Maospix-Rock-Labwc/issues) de GitHub. Si puedes, incluye una
+captura (botón de la cámara en la barra) y el modelo de la PC.
 
 ## Estructura
 
@@ -42,7 +94,7 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 - `instalador/`: el asistente de instalación.
 - `iso/`, `iso.sh`: construcción de la ISO (`MAOSPIX_DEPURACION=0 bash iso.sh`).
 - `temas/`: temas en formato Omarchy (ROCK Brutal es el de serie).
-- `PENDIENTES.md`: lo que falta para la primera ISO.
+- `PENDIENTES.md`: lo que falta probar y mejorar.
 
 ## Licencia
 
