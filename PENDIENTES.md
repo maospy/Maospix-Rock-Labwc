@@ -20,13 +20,13 @@ reales (AMD FX-6300 + Radeon R7 430, BIOS legacy + GRUB).
 - [ ] VirtualBox en Windows (la primera impresión de mucha gente).
 - [ ] Laptop real: batería, brillo, tapa, suspender y volver, Wi-Fi después de suspender.
 - [ ] Tarjeta NVIDIA.
-- [ ] Volver a una instantánea (snapper) desde Limine y desde GRUB, y explicarlo en el README.
+- [ ] Volver a una instantánea (snapper) desde Limine y desde GRUB (ya explicado en el README; falta probarlo).
 
 ## Mejoras
-- [ ] Aviso de actualizaciones en la barra (checkupdates); clic = actualizar.
-- [ ] Impresoras (cups) y fuentes asiáticas (noto-fonts-cjk).
-- [ ] Pantalla de bienvenida en el primer inicio: atajos, tema y fondo, instalar apps.
-- [ ] README para publicar: capturas, requisitos mínimos, cómo grabar con Ventoy, sha256 de
+- [x] Aviso de actualizaciones en la barra (checkupdates); clic = actualizar.
+- [x] Impresoras (cups, avahi) y fuentes asiáticas (wqy-microhei: 1,7 MB en vez de 190 MB).
+- [x] Pantalla de bienvenida en el primer inicio: atajos, tema y fondo, instalar apps.
+- [x] README para publicar: capturas, requisitos mínimos, cómo grabar con Ventoy, sha256 de
       cada ISO y dónde reportar errores.
 
 ## Recordatorio del modo desarrollo
