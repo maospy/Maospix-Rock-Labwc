@@ -186,6 +186,9 @@ def write_waybar(r, name):
 def write_waybar_modulos(r, name):
     """Módulos de Waybar con etiquetas de color (el color va en el texto, no en el CSS)."""
     etiqueta = lambda txt, color, sobre: f"<span background='{color}' foreground='{sobre}'> {txt} </span>"
+    # Íconos en vez de palabras (ocupan menos lugar en la barra)
+    icono = lambda ic, color, sobre: (f"<span background='{color}' foreground='{sobre}' "
+                                      f"font_family='JetBrainsMono Nerd Font'> {ic} </span>")
     a, sa, ro, sr, am, sam = r["acento"], r["sobre_acento"], r["rojo"], r["sobre_rojo"], r["amarillo"], r["sobre_amarillo"]
     modulos = {
         "clock": {
@@ -194,10 +197,11 @@ def write_waybar_modulos(r, name):
             "calendar": {"mode": "month",
                          "format": {"today": f"<span background='{a}' foreground='{sa}'><b>{{}}</b></span>"}},
         },
-        "cpu": {"format": etiqueta("CPU", a, sa) + " {usage}%", "interval": 3,
+        "cpu": {"format": icono("", a, sa) + " {usage}%",
+                "tooltip-format": "Procesador: {usage}% en uso", "interval": 3,
                 "on-click": "kitty --title btop -e btop"},
-        "memory": {"format": etiqueta("RAM", a, sa) + " {used:0.1f} GB", "interval": 5,
-                   "tooltip-format": "{used:0.1f} de {total:0.1f} GB en uso"},
+        "memory": {"format": icono("", a, sa) + " {used:0.1f} GB", "interval": 5,
+                   "tooltip-format": "Memoria RAM: {used:0.1f} de {total:0.1f} GB en uso"},
         "wireplumber": {"format": etiqueta("VOL", a, sa) + " {volume}%",
                         "format-muted": etiqueta("VOL", ro, sr) + " mudo",
                         "on-click": "pavucontrol",

@@ -44,7 +44,7 @@ if temp is None:
     print(json.dumps({"text": "", "class": "oculto"})); raise SystemExit
 clase = "caliente" if temp >= 80 else ("tibia" if temp >= 70 else "normal")
 fondo = os.environ["ROCK_ACENTO"] if clase == "normal" else ("#ff9e3d" if clase == "tibia" else "#ff2d55")
-etiqueta = "<span background='%s' foreground='%s'> TEMP </span> %.0f°C" % (fondo, os.environ["ROCK_SOBRE_ACENTO"], temp)
+etiqueta = "<span background='%s' foreground='%s' font_family='JetBrainsMono Nerd Font'> 󰔏 </span> %.0f°C" % (fondo, os.environ["ROCK_SOBRE_ACENTO"], temp)
 print(json.dumps({"text": etiqueta, "class": clase,
                   "tooltip": "Temperatura del procesador\n" + "\n".join(todas) + "\nClic: monitor del sistema"},
                  ensure_ascii=False))
