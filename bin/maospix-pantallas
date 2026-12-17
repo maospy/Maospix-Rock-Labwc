@@ -104,12 +104,27 @@ print(json.dumps({"text": "<span font=\"JetBrainsMono Nerd Font 13\">󰍹 </span
         wlr-randr --output "$2" --transform "$3" && guardar && avisar_barra ;;
     posicion)
         [ $# -eq 4 ] || { echo "Uso: maospix-pantallas posicion SALIDA izquierda|derecha|arriba|abajo OTRA" >&2; exit 1; }
-        case $3 in
-            izquierda) lado=--left-of ;; derecha) lado=--right-of ;;
-            arriba) lado=--above ;; abajo) lado=--below ;;
-            *) echo "Lado desconocido: $3" >&2; exit 1 ;;
-        esac
-        wlr-randr --output "$2" "$lado" "$4" && guardar ;;
+        # Coordenadas calculadas aquí (con --left-of/--right-of de wlr-randr las pantallas se
+        # corrían cada vez más lejos y no quedaban del lado pedido): la de arriba o la de la
+        # izquierda va en 0,0 y la otra justo al lado, sin huecos.
+        pos=$(json | python3 -c '
+import json, sys
+s = {x["name"]: x for x in json.load(sys.stdin)}
+a, lado, b = sys.argv[1], sys.argv[2], sys.argv[3]
+if a not in s or b not in s or lado not in ("izquierda", "derecha", "arriba", "abajo"):
+    sys.exit(1)
+def tam(x):
+    m = next((m for m in x["modes"] if m.get("current")), x["modes"][0])
+    w, h = m["width"] / (x.get("scale") or 1), m["height"] / (x.get("scale") or 1)
+    if any(g in (x.get("transform") or "") for g in ("90", "270")):
+        w, h = h, w
+    return round(w), round(h)
+wa, ha = tam(s[a]); wb, hb = tam(s[b])
+p = {"izquierda": ((0, 0), (wa, 0)), "derecha": ((wb, 0), (0, 0)),
+     "arriba": ((0, 0), (0, ha)), "abajo": ((0, hb), (0, 0))}[lado]
+print("%d,%d %d,%d" % (p[0] + p[1]))' "$2" "$3" "$4") || { echo "No se pudo: revisa los nombres y el lado" >&2; exit 1; }
+        read -r pa pb <<<"$pos"
+        wlr-randr --output "$2" --pos "$pa" --output "$4" --pos "$pb" && guardar ;;
     encender)
         [ $# -eq 2 ] || { echo "Uso: maospix-pantallas encender SALIDA" >&2; exit 1; }
         wlr-randr --output "$2" --on && guardar && avisar_barra ;;
