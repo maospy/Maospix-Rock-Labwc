@@ -38,6 +38,7 @@ PAQUETES = Path('/usr/share/maospix/instalador/paquetes.txt')
 SERVICIOS = [
     'NetworkManager', 'bluetooth', 'sddm', 'ufw', 'fstrim.timer',
     'power-profiles-daemon', 'systemd-timesyncd',
+    'cups.socket', 'avahi-daemon',      # impresoras (avahi encuentra las de la red)
 ]
 
 

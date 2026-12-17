@@ -40,6 +40,7 @@ con_iconos() {
             "Dock: añadir una app"|"Dock: quitar una app") i=plank ;;
             "Editar labwc"|"Editar la barra") i=accessories-text-editor ;;
             "Atajos de teclado") i=preferences-desktop-keyboard-shortcuts ;;
+            "Impresoras") i=preferences-devices-printer ;;
             "Recargar el escritorio") i=system-restart ;;
             "Bienvenida al iniciar"*) i=welcome-screen ;;  "Acceso remoto (SSH)"*) i=preferences-desktop-remote-desktop ;;
             "Actualizar el sistema") i=system-software-update ;;
@@ -190,7 +191,7 @@ menu_configuracion() {
     editor=micro; hay micro || editor=nano
     while :; do
         r=$(printf '%s\n' "Apariencia (GTK, iconos, cursor)" "Dock: añadir una app" "Dock: quitar una app" "Editar labwc" "Editar la barra" \
-            "Atajos de teclado" "Recargar el escritorio" "Bienvenida al iniciar: activar / desactivar" \
+            "Atajos de teclado" "Impresoras" "Recargar el escritorio" "Bienvenida al iniciar: activar / desactivar" \
             "Acceso remoto (SSH): activar / desactivar" | elegir "Configuración")
         case "$r" in
             "") return $VOLVER ;;
@@ -200,6 +201,9 @@ menu_configuracion() {
             "Editar labwc")    abrir $TERMINAL --title "labwc" -e $editor "$HOME/.config/labwc/rc.xml" ;;
             "Editar la barra") abrir $TERMINAL --title "Waybar" -e $editor "$HOME/.config/waybar/config.jsonc" ;;
             "Atajos de teclado") menu_atajos ;;
+            "Impresoras")
+                if hay system-config-printer; then abrir system-config-printer
+                else aviso "Impresoras" "Falta instalar system-config-printer y cups."; fi ;;
             "Recargar el escritorio")
                 labwc --reconfigure; killall -SIGUSR2 waybar 2>/dev/null; makoctl reload 2>/dev/null
                 aviso "♻️ Escritorio recargado" "labwc, la barra y las notificaciones." ;;

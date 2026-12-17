@@ -61,6 +61,15 @@ efibootmgr
 btrfs-assistant
 snap-pac
 
+# Impresoras: cups (se activa al imprimir) y avahi encuentra las impresoras de la red
+cups
+system-config-printer       # ventana para agregar impresoras
+avahi
+
+# Fuentes chinas, japonesas y coreanas (sin ellas esas páginas salen con cuadritos).
+# wqy-microhei pesa 1,7 MB; noto-fonts-cjk serían 190 MB más en la ISO.
+wqy-microhei
+
 # Discos y archivos
 udisks2
 gvfs
