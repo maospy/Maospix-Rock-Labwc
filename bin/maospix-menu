@@ -41,6 +41,8 @@ con_iconos() {
             "Editar labwc"|"Editar la barra") i=accessories-text-editor ;;
             "Atajos de teclado") i=preferences-desktop-keyboard-shortcuts ;;
             "Impresoras") i=preferences-devices-printer ;;
+            "Conectar a una red wifi") i=network-wireless ;;
+            "Editar conexiones (avanzado)") i=preferences-system-network ;;
             "Primeros pasos"|"Listo: ¡a empezar!") i=welcome-screen ;;
             "Elegir un tema (colores)") i=preferences-desktop-theme ;;
             "Elegir un fondo") i=preferences-desktop-wallpaper ;;
@@ -95,7 +97,7 @@ menu_principal() {
             "Aplicaciones")          maospix-categorias ;;  # por tipo (Desarrollo, Internet…) o buscar en todas
             "Instalar apps")         maospix-apps ;;
             "Audio")                 menu_audio ;;
-            "Red y wifi")            abrir nm-connection-editor ;;
+            "Red y wifi")            menu_red ;;
             "Bluetooth")             abrir blueman-manager ;;
             "Pantallas")             maospix-pantallas panel ;;
             "Temas")                 menu_temas ;;
@@ -110,6 +112,22 @@ menu_principal() {
         esac
         [[ $? -eq $VOLVER ]] || return 0   # se eligió algo: listo; si se volvió con Escape, otra vuelta
     done
+}
+
+# Wi-Fi: nmtui muestra las redes cercanas y pide la contraseña (nm-connection-editor solo
+# lista las conexiones guardadas: no sirve para conectarse a una red nueva).
+conectar_wifi() {
+    $TERMINAL --title "Conectar a una red wifi" -e nmtui connect >/dev/null 2>&1
+}
+
+menu_red() {
+    local r
+    r=$(printf '%s\n' "Conectar a una red wifi" "Editar conexiones (avanzado)" | elegir "Red y wifi")
+    case "$r" in
+        "")                             return $VOLVER ;;
+        "Conectar a una red wifi")      setsid -f $TERMINAL --title "Conectar a una red wifi" -e nmtui connect >/dev/null 2>&1 ;;
+        "Editar conexiones (avanzado)") abrir nm-connection-editor ;;
+    esac
 }
 
 # Audio: pavucontrol si está; si no, subir, bajar y silenciar con wpctl.
@@ -258,7 +276,7 @@ menu_pasos() {
             | elegir "¡Bienvenido! Primeros pasos")
         case "$r" in
             ""|"Listo: ¡a empezar!") return 0 ;;
-            "Conectar a internet")       nm-connection-editor >/dev/null 2>&1 ;;
+            "Conectar a internet")       conectar_wifi ;;
             "Elegir un tema (colores)")
                 if hay rofi; then maospix-selector-temas >/dev/null 2>&1; else menu_temas; fi ;;
             "Elegir un fondo")           menu_fondos ;;
@@ -274,6 +292,7 @@ if pgrep -x fuzzel >/dev/null; then pkill -x fuzzel; exit 0; fi
 case "${1:-}" in
     "")            menu_principal ;;
     audio)         menu_audio ;;
+    red)           menu_red ;;
     temas)         menu_temas ;;
     fondos)        menu_fondos ;;
     capturas)      menu_capturas ;;
@@ -283,6 +302,6 @@ case "${1:-}" in
     pasos)         menu_pasos ;;
     apps)          maospix-apps ;;
     sistema)       menu_sistema ;;
-    *) echo "Submenús: audio temas fondos capturas utilidades configuracion atajos pasos sistema apps"; exit 1 ;;
+    *) echo "Submenús: audio red temas fondos capturas utilidades configuracion atajos pasos sistema apps"; exit 1 ;;
 esac
 exit 0   # llamado directo (atajo o terminal): sin el código de "volver"

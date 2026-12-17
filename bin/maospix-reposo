@@ -5,29 +5,34 @@
 # Uso:  maospix-reposo            arranca swayidle (lo llama el autostart de labwc)
 #       maospix-reposo cafeina    alterna "no suspender": para o vuelve a arrancar swayidle
 #       maospix-reposo estado     estado en JSON para el botón ☕ de la barra (Waybar)
-# La cafeína se recuerda entre sesiones y reinicios: si existe ~/.config/maospix/cafeina,
-# al entrar no se arranca swayidle.
+# La cafeína se recuerda entre sesiones y reinicios (~/.config/maospix/cafeina). Con cafeína la
+# pantalla no se bloquea ni se apaga por inactividad, pero sí se bloquea al suspender
+# (por ejemplo, al cerrar la tapa de la laptop).
 set -u
 
 MARCA="${XDG_CONFIG_HOME:-$HOME/.config}/maospix/cafeina"
 
 arrancar() {
-    setsid -f swayidle -w \
-        timeout 600 'maospix-bloquear' \
-        timeout 900 'wlopm --off \*' \
-        resume 'wlopm --on \*' \
-        before-sleep 'maospix-bloquear' </dev/null >/dev/null 2>&1
+    pkill -x swayidle
+    if [ -e "$MARCA" ]; then
+        setsid -f swayidle -w before-sleep 'maospix-bloquear' </dev/null >/dev/null 2>&1
+    else
+        setsid -f swayidle -w \
+            timeout 600 'maospix-bloquear' \
+            timeout 900 'wlopm --off \*' \
+            resume 'wlopm --on \*' \
+            before-sleep 'maospix-bloquear' </dev/null >/dev/null 2>&1
+    fi
 }
 
 case "${1:-}" in
     "")
-        [ -e "$MARCA" ] && exit 0
         pgrep -x swayidle >/dev/null || arrancar ;;
     cafeina)
-        if pgrep -x swayidle >/dev/null; then
-            pkill -x swayidle
+        if [ ! -e "$MARCA" ]; then
             mkdir -p "${MARCA%/*}" && touch "$MARCA"
-            notify-send -a "MAOSPIX-ROCK" "☕ Cafeína activada" "La pantalla no se bloquea ni se apaga sola, aunque cierres sesión o reinicies."
+            arrancar
+            notify-send -a "MAOSPIX-ROCK" "☕ Cafeína activada" "La pantalla no se bloquea ni se apaga sola, aunque cierres sesión o reinicies. Al cerrar la tapa o suspender, sí se bloquea."
         else
             rm -f "$MARCA"
             arrancar
@@ -35,7 +40,7 @@ case "${1:-}" in
         fi
         pkill -RTMIN+8 waybar ;;   # actualizar el botón ☕ de la barra
     estado)
-        if pgrep -x swayidle >/dev/null; then
+        if [ ! -e "$MARCA" ]; then
             echo '{"text": "󰛊", "class": "apagada", "tooltip": "Cafeína apagada: bloqueo a los 10 min\nClic: no bloquear ni apagar la pantalla"}'
         else
             echo '{"text": "󰅶", "class": "activa", "tooltip": "Cafeína activada: la pantalla no se bloquea\nClic: volver al bloqueo normal"}'
