@@ -106,6 +106,10 @@ package() {
   # la puede cambiar en los ajustes del navegador)
   install -Dm644 sistema/brave/maospix.json "$pkgdir/etc/brave/policies/recommended/maospix.json"
 
+  # Wi-Fi sin ahorro de energía (cortes cada 1-2 min con Realtek rtw88; ver los archivos)
+  install -Dm644 sistema/red/maospix-wifi.conf "$pkgdir/usr/lib/NetworkManager/conf.d/maospix-wifi.conf"
+  install -Dm644 sistema/red/maospix-rtw88.conf "$pkgdir/usr/lib/modprobe.d/maospix-rtw88.conf"
+
   # Pantalla de bloqueo ROCK (Quickshell): la lanza maospix-bloquear
   install -Dm644 sistema/bloqueo/*.qml -t "$pkgdir/usr/share/maospix/bloqueo/"
   # Panel de pantallas ROCK (Quickshell): escala y resolución; lo abre maospix-pantallas panel
