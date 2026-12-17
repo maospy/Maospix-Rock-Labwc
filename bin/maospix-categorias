@@ -39,7 +39,7 @@ def en_path(prog):
 
 def leer():
     apps, vistos = {}, set()
-    escritorio = set(os.environ.get('XDG_CURRENT_DESKTOP', 'Hyprland').split(':'))
+    escritorio = set(os.environ.get('XDG_CURRENT_DESKTOP', 'labwc:wlroots').split(':'))
     for d in DIRS:
         if not os.path.isdir(d):
             continue

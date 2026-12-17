@@ -19,6 +19,8 @@ Qué aplica de un tema:
 Cada app lee un archivo de colores que este programa reescribe:
   ~/.config/waybar/tema.css   ~/.config/fuzzel/tema.ini   ~/.config/mako/tema
   ~/.config/kitty/tema-actual.conf   ~/.config/labwc/themerc-override
+  ~/.config/qt6ct/colors/maospix.conf   ~/.local/share/color-schemes/MaosPix.colors (Dolphin y KDE)
+  ~/.config/btop/themes/maospix.theme
 
 Claves propias de MAOSPIX (opcionales en colors.toml): rock_sombra (color de las sombras duras).
 """
@@ -356,6 +358,126 @@ snapping.overlay.edge.border.color: {r['acento']}
 """)
 
 
+def write_qt(r, name):
+    """Apps Qt (qt6ct) y KDE (Dolphin, Kate…): paleta y esquema de color 'MaosPix'."""
+    sel, sobre_sel = r["granate"], r["sobre_granate"]
+    base = r["fondo"]
+    ventana = r["isla"]
+    boton = r["boton"]
+    texto, tenue = r["texto"], r["tenue"]
+    alterno = mix(base, texto, 0.04)
+
+    # qt6ct: 21 roles de QPalette en orden (WindowText, Button, Light, Midlight, Dark, Mid, Text,
+    # BrightText, ButtonText, Base, Window, Shadow, Highlight, HighlightedText, Link, LinkVisited,
+    # AlternateBase, NoRole, ToolTipBase, ToolTipText, PlaceholderText)
+    def paleta(t, tt):
+        return ", ".join([t, boton, mix(boton, texto, 0.25), mix(boton, texto, 0.12),
+                          r["contorno"], mix(boton, r["contorno"], 0.5), t, r["claro"], t, base,
+                          ventana, "#000000", sel, sobre_sel, r["acento"], r["amarillo"], alterno,
+                          ventana, ventana, tt, tenue])
+    apagado = mix(texto, ventana, 0.55)
+    escribir(CONFIG / "qt6ct/colors/maospix.conf", f"""# Colores del tema '{name}' para apps Qt (los escribe maospix-theme; no editar a mano).
+[ColorScheme]
+active_colors={paleta(texto, texto)}
+inactive_colors={paleta(texto, texto)}
+disabled_colors={paleta(apagado, apagado)}
+""")
+    qt = CONFIG / "qt6ct/qt6ct.conf"
+    conf = qt.read_text() if qt.exists() else "[Appearance]\nicon_theme=Papirus-Dark\nstyle=Fusion\nstandard_dialogs=gtk3\n"
+    ruta = CONFIG / "qt6ct/colors/maospix.conf"
+    for clave, valor in (("color_scheme_path", str(ruta)), ("custom_palette", "true")):
+        if re.search(rf"^{clave}=", conf, re.M):
+            conf = re.sub(rf"^{clave}=.*$", f"{clave}={valor}", conf, flags=re.M)
+        else:
+            conf = conf.replace("[Appearance]\n", f"[Appearance]\n{clave}={valor}\n", 1)
+    escribir(qt, conf)
+
+    # KDE: esquema de color (lo leen Dolphin y las apps de KDE fuera de Plasma)
+    c = lambda h: ",".join(str(v) for v in rgb(h))
+    def grupo(nombre, fondo, alt, txt):
+        return f"""[Colors:{nombre}]
+BackgroundNormal={c(fondo)}
+BackgroundAlternate={c(alt)}
+ForegroundNormal={c(txt)}
+ForegroundInactive={c(tenue)}
+ForegroundActive={c(r['acento'])}
+ForegroundLink={c(r['acento'])}
+ForegroundVisited={c(r['amarillo'])}
+ForegroundNegative={c(r['rojo'])}
+ForegroundNeutral={c(r['amarillo'])}
+ForegroundPositive={c(r['acento'])}
+DecorationFocus={c(r['acento'])}
+DecorationHover={c(r['acento'])}
+"""
+    grupos = "\n".join([
+        grupo("View", base, alterno, texto),
+        grupo("Window", ventana, mix(ventana, texto, 0.04), texto),
+        grupo("Button", boton, mix(boton, texto, 0.05), texto),
+        grupo("Selection", sel, sel, sobre_sel),
+        grupo("Tooltip", ventana, ventana, texto),
+        grupo("Complementary", ventana, ventana, texto),
+        grupo("Header", ventana, ventana, texto),
+    ])
+    esquema = f"""# Colores del tema '{name}' (los escribe maospix-theme; no editar a mano).
+[General]
+ColorScheme=MaosPix
+Name=MaosPix
+
+{grupos}"""
+    datos = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
+    escribir(datos / "color-schemes/MaosPix.colors", esquema)
+
+    # kdeglobals y dolphinrc: se cambian solo las secciones de color, el resto queda como está
+    kg = CONFIG / "kdeglobals"
+    viejo = kg.read_text() if kg.exists() else ""
+    secciones = re.split(r"(?m)^(?=\[)", viejo)
+    resto = [s for s in secciones if s.strip() and not s.startswith("[Colors:")]
+    general = next((i for i, s in enumerate(resto) if s.startswith("[General]")), None)
+    if general is None:
+        resto.insert(0, "[General]\n")
+        general = 0
+    g = re.sub(r"(?m)^(ColorScheme|Name)=.*\n?", "", resto[general]).rstrip("\n") + "\n"
+    resto[general] = g + "ColorScheme=MaosPix\nName=MaosPix\n"
+    escribir(kg, "\n".join(s.rstrip("\n") + "\n" for s in resto) + "\n" + grupos)
+    dr = CONFIG / "dolphinrc"
+    d = dr.read_text() if dr.exists() else ""
+    if re.search(r"(?m)^ColorScheme=", d):
+        d = re.sub(r"(?m)^ColorScheme=.*$", "ColorScheme=MaosPix", d)
+    elif "[UiSettings]" in d:
+        d = d.replace("[UiSettings]\n", "[UiSettings]\nColorScheme=MaosPix\n", 1)
+    else:
+        d = d.rstrip("\n") + ("\n\n" if d else "") + "[UiSettings]\nColorScheme=MaosPix\n"
+    escribir(dr, d)
+
+
+def write_btop(c, r, name):
+    """btop: tema 'maospix' con los colores del tema."""
+    verde = c.get("green") or r["acento"]
+    t = {
+        "main_bg": c.get("dark_background") or r["fondo"], "main_fg": r["texto"],
+        "title": r["texto"], "hi_fg": r["rojo"], "selected_bg": r["granate"],
+        "selected_fg": r["sobre_granate"], "inactive_fg": r["tenue"], "graph_text": r["tenue"],
+        "meter_bg": r["boton"], "proc_misc": r["acento"], "cpu_box": r["acento"],
+        "mem_box": r["amarillo"], "net_box": r["rojo"], "proc_box": r["texto"],
+        "div_line": r["boton"],
+    }
+    for k, (a, m, z) in {"temp": (verde, r["amarillo"], r["rojo"]),
+                         "cpu": (r["acento"], r["amarillo"], r["rojo"]),
+                         "free": (verde, verde, verde), "cached": (r["acento"],) * 3,
+                         "available": (r["amarillo"],) * 3, "used": (r["rojo"],) * 3,
+                         "download": (r["acento"], r["amarillo"], r["rojo"]),
+                         "upload": (verde, r["amarillo"], r["rojo"]),
+                         "process": (r["acento"], r["amarillo"], r["rojo"])}.items():
+        t[f"{k}_start"], t[f"{k}_mid"], t[f"{k}_end"] = a, m, z
+    escribir(CONFIG / "btop/themes/maospix.theme",
+             f"# Colores del tema '{name}' (los escribe maospix-theme; no editar a mano).\n"
+             + "".join(f'theme[{k}]="{v[:7]}"\n' for k, v in t.items()))
+    bc = CONFIG / "btop/btop.conf"
+    if bc.exists():
+        txt = re.sub(r'(?m)^color_theme = .*$', 'color_theme = "maospix"', bc.read_text())
+        escribir(bc, txt)
+
+
 def recargar():
     for cmd in (["killall", "-SIGUSR2", "waybar"], ["makoctl", "reload"],
                 ["labwc", "--reconfigure"], ["killall", "-SIGUSR1", "kitty"]):
@@ -428,6 +550,8 @@ def set_theme(name, fondo=True):
     write_labwc(r, name)
     write_swaylock(r, name)
     write_bloqueo(r, name)
+    write_qt(r, name)
+    write_btop(colors, r, name)
     STATE.mkdir(parents=True, exist_ok=True)
     CURRENT.write_text(name + "\n")
     recargar()

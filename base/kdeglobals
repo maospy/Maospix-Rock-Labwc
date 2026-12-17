@@ -1,4 +1,7 @@
 [General]
-ColorScheme=Noctalia
-Name=noctalia
+ColorScheme=MaosPix
+Name=MaosPix
 TerminalApplication=kitty
+
+[Icons]
+Theme=Papirus-Dark
