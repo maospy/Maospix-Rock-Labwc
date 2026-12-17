@@ -11,7 +11,7 @@
     "margin-top": 8,
     "margin-left": 10,
     "margin-right": 10,
-    "spacing": 8,
+    "spacing": 3,
     "modules-left": [
       "custom/logo",
       "ext/workspaces",
@@ -21,10 +21,10 @@
     ],
     "modules-center": [
       "clock",
-      "custom/clima"
+      "custom/clima",
+      "custom/actualizaciones"
     ],
     "modules-right": [
-      "custom/actualizaciones",
       "custom/ssh",
       "custom/mosaico",
       "custom/captura",
