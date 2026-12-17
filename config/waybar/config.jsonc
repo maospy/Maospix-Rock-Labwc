@@ -24,6 +24,7 @@
       "custom/clima"
     ],
     "modules-right": [
+      "custom/actualizaciones",
       "custom/ssh",
       "custom/mosaico",
       "custom/captura",
@@ -35,6 +36,14 @@
       "tray",
       "custom/apagar"
     ],
+    "custom/actualizaciones": {
+      // Solo aparece si hay actualizaciones (Arch, AUR y Flathub); revisa cada hora
+      "exec": "maospix-actualizar contar",
+      "return-type": "json",
+      "interval": 3600,
+      "signal": 13,
+      "on-click": "setsid -f kitty -o close_on_child_death=yes --title MAOSPIX-ROCK -e bash -c \"maospix-actualizar || { echo; read -rp 'Pulsa Enter para cerrar.'; }\""
+    },
     "custom/mosaico": {
       "format": "󰕮",
       "tooltip-format": "Mosaico (SUPER + SHIFT + T)\nClic: la ventana activa a la derecha y las demás a la izquierda\nOtro clic: todas vuelven a pantalla completa",

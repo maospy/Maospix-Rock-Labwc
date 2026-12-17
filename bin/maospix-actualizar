@@ -1,8 +1,31 @@
 #!/usr/bin/env bash
 # maospix-actualizar: pone al día todo el sistema sin parar a preguntar:
 # repos de Arch y AUR (yay) y apps de Flathub. Solo pide la contraseña una vez, al principio.
-# Lo usan el Centro ROCK ("Actualizar el sistema") y el comando  actualizar  de la terminal.
+# Lo usan el Centro ROCK ("Actualizar el sistema"), el botón de la barra y el comando  actualizar.
+#   maospix-actualizar          actualiza todo
+#   maospix-actualizar contar   cuántas actualizaciones hay, en JSON para Waybar (sin nada si no hay)
 set -u
+
+if [ "${1:-}" = contar ]; then
+    # Repos de Arch (checkupdates usa una copia de la base de datos: no toca el sistema),
+    # AUR (yay -Qua) y Flathub. Sin internet, cada uno da 0.
+    repo=$(timeout 60 checkupdates 2>/dev/null)
+    aur=$(command -v yay >/dev/null && timeout 60 yay -Qua 2>/dev/null)
+    flat=$(command -v flatpak >/dev/null && timeout 60 flatpak remote-ls --updates --columns=application 2>/dev/null)
+    cuenta() { [ -n "$1" ] && printf '%s\n' "$1" | grep -c . || echo 0; }
+    nr=$(cuenta "$repo"); na=$(cuenta "$aur"); nf=$(cuenta "$flat")
+    total=$((nr + na + nf))
+    if [ "$total" = 0 ]; then echo '{"text": ""}'; exit 0; fi
+    lista=$(printf '%s\n%s\n%s\n' "$repo" "$aur" "$flat" | grep . | head -15 | sed 's/ .*//')
+    [ "$total" -gt 15 ] && lista="$lista
+…"
+    tip="$total actualizaciones (Arch: $nr, AUR: $na, Flathub: $nf)
+$lista
+
+Clic: actualizar todo"
+    python3 -Ic 'import json,sys; print(json.dumps({"text": sys.argv[1], "tooltip": sys.argv[2], "class": "hay"}, ensure_ascii=False))' "󰚰 $total" "$tip"
+    exit 0
+fi
 
 aviso() { command -v notify-send >/dev/null && notify-send -a "MAOSPIX-ROCK" "$@"; }
 
@@ -30,4 +53,5 @@ else
     echo "==> Hubo un problema. Revisa los mensajes de arriba (¿hay internet?)."
     aviso -u critical "Actualización con errores" "Revisa la ventana de la terminal."
 fi
+pkill -RTMIN+13 waybar 2>/dev/null   # el botón de la barra vuelve a contar
 exit "$fallo"

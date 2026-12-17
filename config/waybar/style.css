@@ -40,6 +40,7 @@ tooltip label { color: @texto; }
 #tray,
 #custom-cafeina,
 #custom-ssh,
+#custom-actualizaciones,
 #custom-luz,
 #custom-mosaico,
 #custom-captura,
@@ -101,6 +102,9 @@ tooltip label { color: @texto; }
 #custom-ssh { font-family: "JetBrainsMono Nerd Font"; font-size: 14px; }
 #custom-ssh.apagado { color: @tenue; }
 #custom-ssh.activo { background: @acento; color: @sobre_acento; font-family: "Chakra Petch"; font-weight: bold; font-size: 12px; }
+
+/* actualizaciones: amarillo, para que se note; solo aparece si hay */
+#custom-actualizaciones { background: @amarillo; color: @sobre_amarillo; font-weight: bold; font-size: 12px; }
 
 #battery.baja { background: @amarillo; color: @sobre_amarillo; }
 #battery.critica { background: @rojo; color: @sobre_rojo; }
