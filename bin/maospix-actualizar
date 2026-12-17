@@ -6,7 +6,18 @@
 #   maospix-actualizar contar   cuántas actualizaciones hay, en JSON para Waybar (sin nada si no hay)
 set -u
 
+# Último conteo: con varias pantallas hay una barra por pantalla y cada una pide el conteo a la
+# vez; dos checkupdates juntos chocan (bloquean la misma base de datos) y uno daba 0.
+# Se cuenta una sola vez (flock) y las demás barras usan el resultado (vale 10 minutos).
+CONTEO="${XDG_RUNTIME_DIR:-/tmp}/maospix-actualizaciones.json"
+
 if [ "${1:-}" = contar ]; then
+    exec 9>"$CONTEO.lock"
+    flock 9
+    if [ -s "$CONTEO" ] && [ -n "$(find "$CONTEO" -mmin -10 2>/dev/null)" ]; then
+        cat "$CONTEO"; exit 0
+    fi
+    contar() {
     # Repos de Arch (checkupdates usa una copia de la base de datos: no toca el sistema),
     # AUR (yay -Qua) y Flathub. Sin internet, cada uno da 0.
     repo=$(timeout 60 checkupdates 2>/dev/null)
@@ -15,7 +26,7 @@ if [ "${1:-}" = contar ]; then
     cuenta() { [ -n "$1" ] && printf '%s\n' "$1" | grep -c . || echo 0; }
     nr=$(cuenta "$repo"); na=$(cuenta "$aur"); nf=$(cuenta "$flat")
     total=$((nr + na + nf))
-    if [ "$total" = 0 ]; then echo '{"text": ""}'; exit 0; fi
+    if [ "$total" = 0 ]; then echo '{"text": ""}'; return; fi
     lista=$(printf '%s\n%s\n%s\n' "$repo" "$aur" "$flat" | grep . | head -15 | sed 's/ .*//')
     [ "$total" -gt 15 ] && lista="$lista
 …"
@@ -24,6 +35,9 @@ $lista
 
 Clic: actualizar todo"
     python3 -Ic 'import json,sys; print(json.dumps({"text": sys.argv[1], "tooltip": sys.argv[2], "class": "hay"}, ensure_ascii=False))' "󰚰 $total" "$tip"
+    }
+    contar > "$CONTEO.nuevo" && mv "$CONTEO.nuevo" "$CONTEO"
+    cat "$CONTEO"
     exit 0
 fi
 
@@ -53,5 +67,6 @@ else
     echo "==> Hubo un problema. Revisa los mensajes de arriba (¿hay internet?)."
     aviso -u critical "Actualización con errores" "Revisa la ventana de la terminal."
 fi
+rm -f "$CONTEO"                      # el conteo viejo ya no vale
 pkill -RTMIN+13 waybar 2>/dev/null   # el botón de la barra vuelve a contar
 exit "$fallo"
