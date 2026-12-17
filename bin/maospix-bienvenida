@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # maospix-bienvenida: al iniciar sesión muestra los atajos principales en una notificación.
+# La primera vez abre además "Primeros pasos" (internet, tema, fondo, apps y atajos).
 # Para no mostrarla más:  touch ~/.config/maospix/sin-bienvenida   (o desde el Centro ROCK: Configuración)
 
 [ -e "$HOME/.config/maospix/sin-bienvenida" ] && exit 0
@@ -17,3 +18,11 @@ Terminal  →  SUPER + Enter
 Escritorios  →  SUPER + 1…4
 Cerrar ventana  →  SUPER + Q
 Todos los atajos  →  SUPER + F1"
+
+# Primer inicio de sesión: Primeros pasos (después se abre desde Centro ROCK → Configuración)
+hecho="${XDG_STATE_HOME:-$HOME/.local/state}/maospix/primeros-pasos"
+if [ ! -e "$hecho" ]; then
+    mkdir -p "${hecho%/*}" && touch "$hecho"
+    sleep 2
+    maospix-menu pasos
+fi

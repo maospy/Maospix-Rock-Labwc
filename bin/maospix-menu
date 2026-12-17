@@ -41,6 +41,11 @@ con_iconos() {
             "Editar labwc"|"Editar la barra") i=accessories-text-editor ;;
             "Atajos de teclado") i=preferences-desktop-keyboard-shortcuts ;;
             "Impresoras") i=preferences-devices-printer ;;
+            "Primeros pasos"|"Listo: ¡a empezar!") i=welcome-screen ;;
+            "Elegir un tema (colores)") i=preferences-desktop-theme ;;
+            "Elegir un fondo") i=preferences-desktop-wallpaper ;;
+            "Conectar a internet") i=network-wireless ;;
+            "Ver los atajos de teclado") i=preferences-desktop-keyboard-shortcuts ;;
             "Recargar el escritorio") i=system-restart ;;
             "Bienvenida al iniciar"*) i=welcome-screen ;;  "Acceso remoto (SSH)"*) i=preferences-desktop-remote-desktop ;;
             "Actualizar el sistema") i=system-software-update ;;
@@ -191,7 +196,7 @@ menu_configuracion() {
     editor=micro; hay micro || editor=nano
     while :; do
         r=$(printf '%s\n' "Apariencia (GTK, iconos, cursor)" "Dock: añadir una app" "Dock: quitar una app" "Editar labwc" "Editar la barra" \
-            "Atajos de teclado" "Impresoras" "Recargar el escritorio" "Bienvenida al iniciar: activar / desactivar" \
+            "Atajos de teclado" "Impresoras" "Primeros pasos" "Recargar el escritorio" "Bienvenida al iniciar: activar / desactivar" \
             "Acceso remoto (SSH): activar / desactivar" | elegir "Configuración")
         case "$r" in
             "") return $VOLVER ;;
@@ -201,6 +206,7 @@ menu_configuracion() {
             "Editar labwc")    abrir $TERMINAL --title "labwc" -e $editor "$HOME/.config/labwc/rc.xml" ;;
             "Editar la barra") abrir $TERMINAL --title "Waybar" -e $editor "$HOME/.config/waybar/config.jsonc" ;;
             "Atajos de teclado") menu_atajos ;;
+            "Primeros pasos") menu_pasos ;;
             "Impresoras")
                 if hay system-config-printer; then abrir system-config-printer
                 else aviso "Impresoras" "Falta instalar system-config-printer y cups."; fi ;;
@@ -242,6 +248,26 @@ menu_sistema() {
     done
 }
 
+# Primeros pasos: lo abre maospix-bienvenida en el primer inicio de sesión (y Configuración).
+# Cada paso vuelve a esta lista, hasta "Listo" o Escape.
+menu_pasos() {
+    local r
+    while :; do
+        r=$(printf '%s\n' "Conectar a internet" "Elegir un tema (colores)" "Elegir un fondo" \
+            "Instalar apps" "Ver los atajos de teclado" "Listo: ¡a empezar!" \
+            | elegir "¡Bienvenido! Primeros pasos")
+        case "$r" in
+            ""|"Listo: ¡a empezar!") return 0 ;;
+            "Conectar a internet")       nm-connection-editor >/dev/null 2>&1 ;;
+            "Elegir un tema (colores)")
+                if hay rofi; then maospix-selector-temas >/dev/null 2>&1; else menu_temas; fi ;;
+            "Elegir un fondo")           menu_fondos ;;
+            "Instalar apps")             maospix-apps ;;
+            "Ver los atajos de teclado") menu_atajos ;;
+        esac
+    done
+}
+
 # Si el menú ya está abierto, el atajo o el botón lo cierran (fuzzel no se abre dos veces).
 if pgrep -x fuzzel >/dev/null; then pkill -x fuzzel; exit 0; fi
 
@@ -254,8 +280,9 @@ case "${1:-}" in
     utilidades)    menu_utilidades ;;
     configuracion) menu_configuracion ;;
     atajos)        menu_atajos ;;
+    pasos)         menu_pasos ;;
     apps)          maospix-apps ;;
     sistema)       menu_sistema ;;
-    *) echo "Submenús: audio temas fondos capturas utilidades configuracion atajos sistema apps"; exit 1 ;;
+    *) echo "Submenús: audio temas fondos capturas utilidades configuracion atajos pasos sistema apps"; exit 1 ;;
 esac
 exit 0   # llamado directo (atajo o terminal): sin el código de "volver"
