@@ -8,19 +8,23 @@ set -u
 
 # Último conteo: con varias pantallas hay una barra por pantalla y cada una pide el conteo a la
 # vez; dos checkupdates juntos chocan (bloquean la misma base de datos) y uno daba 0.
-# Se cuenta una sola vez (flock) y las demás barras usan el resultado (vale 10 minutos).
+# Se cuenta una sola vez (flock) y las demás barras usan el resultado (vale 1 hora).
+# Sin internet (p. ej. al iniciar sesión, antes de que conecte la red) no se guarda nada:
+# la barra vuelve a preguntar a los 10 minutos.
 CONTEO="${XDG_RUNTIME_DIR:-/tmp}/maospix-actualizaciones.json"
 
 if [ "${1:-}" = contar ]; then
     exec 9>"$CONTEO.lock"
     flock 9
-    if [ -s "$CONTEO" ] && [ -n "$(find "$CONTEO" -mmin -10 2>/dev/null)" ]; then
+    if [ -s "$CONTEO" ] && [ -n "$(find "$CONTEO" -mmin -55 2>/dev/null)" ]; then
         cat "$CONTEO"; exit 0
     fi
     contar() {
     # Repos de Arch (checkupdates usa una copia de la base de datos: no toca el sistema),
     # AUR (yay -Qua) y Flathub. Sin internet, cada uno da 0.
     repo=$(timeout 60 checkupdates 2>/dev/null)
+    # checkupdates: 0 = hay, 2 = no hay, otro = error (sin internet): no contar nada todavía
+    case $? in 0|2) ;; *) echo '{"text": ""}'; return 1 ;; esac
     aur=$(command -v yay >/dev/null && timeout 60 yay -Qua 2>/dev/null)
     flat=$(command -v flatpak >/dev/null && timeout 60 flatpak remote-ls --updates --columns=application 2>/dev/null)
     cuenta() { [ -n "$1" ] && printf '%s\n' "$1" | grep -c . || echo 0; }
@@ -36,8 +40,8 @@ $lista
 Clic: actualizar todo"
     python3 -Ic 'import json,sys; print(json.dumps({"text": sys.argv[1], "tooltip": sys.argv[2], "class": "hay"}, ensure_ascii=False))' "󰚰 $total" "$tip"
     }
-    contar > "$CONTEO.nuevo" && mv "$CONTEO.nuevo" "$CONTEO"
-    cat "$CONTEO"
+    if contar > "$CONTEO.nuevo"; then mv "$CONTEO.nuevo" "$CONTEO"; cat "$CONTEO"
+    else cat "$CONTEO.nuevo"; rm -f "$CONTEO.nuevo"; fi
     exit 0
 fi
 

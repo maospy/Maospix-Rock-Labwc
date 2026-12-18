@@ -37,10 +37,11 @@
       "custom/apagar"
     ],
     "custom/actualizaciones": {
-      // Solo aparece si hay actualizaciones (Arch, AUR y Flathub); revisa cada hora
+      // Solo aparece si hay actualizaciones (Arch, AUR y Flathub). Pregunta cada 10 minutos, pero
+      // solo cuenta de verdad una vez por hora (o antes, si todavía no había internet)
       "exec": "maospix-actualizar contar",
       "return-type": "json",
-      "interval": 3600,
+      "interval": 600,
       "signal": 13,
       "on-click": "setsid -f kitty -o close_on_child_death=yes --title MAOSPIX-ROCK -e bash -c \"maospix-actualizar || { echo; read -rp 'Pulsa Enter para cerrar.'; }\""
     },
