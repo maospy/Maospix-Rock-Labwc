@@ -18,8 +18,10 @@ reales (AMD FX-6300 + Radeon R7 430, BIOS legacy + GRUB).
 
 ## Probar
 - [ ] VirtualBox en Windows (la primera impresión de mucha gente).
-- [ ] Laptop real: batería, brillo, tapa, suspender y volver, Wi-Fi después de suspender.
-- [ ] Tarjeta NVIDIA.
+- [x] Laptop real (HP Pavilion g6): brillo, tapa, suspender y volver, Wi-Fi, HDMI extendida/duplicada.
+- [x] Tarjeta NVIDIA vieja (GT 620, Fermi) con monitor VGA: nouveau no ve el monitor y queda en negro;
+      se resuelve con gráficos seguros (se mantienen desde la instalación, interruptor en el
+      Centro ROCK y paso automático con maospix-graficos.service). Falta probar una NVIDIA moderna.
 - [ ] Volver a una instantánea (snapper) desde Limine y desde GRUB (ya explicado en el README; falta probarlo).
 
 ## Mejoras
