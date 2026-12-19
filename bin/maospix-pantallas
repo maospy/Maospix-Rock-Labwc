@@ -17,6 +17,12 @@
 #                                           otra, con wl-mirror; otra vez: dejar de duplicar
 #       maospix-pantallas tapa              laptops: con la tapa cerrada y otra pantalla (HDMI…) apaga
 #                                           la de la laptop, y la enciende al abrirla (autostart de labwc)
+#       maospix-pantallas graficos [normal|seguro|estado]   (normal y seguro: con sudo)
+#                                           gráficos seguros = nomodeset en el arranque: imagen básica del
+#                                           firmware, sin driver de video (NVIDIA viejas, monitores que el
+#                                           driver no detecta). Se aplica al reiniciar.
+#       maospix-pantallas graficos-auto     (servicio al arrancar, como root) si el driver de NVIDIA no
+#                                           encuentra ninguna pantalla, pasa a seguro y reinicia (una vez)
 #
 # Lo elegido se guarda en ~/.config/maospix/pantallas: una línea por pantalla con su nombre
 # y su descripción (marca, modelo y serie), así una pantalla distinta en el mismo conector no lo hereda.
@@ -249,6 +255,64 @@ if interna and otras: print(interna[0])')
             fi
             sleep 2
         done ;;
+    graficos)
+        modo=${2:-estado}
+        if [ "$modo" = estado ]; then
+            if grep -qwE "nomodeset|nouveau.modeset=0" /proc/cmdline; then echo seguro; else echo normal; fi; exit 0
+        fi
+        [ "$modo" = normal ] || [ "$modo" = seguro ] || { echo "Uso: maospix-pantallas graficos [normal|seguro|estado]" >&2; exit 1; }
+        [ "$(id -u)" = 0 ] || { echo "Hace falta sudo: sudo maospix-pantallas graficos $modo" >&2; exit 1; }
+        # Quita o agrega "nomodeset" en una línea de parámetros del kernel (sin repetirlo)
+        ajustar() {   # ajustar "línea" -> línea nueva
+            local l=" $1 "
+            l=${l// nomodeset / }; l=${l// nouveau.modeset=0 / }
+            [ "$modo" = seguro ] && l="$l nomodeset"
+            echo "$l" | tr -s ' ' | sed 's/^ //; s/ $//'
+        }
+        hecho=""
+        # Limine (MaosPix): /etc/default/maospix-limine
+        if [ -f /etc/default/maospix-limine ]; then
+            linea=$(sed -n 's/^CMDLINE="\(.*\)"$/\1/p' /etc/default/maospix-limine)
+            sed -i "s|^CMDLINE=.*|CMDLINE=\"$(ajustar "$linea")\"|" /etc/default/maospix-limine
+            maospix-limine-actualizar && hecho="Limine"
+        fi
+        # GRUB
+        if [ -z "$hecho" ] && [ -f /etc/default/grub ] && grep -qs "^menuentry\|### BEGIN /etc/grub.d/10_linux" /boot/grub/grub.cfg \
+                && grep -qs "vmlinuz" /boot/grub/grub.cfg; then
+            linea=$(sed -n 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"$/\1/p' /etc/default/grub)
+            sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"$(ajustar "$linea")\"|" /etc/default/grub
+            grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 && hecho="GRUB"
+        fi
+        # Kernel unificado (systemd-boot u otro): /etc/kernel/cmdline
+        if [ -z "$hecho" ] && [ -f /etc/kernel/cmdline ]; then
+            echo "$(ajustar "$(cat /etc/kernel/cmdline)")" > /etc/kernel/cmdline
+            mkinitcpio -P >/dev/null 2>&1 && hecho="kernel unificado"
+        fi
+        [ -n "$hecho" ] || { echo "No encontré el gestor de arranque (Limine, GRUB o /etc/kernel/cmdline)." >&2; exit 1; }
+        echo "Gráficos $modo en el próximo arranque ($hecho). Reinicia para aplicarlo." ;;
+    graficos-auto)
+        # Al arrancar (maospix-graficos.service): con una NVIDIA y nouveau, si pasados unos segundos
+        # no hay ninguna pantalla conectada en ninguna tarjeta, la imagen quedó en negro (monitor VGA
+        # que nouveau no detecta, tarjeta muy vieja…): pasar a gráficos seguros y reiniciar.
+        # Solo una vez: si después se vuelve a "normal" a mano, no se repite.
+        MARCA=/var/lib/maospix/graficos-auto
+        [ -e "$MARCA" ] && exit 0
+        grep -qwE "nomodeset|nouveau.modeset=0" /proc/cmdline && exit 0
+        # ¿Hay una tarjeta de video NVIDIA (fabricante 10de, clase 03 = pantalla)?
+        nvidia=""
+        for d in /sys/bus/pci/devices/*; do
+            [ "$(cat "$d/vendor")" = 0x10de ] && case $(cat "$d/class") in 0x03*) nvidia=1 ;; esac
+        done
+        [ -n "$nvidia" ] || exit 0
+        for _ in $(seq 30); do [ -d /sys/module/nouveau ] && break; sleep 1; done
+        [ -d /sys/module/nouveau ] || exit 0
+        sleep 15   # que el driver termine de mirar las salidas
+        for c in /sys/class/drm/card*-*/status; do
+            [ "$(cat "$c" 2>/dev/null)" = connected ] && exit 0
+        done
+        mkdir -p "${MARCA%/*}" && date > "$MARCA"
+        echo "maospix: nouveau no encontró ninguna pantalla; paso a gráficos seguros y reinicio" | systemd-cat -p warning -t maospix-graficos
+        "$0" graficos seguro && systemctl reboot ;;
     *)
         sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

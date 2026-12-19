@@ -1,0 +1,13 @@
+[Unit]
+Description=MaosPix: gráficos seguros si la tarjeta NVIDIA no encuentra ninguna pantalla
+# Ver maospix-pantallas graficos-auto. Con gráficos seguros ya activos no hace nada.
+ConditionKernelCommandLine=!nomodeset
+After=systemd-udevd.service systemd-modules-load.service
+
+[Service]
+# simple: no retrasa el arranque mientras espera al driver
+Type=simple
+ExecStart=/usr/bin/maospix-pantallas graficos-auto
+
+[Install]
+WantedBy=multi-user.target

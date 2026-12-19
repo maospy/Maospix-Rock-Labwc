@@ -19,6 +19,15 @@ Escritorios  →  SUPER + 1…4
 Cerrar ventana  →  SUPER + Q
 Todos los atajos  →  SUPER + F1"
 
+# Si los gráficos seguros se activaron solos (la NVIDIA no encontró pantalla), avisarlo una vez
+avisado="${XDG_STATE_HOME:-$HOME/.local/state}/maospix/aviso-graficos"
+if [ -e /var/lib/maospix/graficos-auto ] && [ ! -e "$avisado" ] && grep -qw nomodeset /proc/cmdline; then
+    mkdir -p "${avisado%/*}" && touch "$avisado"
+    notify-send -a "MAOSPIX-ROCK" -t 20000 "Gráficos seguros activados" \
+"La tarjeta de video no encontró ninguna pantalla, así que el sistema pasó solo a gráficos seguros (imagen básica, sin aceleración).
+Para volver al modo normal: Centro ROCK → Configuración → Gráficos seguros."
+fi
+
 # Primer inicio de sesión: Primeros pasos (después se abre desde Centro ROCK → Configuración)
 hecho="${XDG_STATE_HOME:-$HOME/.local/state}/maospix/primeros-pasos"
 if [ ! -e "$hecho" ]; then

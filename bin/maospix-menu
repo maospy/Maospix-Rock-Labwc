@@ -41,6 +41,7 @@ con_iconos() {
             "Editar labwc"|"Editar la barra") i=accessories-text-editor ;;
             "Atajos de teclado") i=preferences-desktop-keyboard-shortcuts ;;
             "Impresoras") i=preferences-devices-printer ;;
+            "Gráficos seguros (tarjetas viejas): activar / desactivar") i=video-display ;;
             "Conectar a una red wifi") i=network-wireless ;;
             "Editar conexiones (avanzado)") i=preferences-system-network ;;
             "Primeros pasos"|"Listo: ¡a empezar!") i=welcome-screen ;;
@@ -214,7 +215,7 @@ menu_configuracion() {
     editor=micro; hay micro || editor=nano
     while :; do
         r=$(printf '%s\n' "Apariencia (GTK, iconos, cursor)" "Dock: añadir una app" "Dock: quitar una app" "Editar labwc" "Editar la barra" \
-            "Atajos de teclado" "Impresoras" "Primeros pasos" "Recargar el escritorio" "Bienvenida al iniciar: activar / desactivar" \
+            "Atajos de teclado" "Impresoras" "Gráficos seguros (tarjetas viejas): activar / desactivar" "Primeros pasos" "Recargar el escritorio" "Bienvenida al iniciar: activar / desactivar" \
             "Acceso remoto (SSH): activar / desactivar" | elegir "Configuración")
         case "$r" in
             "") return $VOLVER ;;
@@ -225,6 +226,10 @@ menu_configuracion() {
             "Editar la barra") abrir $TERMINAL --title "Waybar" -e $editor "$HOME/.config/waybar/config.jsonc" ;;
             "Atajos de teclado") menu_atajos ;;
             "Primeros pasos") menu_pasos ;;
+            "Gráficos seguros (tarjetas viejas): activar / desactivar")
+                # nomodeset: imagen básica del firmware, sin driver de video (pide la contraseña)
+                if [ "$(maospix-pantallas graficos estado)" = seguro ]; then m=normal; else m=seguro; fi
+                en_terminal "sudo maospix-pantallas graficos $m && read -rp 'Reinicia la PC para aplicarlo. Enter para cerrar.'" ;;
             "Impresoras")
                 if hay system-config-printer; then abrir system-config-printer
                 else aviso "Impresoras" "Falta instalar system-config-printer y cups."; fi ;;

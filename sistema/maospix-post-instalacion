@@ -101,6 +101,9 @@ mkinitcpio -P
 # En VirtualBox: el driver vmwgfx (VMSVGA) se cuelga al arrancar sin aceleración 3D y con 3D
 # puede colgar el equipo anfitrión, así que se arranca con nomodeset. Y sus herramientas de invitado.
 EXTRA=""
+# Si se instaló con "gráficos seguros" (el sistema en vivo arrancó con nomodeset: tarjeta vieja,
+# NVIDIA con un monitor que el driver no detecta…), el sistema instalado arranca igual.
+grep -qw nomodeset /proc/cmdline && EXTRA=" nomodeset"
 if [ "$(systemd-detect-virt 2>/dev/null)" = "oracle" ]; then
     paso "VirtualBox detectado"
     EXTRA=" nomodeset"
@@ -199,6 +202,8 @@ systemctl disable greetd.service 2>/dev/null || true
 systemctl enable sddm.service
 # Teclado numérico encendido desde el arranque (consolas; SDDM y labwc lo hacen por su lado)
 systemctl enable maospix-numlock.service
+# NVIDIA sin pantalla detectada al arrancar: pasa sola a gráficos seguros (maospix-pantallas graficos-auto)
+systemctl enable maospix-graficos.service
 
 # 6. Cortafuegos activo al arrancar
 [ -f /etc/ufw/ufw.conf ] && sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
