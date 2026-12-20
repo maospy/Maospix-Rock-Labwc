@@ -67,6 +67,19 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
    antes de empezar. Con Escape se vuelve al paso anterior.
 5. Al terminar, reinicia y saca el pendrive.
 
+### Si la pantalla queda en negro
+
+Pasa con algunas tarjetas de video viejas, sobre todo NVIDIA (por ejemplo una GT 620 con un
+monitor VGA conectado por adaptador): el driver no encuentra el monitor.
+
+- Reinicia, y en el menú del pendrive elige **Instalar con gráficos seguros (nomodeset)**. La
+  imagen es más básica (sin aceleración, resolución del firmware), pero funciona. El sistema
+  instalado arranca también así.
+- Para volver al modo normal (por ejemplo, después de cambiar de monitor o de tarjeta):
+  **Centro ROCK → Configuración → Gráficos seguros**, y reinicia.
+- Si instalaste en modo normal y una NVIDIA no encuentra ninguna pantalla al arrancar, el
+  sistema pasa solo a gráficos seguros y reinicia una vez.
+
 ## Si algo se rompe: volver a una instantánea
 
 El sistema guarda instantáneas (Snapper) antes y después de cada instalación o actualización,
