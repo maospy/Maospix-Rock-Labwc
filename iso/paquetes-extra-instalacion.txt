@@ -17,3 +17,5 @@ limine grub efibootmgr grub-btrfs inotify-tools os-prober
 plymouth terminus-font
 # Solo si se instala dentro de VirtualBox
 virtualbox-guest-utils
+# Solo si hay un Wi-Fi Broadcom que el kernel no maneja (ver maospix-generar-config.py)
+broadcom-wl-dkms

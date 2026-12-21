@@ -78,6 +78,38 @@ def disposicion_disco(ruta: str) -> DiskLayoutConfiguration:
     )
 
 
+# Wi-Fi Broadcom antiguos (MacBooks y laptops viejas) que necesitan el driver propietario "wl".
+# Solo estos: el paquete bloquea los drivers del kernel (brcmfmac, brcmsmac, b43…), así que con
+# cualquier otra Broadcom (p. ej. BCM4313, 43224, 43225 o 4356) dejaría sin Wi-Fi a la PC.
+BROADCOM_WL = {
+    '4311', '4312', '4313', '4315',          # BCM4311 y BCM4312
+    '4328', '4329', '432a',                  # BCM4321
+    '432b', '432c', '432d',                  # BCM4322
+    '4331',                                  # BCM4331
+    '4358', '4359',                          # BCM43227 y BCM43228
+    '4365',                                  # BCM43142
+    '43a0', '43b1',                          # BCM4360 y BCM4352
+}
+
+
+def necesita_broadcom_wl(pci: Path = Path('/sys/bus/pci/devices')) -> bool:
+    for d in pci.glob('*'):
+        try:
+            def leer(campo: str) -> str:
+                return (d / campo).read_text().strip().removeprefix('0x')
+
+            if leer('vendor') != '14e4' or not leer('class').startswith('0280'):
+                continue
+            # 4365 es la BCM43142, salvo con este subsistema: BCM4366, que usa brcmfmac del kernel
+            if leer('subsystem_vendor') == '14e4' and leer('subsystem_device') == '4365':
+                continue
+            if leer('device') in BROADCOM_WL:
+                return True
+        except OSError:
+            continue
+    return False
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument('--disco', required=True)
@@ -105,6 +137,9 @@ def main() -> None:
     virt = subprocess.run(['systemd-detect-virt'], capture_output=True, text=True).stdout.strip()
     if virt == 'oracle':
         paquetes.append('virtualbox-guest-utils')
+    # Wi-Fi Broadcom que el kernel no maneja: driver propietario (viene en el repo de la ISO)
+    if necesita_broadcom_wl():
+        paquetes.append('broadcom-wl-dkms')
 
     # GRUB: grub-btrfs pone las instantáneas en su menú (archinstall no lo instala con esta configuración)
     if a.cargador == 'grub':

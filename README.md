@@ -48,7 +48,26 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 - 30 GB de disco recomendados. El instalador borra el disco que se elija.
 - Un pendrive de 8 GB o más. No hace falta internet para instalar: todo viene en la ISO.
 - Gráficos Intel y AMD funcionan sin configurar nada (también AMD antiguas, como la Radeon R7 430).
-  NVIDIA todavía no está probada.
+  NVIDIA vieja (GT 620): probada con gráficos seguros. NVIDIA moderna: sin probar.
+
+### Adaptadores Wi-Fi
+
+Los drivers vienen incluidos: no hay que instalar nada aparte.
+
+| Adaptador | Estado |
+|---|---|
+| Cudy WU900H (AIC8800D80, `a69c:572c`) | Probado |
+| Realtek RTL8821CU / RTL8811CU (`0bda:c811`) | Probado |
+| Ralink RT5390 (laptop HP Pavilion g6) | Probado |
+| Realtek RTL8812AU, 8814AU, 8822BU, 8851BU, 8852AU/BU/CU, 8922AU | Debería funcionar (driver de Linux) |
+| MediaTek MT7601U, MT7612U, MT7921, MT7925 | Debería funcionar (driver de Linux) |
+| Qualcomm Atheros (ath9k, ath10k, ath11k, ath12k) | Debería funcionar (driver de Linux) |
+| Intel | Debería funcionar (driver de Linux) |
+| Broadcom antiguos (BCM4311, 4312, 4321, 4322, 4331, 4352, 4360, 43142, 43227, 43228) | Sin probar. El instalador detecta la tarjeta y agrega su driver; **no hay Wi-Fi durante la instalación**, solo en el sistema instalado |
+
+Algunos adaptadores USB se presentan primero como un disco con drivers de Windows. El sistema los
+cambia solo a modo Wi-Fi; si no pasa, desconéctalo, espera 5 segundos y vuelve a conectarlo.
+Para ver cuál tienes: `lsusb` (USB) o `lspci -nn` (interno).
 
 ## Instalación
 

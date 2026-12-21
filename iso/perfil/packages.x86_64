@@ -95,3 +95,5 @@ python
 
 # ---- Red del instalador (Wi-Fi fácil con nmcli)
 networkmanager
+# Adaptadores USB que aparecen como un disco con drivers de Windows (Realtek 0bda:1a2b…)
+usb_modeswitch

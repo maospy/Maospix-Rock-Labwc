@@ -31,6 +31,7 @@ bluez-utils
 
 # Red
 networkmanager
+usb_modeswitch              # adaptadores USB que aparecen como un disco con drivers de Windows (Realtek 0bda:1a2b…)
 wireless-regdb              # reglas de WiFi por país (canales y potencia permitidos)
 iw                          # herramienta de WiFi (iw dev wlan0 link)
 # Herramientas de red del día a día (todas pequeñas, ~12 MB en total)
