@@ -42,7 +42,7 @@ con_iconos() {
             "Atajos de teclado") i=preferences-desktop-keyboard-shortcuts ;;
             "Impresoras") i=preferences-devices-printer ;;
             "Gráficos seguros (tarjetas viejas): activar / desactivar") i=video-display ;;
-            "Conectar a una red wifi") i=network-wireless ;;
+            "Conectar a una red wifi"|"Red apagada: activarla"|"Wifi apagado: activarlo") i=network-wireless ;;
             "Editar conexiones (avanzado)") i=preferences-system-network ;;
             "Primeros pasos"|"Listo: ¡a empezar!") i=welcome-screen ;;
             "Elegir un tema (colores)") i=preferences-desktop-theme ;;
@@ -115,18 +115,42 @@ menu_principal() {
     done
 }
 
+# ¿Está apagada la red en NetworkManager? Pasa al desmarcar "Activar red" en el ícono de la bandeja:
+# apaga todos los adaptadores y queda así aunque se reinicie. Escribe "red", "wifi" o nada.
+red_apagada() {
+    if [[ "$(LC_ALL=C nmcli networking 2>/dev/null)" == disabled ]]; then echo red
+    elif [[ "$(LC_ALL=C nmcli radio wifi 2>/dev/null)" == disabled ]]; then echo wifi; fi
+}
+
+# Enciende la red y el wifi, y avisa. Espera un poco a que aparezcan las redes cercanas.
+activar_red() {
+    if nmcli networking on && nmcli radio wifi on; then
+        notify-send -a "MAOSPIX-ROCK" "Red activada" "Buscando redes…"
+        sleep 4
+    else
+        notify-send -a "MAOSPIX-ROCK" -u critical "No se pudo activar la red" "Prueba en una terminal: sudo nmcli networking on"
+        return 1
+    fi
+}
+
 # Wi-Fi: nmtui muestra las redes cercanas y pide la contraseña (nm-connection-editor solo
 # lista las conexiones guardadas: no sirve para conectarse a una red nueva).
 conectar_wifi() {
+    if [[ -n "$(red_apagada)" ]]; then activar_red || return 0; fi
     $TERMINAL --title "Conectar a una red wifi" -e nmtui connect >/dev/null 2>&1
 }
 
 menu_red() {
-    local r
-    r=$(printf '%s\n' "Conectar a una red wifi" "Editar conexiones (avanzado)" | elegir "Red y wifi")
+    local r aviso=()
+    case "$(red_apagada)" in
+        red)  aviso=("Red apagada: activarla") ;;
+        wifi) aviso=("Wifi apagado: activarlo") ;;
+    esac
+    r=$(printf '%s\n' "${aviso[@]}" "Conectar a una red wifi" "Editar conexiones (avanzado)" | sed '/^$/d' | elegir "Red y wifi")
     case "$r" in
         "")                             return $VOLVER ;;
-        "Conectar a una red wifi")      setsid -f $TERMINAL --title "Conectar a una red wifi" -e nmtui connect >/dev/null 2>&1 ;;
+        *": activar"*)                  activar_red ;;
+        "Conectar a una red wifi")      conectar_wifi & disown ;;
         "Editar conexiones (avanzado)") abrir nm-connection-editor ;;
     esac
 }
