@@ -16,7 +16,7 @@
     <item label="Bloquear la pantalla   Super+L"><action name="Execute" command="maospix-bloquear" /></item>
     <item label="Cerrar sesión"><action name="Exit" /></item>
     <separator />
-    <item label="Suspender, reiniciar o apagar…"><action name="Execute" command="maospix-menu sistema" /></item>
+    <item label="Suspender, reiniciar o apagar…"><action name="Execute" command="maospix-menu sesion" /></item>
   </menu>
 
   <menu id="root-menu">

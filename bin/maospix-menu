@@ -55,7 +55,7 @@ con_iconos() {
             "Sistema") i=computer ;;
             "Bloquear") i=system-lock-screen ;;            "Suspender") i=system-suspend ;;
             "Cerrar sesión") i=system-log-out ;;           "Reiniciar") i=system-reboot ;;
-            "Apagar") i=system-shutdown ;;
+            "Apagar"|"Apagar / sesión") i=system-shutdown ;;
             "Volver a una instantánea") i=btrfs-assistant ;;
             *) i="" ;;
         esac
@@ -93,7 +93,7 @@ menu_principal() {
         r=$(printf '%s\n' \
             "Aplicaciones" "Instalar apps" "Audio" "Red y wifi" "Bluetooth" "Pantallas" \
             "Temas" "Fondos" "Capturas" "Portapapeles" "Utilidades" "Configuración" \
-            "Actualizar el sistema" "Sistema" | elegir "Centro ROCK")
+            "Sistema" "Apagar / sesión" | elegir "Centro ROCK")
         case "$r" in
             "")                      return 0 ;;  # Escape en el menú principal: cerrar
             "Aplicaciones")          maospix-categorias ;;  # por tipo (Desarrollo, Internet…) o buscar en todas
@@ -108,8 +108,8 @@ menu_principal() {
             "Portapapeles")          maospix-portapapeles ;;
             "Utilidades")            menu_utilidades ;;
             "Configuración")         menu_configuracion ;;
-            "Actualizar el sistema") en_terminal "maospix-actualizar" ;;
-            "Sistema")               menu_sistema ;;
+            "Sistema")               menu_sistema ;;   # mantenimiento: actualizar, instantáneas
+            "Apagar / sesión")       menu_sesion ;;    # bloquear, suspender, reiniciar, apagar
             *)                       return 0 ;;
         esac
         [[ $? -eq $VOLVER ]] || return 0   # se eligió algo: listo; si se volvió con Escape, otra vuelta
@@ -280,11 +280,11 @@ menu_atajos() {
     return $VOLVER   # al cerrar, vuelve al menú anterior
 }
 
-menu_sistema() {
+# Apagar / sesión: lo de todos los días (SUPER + Esc, el botón ⏻ de la barra y el menú del escritorio).
+menu_sesion() {
     local r
     while :; do
-        r=$(printf '%s\n' "Bloquear" "Suspender" "Cerrar sesión" "Reiniciar" "Apagar" \
-            "Volver a una instantánea" | elegir "Sistema")
+        r=$(printf '%s\n' "Bloquear" "Suspender" "Cerrar sesión" "Reiniciar" "Apagar" | elegir "Apagar / sesión")
         case "$r" in
             "")              return $VOLVER ;;
             "Bloquear")      maospix-bloquear ;;
@@ -292,11 +292,21 @@ menu_sistema() {
             "Cerrar sesión") confirmar "cerrar sesión" && labwc --exit ;;
             "Reiniciar")     confirmar "reiniciar"     && systemctl reboot ;;
             "Apagar")        confirmar "apagar"        && systemctl poweroff ;;
-            # Btrfs Assistant → Snapper → Browse/Restore (pide la contraseña él mismo)
-            "Volver a una instantánea") abrir btrfs-assistant ;;
         esac
         [[ $? -eq $VOLVER ]] || return 0   # si la opción volvió con Escape, mostrar este menú otra vez
     done
+}
+
+# Sistema: mantenimiento, separado del apagado para no elegir una instantánea por error.
+menu_sistema() {
+    local r
+    r=$(printf '%s\n' "Actualizar el sistema" "Volver a una instantánea" | elegir "Sistema")
+    case "$r" in
+        "")                         return $VOLVER ;;
+        "Actualizar el sistema")    en_terminal "maospix-actualizar" ;;
+        # Btrfs Assistant → Snapper → Browse/Restore (pide la contraseña él mismo)
+        "Volver a una instantánea") abrir btrfs-assistant ;;
+    esac
 }
 
 # Primeros pasos: lo abre maospix-bienvenida en el primer inicio de sesión (y Configuración).
@@ -335,6 +345,7 @@ case "${1:-}" in
     pasos)         menu_pasos ;;
     apps)          maospix-apps ;;
     sistema)       menu_sistema ;;
-    *) echo "Submenús: audio red temas fondos capturas utilidades configuracion atajos pasos sistema apps"; exit 1 ;;
+    sesion)        menu_sesion ;;
+    *) echo "Submenús: audio red temas fondos capturas utilidades configuracion atajos pasos sistema sesion apps"; exit 1 ;;
 esac
 exit 0   # llamado directo (atajo o terminal): sin el código de "volver"
