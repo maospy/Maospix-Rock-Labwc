@@ -76,7 +76,9 @@ instantaneas() {
         # Raíz = la instantánea (por id de subvolumen), con capa temporal en RAM (maospix.instantanea)
         cmd=$(sed -E "s/(rootflags=([^ ]*,)?)subvol=[^ ,]*/\1subvolid=$id/" <<<"$CMDLINE")
         [[ $cmd == *"subvolid=$id"* ]] || cmd+=" rootflags=subvolid=$id"
+        # Sin las tareas de Snapper: con la capa temporal no pueden crear ni borrar instantáneas
         cmd+=" maospix.instantanea systemd.mask=systemd-remount-fs.service"
+        cmd+=" systemd.mask=snapper-timeline.timer systemd.mask=snapper-cleanup.timer"
         salida+=$(entrada "#$num · $fecha · $desc" "$k" "$i" "$cmd" //)$'\n'
         USADAS+="$v "
         n=$((n + 1)); (( n >= MAX_INSTANTANEAS )) && break
