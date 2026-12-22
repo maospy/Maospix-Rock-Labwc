@@ -31,7 +31,7 @@
 # (nwg-displays no sirve: solo funciona en sway, Hyprland, niri y Mango.)
 set -u
 
-CONF="${XDG_CONFIG_HOME:-$HOME/.config}/maospix"
+CONF="${XDG_CONFIG_HOME:-${HOME:-/root}/.config}/maospix"   # sin HOME: como servicio del sistema
 GUARDADO="$CONF/pantallas"
 
 # Carpeta del panel: la del sistema o, en modo desarrollo, la del repositorio
