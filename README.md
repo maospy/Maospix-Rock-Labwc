@@ -105,9 +105,13 @@ El sistema guarda instantáneas (Snapper) antes y después de cada instalación 
 cada hora y una del sistema recién instalado.
 
 1. Reinicia. En el menú de arranque entra en **Instantáneas** y elige una de antes del problema.
+   Cada una dice su número, fecha y qué la creó (por ejemplo `#12 · … · pacman -S programa`): al
+   instalar o actualizar se crean dos con la misma hora, la de antes (número menor) y la de después.
    Arranca con una capa temporal en RAM: lo que hagas ahí se pierde al reiniciar.
-2. Si el sistema funciona bien desde esa instantánea, abre **Btrfs Assistant** →
-   **Snapper** → **Browse/Restore**, elige la misma instantánea y pulsa **Restore**.
+2. Si el sistema funciona bien desde esa instantánea, abre **Centro ROCK → Sistema → Volver a
+   una instantánea** (Btrfs Assistant; también con `btrfs-assistant` en una terminal). Ve a
+   **Snapper** → **Browse/Restore**, elige la configuración **root** y la misma instantánea, y
+   pulsa **Restore**.
 3. Reinicia normalmente: el sistema vuelve a como estaba.
 
 Tus archivos personales (`/home`) no cambian al restaurar: solo vuelve el sistema.

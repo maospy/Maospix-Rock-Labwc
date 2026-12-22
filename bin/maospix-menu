@@ -56,6 +56,7 @@ con_iconos() {
             "Bloquear") i=system-lock-screen ;;            "Suspender") i=system-suspend ;;
             "Cerrar sesión") i=system-log-out ;;           "Reiniciar") i=system-reboot ;;
             "Apagar") i=system-shutdown ;;
+            "Volver a una instantánea") i=btrfs-assistant ;;
             *) i="" ;;
         esac
         # Formato de fuzzel (dmenu): texto\0icon\x1fnombre-del-ícono
@@ -282,7 +283,8 @@ menu_atajos() {
 menu_sistema() {
     local r
     while :; do
-        r=$(printf '%s\n' "Bloquear" "Suspender" "Cerrar sesión" "Reiniciar" "Apagar" | elegir "Sistema")
+        r=$(printf '%s\n' "Bloquear" "Suspender" "Cerrar sesión" "Reiniciar" "Apagar" \
+            "Volver a una instantánea" | elegir "Sistema")
         case "$r" in
             "")              return $VOLVER ;;
             "Bloquear")      maospix-bloquear ;;
@@ -290,6 +292,8 @@ menu_sistema() {
             "Cerrar sesión") confirmar "cerrar sesión" && labwc --exit ;;
             "Reiniciar")     confirmar "reiniciar"     && systemctl reboot ;;
             "Apagar")        confirmar "apagar"        && systemctl poweroff ;;
+            # Btrfs Assistant → Snapper → Browse/Restore (pide la contraseña él mismo)
+            "Volver a una instantánea") abrir btrfs-assistant ;;
         esac
         [[ $? -eq $VOLVER ]] || return 0   # si la opción volvió con Escape, mostrar este menú otra vez
     done
