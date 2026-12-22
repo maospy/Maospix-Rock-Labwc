@@ -68,9 +68,9 @@ con_iconos() {
 elegir() {
     local r opciones n
     opciones=$(cat)
-    # Tan alto como opciones haya (máximo 13): con espacio libre, fuzzel dibujaría ahí el ícono
+    # Tan alto como opciones haya (máximo 15, cabe en 800x600): con espacio libre, fuzzel dibujaría ahí el ícono
     # de la opción marcada en grande
-    n=$(grep -c . <<<"$opciones"); (( n > 13 )) && n=13; (( n < 1 )) && n=1
+    n=$(grep -c . <<<"$opciones"); (( n > 15 )) && n=15; (( n < 1 )) && n=1
     r=$(con_iconos <<<"$opciones" | fuzzel --dmenu --prompt "❯ " --placeholder "$1" --width 34 --lines "$n") || r=""
     printf '%s\n' "$r"
 }
