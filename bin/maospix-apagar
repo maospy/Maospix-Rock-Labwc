@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
-# maospix-apagar: menú de sesión (SUPER + Esc o el botón ⏻ de la barra).
-set -u
-op=$(printf '%s\n' "  Bloquear" "  Suspender" "  Cerrar sesión" "  Reiniciar" "  Apagar" |
-     fuzzel --dmenu --prompt "❯ " --placeholder "¿Qué hacemos?" --lines 5 --width 26) || exit 0
-case "$op" in
-    *Bloquear)       maospix-bloquear ;;
-    *Suspender)      maospix-bloquear; systemctl suspend ;;
-    *"Cerrar sesión") labwc --exit ;;
-    *Reiniciar)      systemctl reboot ;;
-    *Apagar)         systemctl poweroff ;;
-esac
+# maospix-apagar: menú de sesión (SUPER + Esc). Es el mismo menú que Centro ROCK → Sistema
+# (bloquear, suspender, cerrar sesión, reiniciar, apagar y volver a una instantánea), con sus
+# íconos y la confirmación antes de reiniciar o apagar.
+exec maospix-menu sistema
