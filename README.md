@@ -113,6 +113,10 @@ cada hora y una del sistema recién instalado.
    **Snapper** → **Browse/Restore**, elige la configuración **root** y la misma instantánea, y
    pulsa **Restore**.
 3. Reinicia normalmente: el sistema vuelve a como estaba.
+4. Cuando tengas internet, actualiza (**Centro ROCK → Sistema → Actualizar el sistema**). Los
+   kernels están fuera de las instantáneas: si se actualizó el kernel después de la instantánea
+   restaurada, la entrada de respaldo (kernel LTS) no arranca hasta actualizar. La entrada normal
+   funciona igual.
 
 Tus archivos personales (`/home`) no cambian al restaurar: solo vuelve el sistema.
 
