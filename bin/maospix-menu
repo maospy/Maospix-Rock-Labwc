@@ -280,6 +280,25 @@ menu_atajos() {
     return $VOLVER   # al cerrar, vuelve al menú anterior
 }
 
+# Actualizar: sin internet (lo normal recién instalado sin conexión) primero ofrece conectarse,
+# en vez de dejar que pacman falle. "unknown" (sin comprobación de conexión) se deja pasar.
+sin_internet() {
+    case "$(LC_ALL=C nmcli -t networking connectivity 2>/dev/null)" in none|limited|portal) return 0 ;; esac
+    return 1
+}
+actualizar_sistema() {
+    if sin_internet; then
+        notify-send -a "MAOSPIX-ROCK" "Primero conéctate a internet" "Elige tu red wifi (o conecta el cable) y se actualiza."
+        conectar_wifi
+        sleep 3
+        if sin_internet; then
+            notify-send -a "MAOSPIX-ROCK" -u critical "Todavía no hay internet" "Actualiza cuando tengas conexión: Centro ROCK → Sistema → Actualizar el sistema."
+            return 0
+        fi
+    fi
+    en_terminal "maospix-actualizar"
+}
+
 # Apagar / sesión: lo de todos los días (SUPER + Esc, el botón ⏻ de la barra y el menú del escritorio).
 menu_sesion() {
     local r
@@ -303,7 +322,7 @@ menu_sistema() {
     r=$(printf '%s\n' "Actualizar el sistema" "Volver a una instantánea" | elegir "Sistema")
     case "$r" in
         "")                         return $VOLVER ;;
-        "Actualizar el sistema")    en_terminal "maospix-actualizar" ;;
+        "Actualizar el sistema")    actualizar_sistema ;;
         # Btrfs Assistant → Snapper → Browse/Restore (pide la contraseña él mismo)
         "Volver a una instantánea") abrir btrfs-assistant ;;
     esac
@@ -314,12 +333,14 @@ menu_sistema() {
 menu_pasos() {
     local r
     while :; do
-        r=$(printf '%s\n' "Conectar a internet" "Elegir un tema (colores)" "Elegir un fondo" \
+        # Actualizar justo después de conectar: la ISO trae los paquetes del día en que se armó
+        r=$(printf '%s\n' "Conectar a internet" "Actualizar el sistema" "Elegir un tema (colores)" "Elegir un fondo" \
             "Instalar apps" "Ver los atajos de teclado" "Listo: ¡a empezar!" \
             | elegir "¡Bienvenido! Primeros pasos")
         case "$r" in
             ""|"Listo: ¡a empezar!") return 0 ;;
             "Conectar a internet")       conectar_wifi ;;
+            "Actualizar el sistema")     actualizar_sistema ;;
             "Elegir un tema (colores)")
                 if hay rofi; then maospix-selector-temas >/dev/null 2>&1; else menu_temas; fi ;;
             "Elegir un fondo")           menu_fondos ;;
