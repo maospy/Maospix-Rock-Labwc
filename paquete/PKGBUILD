@@ -140,6 +140,7 @@ package() {
   install -Dm644 sistema/etc/polkit-org.maospix.ssh.policy "$pkgdir/usr/share/polkit-1/actions/org.maospix.ssh.policy"
   install -Dm755 sistema/maospix-post-instalacion -t "$pkgdir/usr/lib/maospix/"
   install -Dm644 sistema/etc/pacman.conf "$pkgdir/usr/share/maospix/pacman.conf"
+  install -Dm644 sistema/etc/tmpfiles-maospix.conf "$pkgdir/usr/lib/tmpfiles.d/maospix.conf"
   install -Dm644 sistema/hooks/*.hook -t "$pkgdir/usr/share/libalpm/hooks/"
 
   # Limine: unidades que mantienen las instantáneas en el menú, y hook del initramfs
