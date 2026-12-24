@@ -78,6 +78,11 @@ package() {
   cp -r temas/paraguay "$pkgdir/usr/share/maospix/themes/paraguay"
   # Tema Itauguá (de maospy, MIT: github.com/maospy/Itaugua-py)
   cp -r temas/itaugua-py "$pkgdir/usr/share/maospix/themes/itaugua-py"
+  # El fondo ROCK Brutal también en los otros temas de MaosPix (al final: el primero sigue siendo
+  # el fondo propio de cada tema). Los temas de Omarchy descargados no lo traen.
+  for t in maospix paraguay itaugua-py; do
+    install -Dm644 assets/fondos-labwc/rock-brutal.png "$pkgdir/usr/share/maospix/themes/$t/backgrounds/99-rock-brutal.png"
+  done
 
   # Cursor Bibata-Modern-Ice (GPL-3.0, github.com/ful1e5/Bibata_Cursor)
   install -d "$pkgdir/usr/share/icons"
