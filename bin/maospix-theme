@@ -183,6 +183,23 @@ def write_waybar(r, name):
     escribir(CONFIG / "waybar/tema.css", "\n".join(lineas) + "\n")
 
 
+def idioma_del_sistema():
+    """Idioma para fechas (es_PY.UTF-8…): el de la sesión o, si no hay, el de /etc/locale.conf.
+    El reloj de Waybar escribía "Wed 23 Dec": hace falta la L en el formato ({:L%a}) y,
+    por si la barra arranca sin LANG, también "locale"."""
+    for var in ("LC_ALL", "LC_TIME", "LANG"):
+        valor = os.environ.get(var, "")
+        if valor and valor not in ("C", "POSIX", "C.UTF-8"):
+            return valor
+    try:
+        for linea in Path("/etc/locale.conf").read_text().splitlines():
+            if linea.startswith("LANG="):
+                return linea.split("=", 1)[1].strip().strip('"')
+    except OSError:
+        pass
+    return ""
+
+
 def write_waybar_modulos(r, name):
     """Módulos de Waybar con etiquetas de color (el color va en el texto, no en el CSS)."""
     etiqueta = lambda txt, color, sobre: f"<span background='{color}' foreground='{sobre}'> {txt} </span>"
@@ -192,11 +209,15 @@ def write_waybar_modulos(r, name):
     a, sa, ro, sr, am, sam = r["acento"], r["sobre_acento"], r["rojo"], r["sobre_rojo"], r["amarillo"], r["sobre_amarillo"]
     modulos = {
         "clock": {
-            "format": "{:%a %d %b · %H:%M}",
+            "format": "{:L%a %d %b · %H:%M}",   # L: nombres en el idioma del sistema
             "tooltip-format": "<tt>{calendar}</tt>",
             "calendar": {"mode": "month",
                          "format": {"today": f"<span background='{a}' foreground='{sa}'><b>{{}}</b></span>"}},
         },
+    }
+    if idioma_del_sistema():
+        modulos["clock"]["locale"] = idioma_del_sistema()
+    modulos |= {
         "cpu": {"format": icono("", a, sa) + " {usage}%",
                 "tooltip-format": "Procesador: {usage}% en uso", "interval": 3,
                 "on-click": "kitty --title btop -e btop"},

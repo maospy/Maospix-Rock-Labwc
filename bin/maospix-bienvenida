@@ -11,13 +11,6 @@ for _ in $(seq 30); do
     sleep 0.5
 done
 
-notify-send -a "MAOSPIX-ROCK" -t 15000 "Bienvenido a MAOSPIX-ROCK" \
-"Centro ROCK  →  SUPER + ALT + Espacio
-Aplicaciones  →  SUPER + Espacio
-Terminal  →  SUPER + Enter
-Escritorios  →  SUPER + 1…4
-Cerrar ventana  →  SUPER + Q
-Todos los atajos  →  SUPER + F1"
 
 # Si los gráficos seguros se activaron solos (la NVIDIA no encontró pantalla), avisarlo una vez
 avisado="${XDG_STATE_HOME:-$HOME/.local/state}/maospix/aviso-graficos"
@@ -35,3 +28,13 @@ if [ ! -e "$hecho" ]; then
     sleep 2
     maospix-menu pasos
 fi
+
+# Atajos principales: en el primer inicio, después de cerrar Primeros pasos (si no, el aviso
+# quedaba tapado por el menú)
+notify-send -a "MAOSPIX-ROCK" -t 15000 "Bienvenido a MAOSPIX-ROCK" \
+"Centro ROCK  →  SUPER + ALT + Espacio
+Aplicaciones  →  SUPER + Espacio
+Terminal  →  SUPER + Enter
+Escritorios  →  SUPER + 1…4
+Cerrar ventana  →  SUPER + Q
+Todos los atajos  →  SUPER + F1"
