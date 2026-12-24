@@ -24,8 +24,25 @@ maospix-fondo --aplicar
 # se crea con las de serie: Brave, Archivos, Terminal y Bazaar)
 maospix-dock >/dev/null 2>&1
 
-# Barra de arriba y dock de abajo (las dos en ~/.config/waybar)
-waybar >/dev/null 2>&1 &
+# Barra de arriba y dock de abajo (las dos en ~/.config/waybar). Si waybar se cierra solo, se
+# vuelve a abrir, y queda anotado por qué (journalctl -t maospix-barra): una vez se cerró sin
+# dejar rastro a los pocos minutos de entrar. Si se cierra 5 veces en un minuto, deja de
+# insistir y avisa. Termina con la sesión (cuando labwc ya no está).
+setsid -f sh -c '
+    log="${XDG_RUNTIME_DIR:-/tmp}/maospix-waybar.log"; n=0; t0=$(date +%s)
+    while pgrep -x labwc >/dev/null; do
+        waybar >"$log" 2>&1; c=$?
+        pgrep -x labwc >/dev/null || break
+        { echo "waybar terminó (código $c); se vuelve a abrir. Últimos mensajes:"; tail -n 5 "$log"; } |
+            systemd-cat -t maospix-barra -p warning
+        ahora=$(date +%s)
+        if [ $((ahora - t0)) -lt 60 ]; then n=$((n + 1)); else n=1; t0=$ahora; fi
+        if [ "$n" -ge 5 ]; then
+            notify-send -a MAOSPIX-ROCK -u critical "La barra se cerró varias veces" "Detalles: journalctl -t maospix-barra"
+            break
+        fi
+        sleep 2
+    done' >/dev/null 2>&1
 
 # Notificaciones
 mako >/dev/null 2>&1 &
