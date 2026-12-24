@@ -8,7 +8,7 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 > Hermana de [MAOSPIX-ROCK-HYPRNOCT](https://github.com/maospy/Maospix-Rock-HyprNoct),
 > de la que hereda el instalador y la base del sistema.
 
-![Escritorio de MAOSPIX-ROCK-LABWC con el tema ROCK Brutal](docs/capturas/escritorio.png)
+![Escritorio de MAOSPIX-ROCK-LABWC: Dolphin y kitty con fastfetch, tema MaosPix](docs/capturas/escritorio.png)
 
 ## Qué trae
 
@@ -28,7 +28,7 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
   (`SUPER + CTRL + Espacio` pasa al siguiente).
 - **Temas en formato Omarchy** (`colors.toml` + `backgrounds/`): `maospix-theme` pinta barra, dock,
   lanzador, notificaciones, terminal, ventanas, pantalla de bloqueo, apps GTK y Qt, Dolphin y btop. Se pueden instalar temas de
-  Omarchy desde el Centro ROCK. El de serie, **ROCK Brutal**, trae fondos voxel de Paraguay.
+  Omarchy desde el Centro ROCK (y borrarlos). El de serie, **ROCK Brutal**, trae fondos voxel de Paraguay.
 - **Cafeína:** un botón en la barra que evita el bloqueo y el apagado de pantalla, y se recuerda
   entre sesiones.
 - **Pantalla de acceso (SDDM) y de bloqueo (swaylock)** con el mismo estilo ROCK.
@@ -39,7 +39,18 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 - **Impresoras:** CUPS con búsqueda de impresoras de red (Centro ROCK → Configuración → Impresoras).
 - **Sistema:** Btrfs con Snapper, zram, Limine o GRUB e instalador sin internet (gum + archinstall).
 
-![Pantalla de acceso](docs/capturas/acceso.png)
+## Capturas
+
+Tomadas en una PC real (GeForce 210 con nouveau, 1920x1080, tema MaosPix).
+
+| | |
+|---|---|
+| ![Centro ROCK](docs/capturas/centro-rock.png) | ![Selector de temas](docs/capturas/temas.png) |
+| **Centro ROCK** (`SUPER + ALT + Espacio`): todo el sistema en un menú | **Temas**: vista previa de cada uno; instalar uno de Omarchy o borrar uno descargado |
+| ![Fondos con miniaturas](docs/capturas/fondos.png) | ![Ventanas en mosaico](docs/capturas/mosaico.png) |
+| **Fondos** con miniaturas de los del tema activo | **Mosaico**: btop, editor y archivos lado a lado |
+| ![Escritorio limpio con el fondo MaosPix-Rock](docs/capturas/fondo-maospix.png) | ![Pantalla de acceso](docs/capturas/acceso.png) |
+| Escritorio limpio: barra arriba y dock abajo | Pantalla de acceso (SDDM) con el estilo ROCK |
 
 ## Requisitos
 
