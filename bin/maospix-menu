@@ -169,7 +169,7 @@ menu_audio() {
 
 # Temas al estilo Omarchy (colors.toml + backgrounds/), aplicados con maospix-theme.
 menu_temas() {
-    # Con rofi: el selector con vista previa de cada tema (incluye instalar uno de Omarchy)
+    # Con rofi: el selector con vista previa de cada tema (al principio: instalar y borrar)
     if hay rofi; then setsid -f maospix-selector-temas >/dev/null 2>&1; return 0; fi
     local r actual
     actual=$(maospix-theme current)
@@ -187,6 +187,8 @@ menu_temas() {
 
 # Fondos: los de serie, los de los temas y los de Imágenes/Fondos (maospix-fondo).
 menu_fondos() {
+    # Con rofi: cuadrícula con miniaturas de los fondos
+    if hay rofi; then setsid -f maospix-selector-temas fondos >/dev/null 2>&1; return 0; fi
     local r
     declare -A ruta=()
     while IFS= read -r f; do ruta["${f##*/}"]="$f"; done < <(maospix-fondo)

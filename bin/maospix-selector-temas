@@ -1,11 +1,20 @@
 #!/usr/bin/env bash
 # maospix-selector-temas: elegir tema viendo su vista previa (SUPER + SHIFT + ALT + Espacio).
-# Una cuadrícula de rofi (Wayland) con estilo ROCK y los colores del tema activo; la última
-# tarjeta instala un tema de Omarchy. Lo abren este atajo y Centro ROCK → Temas.
-# Sin rofi, abre la lista de temas del Centro ROCK (fuzzel).
+# Una cuadrícula de rofi (Wayland) con estilo ROCK y los colores del tema activo. Las dos primeras
+# tarjetas instalan un tema de Omarchy y borran uno instalado. Lo abren este atajo y Centro ROCK → Temas.
+#
+# Uso:  maospix-selector-temas            temas (con Instalar y Borrar al principio)
+#       maospix-selector-temas instalar   pide la dirección de un tema de Omarchy y lo instala
+#       maospix-selector-temas borrar     elegir un tema descargado para borrarlo
+#       maospix-selector-temas fondos     fondos con miniaturas (Centro ROCK → Fondos)
+# Sin rofi, abre las listas del Centro ROCK (fuzzel).
 set -u
 
-command -v rofi >/dev/null || exec maospix-menu temas
+MODO="${1:-temas}"
+if ! command -v rofi >/dev/null; then
+    [ "$MODO" = fondos ] && exec maospix-menu fondos
+    exec maospix-menu temas
+fi
 # Si ya está abierto, esta tecla lo cierra
 pkill -x rofi && exit 0
 
@@ -15,6 +24,10 @@ CONF="${XDG_CONFIG_HOME:-$HOME/.config}/maospix"
 : "${ROCK_FONDO:=#0a0c18}" "${ROCK_ISLA:=#161b2e}" "${ROCK_CONTORNO:=#05060c}" "${ROCK_TEXTO:=#eef2fb}"
 : "${ROCK_TENUE:=#7d869f}" "${ROCK_ACENTO:=#22e8ff}" "${ROCK_AMARILLO:=#ffe14d}"
 : "${ROCK_SOBRE_ACENTO:=#05060c}" "${ROCK_SOBRE_AMARILLO:=#05060c}"
+
+# Tamaño de las imágenes: las vistas previas de temas caben en 140 px; los fondos se ven mejor más grandes
+ICONO=140; FILAS=2; BUSCAR="Buscar tema…"
+[ "$MODO" = fondos ] && { ICONO=200; BUSCAR="Buscar fondo…"; }
 
 ESTILO="
 * {
@@ -42,11 +55,11 @@ entry {
     background-color: $ROCK_FONDO;
     border: 3px; border-color: $ROCK_TENUE; border-radius: 9px;
     padding: 8px 14px;
-    placeholder: \"Buscar tema…\";
+    placeholder: \"$BUSCAR\";
     placeholder-color: $ROCK_TENUE;
 }
 listview {
-    columns: 4; lines: 2;
+    columns: 4; lines: $FILAS;
     spacing: 16px;
     flow: horizontal;
     fixed-height: true; fixed-columns: true;
@@ -68,7 +81,7 @@ element selected.normal, element selected.active {
     text-color: $ROCK_SOBRE_AMARILLO;
     border-color: $ROCK_TEXTO;
 }
-element-icon { size: 140px; horizontal-align: 0.5; }
+element-icon { size: ${ICONO}px; horizontal-align: 0.5; }
 element-text {
     horizontal-align: 0.5;
     text-color: inherit;
@@ -78,21 +91,17 @@ element-text {
 TEMA_RASI="${XDG_RUNTIME_DIR:-/tmp}/maospix-selector-temas.rasi"
 printf '%s\n' "$ESTILO" > "$TEMA_RASI"
 
-INSTALAR="Instalar un tema de Omarchy…"
-actual=$(maospix-theme current)
-elegido=$(
-    { maospix-theme list | sed -E 's/^[* ]+//' | while IFS= read -r t; do
-        etiqueta="$t"; [ "$t" = "$actual" ] && etiqueta="$t (actual)"
-        printf '%s\0icon\x1f%s\n' "$etiqueta" "$(maospix-theme preview "$t")"
-    done
-    printf '%s\0icon\x1f%s\n' "$INSTALAR" "folder-download"
-    } | rofi -dmenu -i -show-icons -p "🎨 Temas" -no-config -theme "$TEMA_RASI" -icon-theme Papirus-Dark \
-                -selected-row "$(maospix-theme list | grep -n '^\*' | cut -d: -f1 | awk '{print $1-1}')"
-) || exit 0
+# Imagen de muestra del tema; si no tiene (ni preview.png ni fondos), un ícono genérico
+muestra() { local m; m=$(maospix-theme preview "$1" 2>/dev/null); printf '%s' "${m:-preferences-desktop-theme}"; }
+aviso() { notify-send -a "MAOSPIX-ROCK" "$@" >/dev/null 2>&1 || true; }
+cuadricula() {  # $1: título; $2: fila marcada al abrir. Opciones por stdin (texto\0icon\x1fimagen)
+    rofi -dmenu -i -show-icons -p "$1" -no-config -theme "$TEMA_RASI" -icon-theme Papirus-Dark \
+         -selected-row "${2:-0}" "${@:3}"
+}
 
-elegido="${elegido% (actual)}"
-if [ "$elegido" = "$INSTALAR" ]; then
+instalar() {
     # Si hay una dirección git copiada (de GitHub, por ejemplo), aparece ya escrita: solo Enter.
+    local copiada url
     copiada=$(wl-paste -n 2>/dev/null | grep -oE 'https?://[^[:space:]"<>]+' | head -1)
     url=$(fuzzel --dmenu --prompt-only "URL git del tema ❯ " --width 70 --search "$copiada" \
           --placeholder "https://github.com/autor/tema  (cópiala del navegador y pulsa Enter)" </dev/null) || exit 0
@@ -102,6 +111,82 @@ if [ "$elegido" = "$INSTALAR" ]; then
     setsid -f kitty -o close_on_child_death=yes --title "MAOSPIX-ROCK" -e bash -c \
         'maospix-theme install "$1" || { echo; read -rp "Hubo un error: revisa los mensajes. Pulsa Enter para cerrar."; }' \
         _ "$url" </dev/null >/dev/null 2>&1
-elif [ -n "$elegido" ] && [ "$elegido" != "$actual" ]; then
-    maospix-theme set "$elegido"
-fi
+}
+
+# Solo los temas descargados (los de MaosPix son enlaces o vienen en /usr/share y no se borran)
+borrar() {
+    local dir="${XDG_DATA_HOME:-$HOME/.local/share}/maospix-themes" t elegido actual si
+    local -a temas=()
+    for t in "$dir"/*/; do
+        t="${t%/}"; [ -d "$t" ] && [ ! -L "$t" ] && temas+=("${t##*/}")
+    done
+    if [ ${#temas[@]} -eq 0 ]; then
+        aviso "Borrar un tema" "No hay temas descargados. Los que vienen con MaosPix no se borran."
+        exit 0
+    fi
+    elegido=$(for t in "${temas[@]}"; do printf '%s\0icon\x1f%s\n' "$t" "$(muestra "$t")"; done |
+              cuadricula "🗑 Borrar tema" 0 -no-custom) || exit 0
+    [ -n "$elegido" ] || exit 0
+    # Borrar no se deshace (habría que volver a descargarlo): una sola pregunta
+    si="Sí, borrar $elegido"
+    [ "$(printf 'No\n%s\n' "$si" | fuzzel --dmenu --prompt "❯ " --placeholder "¿Borrar el tema $elegido?" \
+         --width 34 --lines 2)" = "$si" ] || exit 0
+    actual=$(maospix-theme current)
+    # El tema en uso no se puede borrar: antes se pasa a ROCK Brutal
+    [ "$elegido" = "$actual" ] && maospix-theme set rock-brutal >/dev/null
+    if maospix-theme remove "$elegido" >/dev/null 2>&1; then
+        aviso "Tema borrado" "$elegido ya no está instalado."
+    else
+        aviso -u critical "No se pudo borrar $elegido" "Prueba en una terminal: maospix-theme remove $elegido"
+    fi
+}
+
+# Fondos con miniaturas (hechas con ffmpeg una vez y guardadas en ~/.cache/maospix/miniaturas)
+fondos() {
+    local cache="${XDG_CACHE_HOME:-$HOME/.cache}/maospix/miniaturas" f m nombre marcada=0 actual i
+    local -a lista=()
+    mkdir -p "$cache"
+    mapfile -t lista < <(maospix-fondo)
+    actual=$(readlink -f "${XDG_CONFIG_HOME:-$HOME/.config}/maospix/fondo" 2>/dev/null)
+    for f in "${!lista[@]}"; do [ "$(readlink -f "${lista[$f]}")" = "$actual" ] && marcada=$((f + 1)); done
+    i=$(
+        { printf '%s\0icon\x1f%s\n' "Fondo al azar" "media-playlist-shuffle"
+        for f in "${lista[@]}"; do
+            m="$cache/$(printf '%s' "$f" | md5sum | cut -c1-16)-$(stat -c %Y "$f").jpg"
+            [ -s "$m" ] || ffmpeg -v error -y -i "$f" -vf "scale=400:-2" -frames:v 1 -q:v 4 "$m" </dev/null ||
+                m="image-x-generic"
+            nombre="${f##*/}"; nombre="${nombre%.*}"
+            printf '%s\0icon\x1f%s\n' "$nombre" "$m"
+        done; } | cuadricula "🖼 Fondos" "$marcada" -format i -no-custom
+    ) || exit 0
+    [ -n "$i" ] || exit 0
+    if [ "$i" -eq 0 ]; then maospix-fondo --azar; else maospix-fondo "${lista[$((i - 1))]}"; fi
+}
+
+case "$MODO" in
+    instalar) instalar; exit 0 ;;
+    borrar)   borrar;   exit 0 ;;
+    fondos)   fondos;   exit 0 ;;
+esac
+
+INSTALAR="Instalar un tema de Omarchy"
+BORRAR="Borrar un tema"
+actual=$(maospix-theme current)
+# Instalar y Borrar van primero: con muchos temas, al final quedaban lejos y difíciles de encontrar
+elegido=$(
+    { printf '%s\0icon\x1f%s\n' "$INSTALAR" "folder-download" "$BORRAR" "user-trash"
+      maospix-theme list | sed -E 's/^[* ]+//' | while IFS= read -r t; do
+        etiqueta="$t"; [ "$t" = "$actual" ] && etiqueta="$t (actual)"
+        printf '%s\0icon\x1f%s\n' "$etiqueta" "$(muestra "$t")"
+      done
+    } | cuadricula "🎨 Temas" "$(maospix-theme list | grep -n '^\*' | cut -d: -f1 | awk '{print $1+1}')"
+) || exit 0
+
+elegido="${elegido% (actual)}"
+case "$elegido" in
+    "")         ;;
+    "$INSTALAR") instalar ;;
+    "$BORRAR")   borrar ;;
+    "$actual")  ;;
+    *)          maospix-theme set "$elegido" ;;
+esac
