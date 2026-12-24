@@ -309,8 +309,9 @@ menu_sesion() {
             "Bloquear")      maospix-bloquear ;;
             "Suspender")     systemctl suspend ;;   # swayidle bloquea antes de suspender
             "Cerrar sesión") confirmar "cerrar sesión" && labwc --exit ;;
-            "Reiniciar")     confirmar "reiniciar"     && systemctl reboot ;;
-            "Apagar")        confirmar "apagar"        && systemctl poweroff ;;
+            # Sin preguntar: elegirlo en este menú ya es la decisión
+            "Reiniciar")     systemctl reboot ;;
+            "Apagar")        systemctl poweroff ;;
         esac
         [[ $? -eq $VOLVER ]] || return 0   # si la opción volvió con Escape, mostrar este menú otra vez
     done

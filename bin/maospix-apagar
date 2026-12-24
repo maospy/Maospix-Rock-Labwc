@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 # maospix-apagar: menú de sesión (SUPER + Esc y el botón ⏻ de la barra). Es el mismo menú que
 # Centro ROCK → Apagar / sesión: bloquear, suspender, cerrar sesión, reiniciar y apagar, con sus
-# íconos y la confirmación antes de reiniciar o apagar.
+# íconos. Reiniciar y Apagar actúan directo, sin preguntar.
 exec maospix-menu sesion
