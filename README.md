@@ -4,7 +4,10 @@ Arch Linux puro con **labwc** (Wayland, ventanas flotantes) y un tema propio
 **neo brutalista ROCK**: bordes gruesos, sombras duras sin desenfoque y colores
 planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 
-> **Estado:** en pruebas en PCs reales. Todavía no hay ISO publicada.
+> **Versión 1.0** (24 de diciembre de 2026), probada en PCs reales.
+> **Descarga:** [SourceForge](https://sourceforge.net/projects/maospix-rock-labwc/files/)
+> (la ISO y su archivo `.sha256`).
+>
 > Hermana de [MAOSPIX-ROCK-HYPRNOCT](https://github.com/maospy/Maospix-Rock-HyprNoct),
 > de la que hereda el instalador y la base del sistema.
 
@@ -84,7 +87,8 @@ Para ver cuál tienes: `lsusb` (USB) o `lspci -nn` (interno).
 
 ## Instalación
 
-1. Descarga la ISO y su archivo `.sha256`, y comprueba que llegó bien:
+1. Descarga la ISO y su archivo `.sha256` desde
+   [SourceForge](https://sourceforge.net/projects/maospix-rock-labwc/files/), y comprueba que llegó bien:
    ```
    sha256sum -c maospix-rock-labwc-*-x86_64.iso.sha256
    ```
