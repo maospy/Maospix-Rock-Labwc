@@ -49,8 +49,10 @@ Tomadas en una PC real (GeForce 210 con nouveau, 1920x1080, tema MaosPix).
 | **Centro ROCK** (`SUPER + ALT + Espacio`): todo el sistema en un menú | **Temas**: vista previa de cada uno; instalar uno de Omarchy o borrar uno descargado |
 | ![Fondos con miniaturas](docs/capturas/fondos.png) | ![Ventanas en mosaico](docs/capturas/mosaico.png) |
 | **Fondos** con miniaturas de los del tema activo | **Mosaico**: btop, editor y archivos lado a lado |
-| ![Escritorio limpio con el fondo MaosPix-Rock](docs/capturas/fondo-maospix.png) | ![Pantalla de acceso](docs/capturas/acceso.png) |
-| Escritorio limpio: barra arriba y dock abajo | Pantalla de acceso (SDDM) con el estilo ROCK |
+
+![Escritorio limpio con el fondo MaosPix-Rock](docs/capturas/fondo-maospix.png)
+
+Escritorio limpio: barra arriba y dock abajo.
 
 ## Requisitos
 
