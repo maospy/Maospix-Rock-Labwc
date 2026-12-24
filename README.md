@@ -6,7 +6,7 @@ planos (fondo azul noche, rojo y granate, con cian y amarillo de acento).
 
 > **Versión 1.0** (24 de diciembre de 2026), probada en PCs reales.
 > **Descarga:** [SourceForge](https://sourceforge.net/projects/maospix-rock-labwc/files/)
-> (la ISO y su archivo `.sha256`).
+> (la ISO y su archivo `.sha256`). **Página:** [maospix.org/labwc](https://maospix.org/labwc/)
 >
 > Hermana de [MAOSPIX-ROCK-HYPRNOCT](https://github.com/maospy/Maospix-Rock-HyprNoct),
 > de la que hereda el instalador y la base del sistema.
