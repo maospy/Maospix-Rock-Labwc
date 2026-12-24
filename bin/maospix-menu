@@ -83,10 +83,6 @@ en_terminal() {
 # Lanza una app gráfica separada del menú.
 abrir() { setsid -f "$@" </dev/null >/dev/null 2>&1; }
 
-confirmar() {  # "No" o Escape: vuelve al menú anterior
-    [[ "$(printf 'No\nSí, %s\n' "$1" | elegir "¿Seguro?")" == "Sí, $1" ]] || return $VOLVER
-}
-
 menu_principal() {
     local r
     while :; do
@@ -308,8 +304,8 @@ menu_sesion() {
             "")              return $VOLVER ;;
             "Bloquear")      maospix-bloquear ;;
             "Suspender")     systemctl suspend ;;   # swayidle bloquea antes de suspender
-            "Cerrar sesión") confirmar "cerrar sesión" && labwc --exit ;;
             # Sin preguntar: elegirlo en este menú ya es la decisión
+            "Cerrar sesión") labwc --exit ;;
             "Reiniciar")     systemctl reboot ;;
             "Apagar")        systemctl poweroff ;;
         esac
